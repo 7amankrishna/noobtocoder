@@ -21,8 +21,7 @@ for(const width of [1366,390])test('V2 trace '+width,async({page})=>{
    [...document.querySelectorAll('.cm-lineNumbers .cm-gutterElement')].find(el=>el.textContent==='5').getBoundingClientRect().top])
   expect(Math.abs(y[0]-y[1])).toBeLessThan(3)
  }
- const screenshot=await page.screenshot({type:'jpeg',quality:62})
- console.log('SHOT'+width+' '+screenshot.toString('base64').match(/.{1,4800}/g).join('\nSLICE'+width+' ')+' FINISH')
+
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy()
  if(width===390)await page.getByRole('button',{name:'Code',exact:true}).click()
  await fill(page,'for i in range(1, 6):\n    print(i)')
@@ -99,4 +98,20 @@ test('measure replay, accessible controls and color themes',async({page})=>{
  await expect(page.locator('.mast')).toBeHidden()
  await page.keyboard.press('Escape')
  await expect(page.locator('.mast')).toBeVisible()
+})
+
+test('native line observations and invalid response handling',async({page})=>{
+ await page.route('**/config.js',r=>r.fulfill({contentType:'text/javascript',body:"window.TRACE_API='http://localhost:8000'"}))
+ const lines=[[1,[['main',{}]],'','line','Before assignment'],[2,[['main',{x:9}]],'','line','Before print'],[2,[],'9\\n','end','Program finished']]
+ let invalid=false
+ await page.route('**/trace',r=>r.fulfill({json:{output:invalid?'[2,{},null,null,null]':lines.map(x=>JSON.stringify(x)).join('\\n'),error:''}}))
+ await page.goto(url)
+ page.on('dialog',d=>d.accept())
+ await page.getByLabel('Speed',{exact:true}).selectOption('16')
+ await page.getByText('Native trace',{exact:true}).click()
+ await expect(page.getByTestId('output')).toHaveText('9')
+ await expect(page.locator('[data-variable=x]')).toBeVisible()
+ invalid=true
+ await page.getByText('Native trace',{exact:true}).click()
+ await expect(page.locator('.problem')).toContainText('Invalid')
 })

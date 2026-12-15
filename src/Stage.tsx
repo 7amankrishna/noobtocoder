@@ -55,7 +55,7 @@ function flow(s:Step,speed:number){
  anim.onfinish=()=>chip.remove()
  return ()=>{anim.cancel();chip.remove()}
 }
-export function Stage({t,pattern,grid,setGrid,activeLine}:{t:Trace;activeLine:string;pattern:boolean;grid:boolean;setGrid:(b:boolean)=>void}){
+export function Stage({t,pattern,grid,setGrid,activeLine,native}:{t:Trace;native:boolean;activeLine:string;pattern:boolean;grid:boolean;setGrid:(b:boolean)=>void}){
  const {s,at,events,total,index,output}=t
  const [view,show]=useState(0),[level,setLevel]=useState(0),[history,inspect]=useState<{id:number;name:string}|null>(null)
  const frame=s?.stackFrames.at(-1),values=frame?.vars||{},op=s?.operation,hot=s?.variable?.name||s?.access?.name||s?.from
@@ -80,9 +80,9 @@ export function Stage({t,pattern,grid,setGrid,activeLine}:{t:Trace;activeLine:st
  {s&&<code className="mobileLine">{s.sourceLine}  {activeLine.trim()}</code>}
  <div className="stageTabs">{['Variables','Call stack','Memory'].map((name,i)=><button key={i} aria-pressed={view===i&&!grid} onClick={()=>{show(i);setGrid(false);inspect(null)}}>{name}</button>)}<button title="Toggle output grid" aria-label="Pattern grid" aria-pressed={grid} onClick={()=>{show(0);setGrid(!grid);inspect(null)}}><Grid2x2/>{pattern?'Pattern':'Grid'}</button></div>
  <div className="canvas">
- <div className="scope"><span><Layers/>{frame?.name||'main'}</span>{s?.loops.map(l=><button key={l.id} onClick={()=>t.jump(events.find(e=>e.eventType==='iteration'&&e.loops.at(-1)?.id===l.id&&e.loops.at(-1)?.iteration===l.iteration)?.step||at)}>L{l.line} · Pass {l.iteration}{l.counter&&l.counter in values?' · '+l.counter+' = '+format(values[l.counter]):''}</button>)}</div>
+ <div className="scope"><span><Layers/>{native?"Native · ":""}{frame?.name||'main'}</span>{s?.loops.map(l=><button key={l.id} onClick={()=>t.jump(events.find(e=>e.eventType==='iteration'&&e.loops.at(-1)?.id===l.id&&e.loops.at(-1)?.iteration===l.iteration)?.step||at)}>L{l.line} · Pass {l.iteration}{l.counter&&l.counter in values?' · '+l.counter+' = '+format(values[l.counter]):''}</button>)}</div>
  <div className="inventory">
- {grid?<Grid t={t}/>:view===1?<div className="frames">{s?[...s.stackFrames].reverse().map(f=><div key={f.id}><b>#{f.id} {f.name}</b><code>{JSON.stringify(f.vars)}</code></div>):'No active calls'}</div>:view===2?<div className="frames"><small>Logical values by scope · no physical addresses</small>{s?.stackFrames.map(f=><div key={f.id}><b>{f.name}</b>{Object.entries(f.vars).map(([k,v])=><button key={k} onClick={()=>inspect({name:k,id:f.id})}>{k} · {typeOf(v)} <ChevronRight/> {format(v)}</button>)}</div>)}</div>:<>
+ {grid?<Grid t={t}/>:view===1?<div className="frames">{s?[...s.stackFrames].reverse().map(f=><div key={f.id}><b>#{f.id} {f.name}</b><code>{JSON.stringify(f.vars)}</code></div>):'No active calls'}</div>:view===2?<div className="frames"><small>{native?'Debugger samples · & labels show addresses when available':'Logical values by scope · no physical addresses'}</small>{s?.stackFrames.map(f=><div key={f.id}><b>{f.name}</b>{Object.entries(f.vars).map(([k,v])=><button key={k} onClick={()=>inspect({name:k,id:f.id})}>{k} · {typeOf(v)} <ChevronRight/> {format(v)}</button>)}</div>)}</div>:<>
  <Links vars={values}/>
  <div className="blocks">{Object.entries(values).map(([name,v])=><button className={'slot '+(hot===name||s?.access?.name===name?'hot':'')} data-variable={name} key={frame?.id+':'+name} title={'Inspect '+name+' history'} onClick={()=>{t.pause();inspect({name,id:frame!.id})}}>
  <span className="varhead">{name}<small>{typeOf(v)}</small></span>

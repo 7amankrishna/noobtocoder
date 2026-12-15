@@ -17,7 +17,7 @@ declare global {
   catalog:{lesson:(l:Lang,i:number,p?:number,n?:number)=>string;lessons:string[][];patterns:string[];learning:{read:(k:string)=>string|null;write:(k:string,v:string)=>void;dirty:boolean;address:string;warning:string}}
   lab:{pause:()=>void;open:(p:Program)=>void;learn:(i:number)=>void;reset:()=>void}
   launchStudio:(data:object,i:number)=>void
-  RUN_API?:string
+  RUN_API?:string;TRACE_API?:string
  }
 }
 export const {lesson,lessons,patterns,learning}=window.catalog

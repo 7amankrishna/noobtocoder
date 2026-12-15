@@ -80,7 +80,7 @@ public class LensTrace {
             stack.add(0,"["+q(f.location().method().name())+","+vars+"]");
             if(stack.size()==24)break;
         }
-        emit("["+String.join(",",stack)+"],"line","Before this source location · JDI locals");
+        emit("["+String.join(",",stack)+"]","line","Before this source location · JDI locals");
     }
     public static void main(String[] args) throws Exception {
         var connector=Bootstrap.virtualMachineManager().defaultConnector();

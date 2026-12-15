@@ -1,3 +1,4 @@
+import {nativeResult} from './native'
 import {useEffect,useMemo,useRef,useState} from 'react'
 import {blank,indexTrace,type Program,type Recording} from './model'
 
@@ -8,13 +9,21 @@ export function useTrace(){
  function jump(n:number){play(false);seek(Math.min(total,Math.max(n,0)))}
  function stop(){kill.current();wait(false);play(false)}
  function clear(full=false){stop();set(blank);seek(0);if(full)mark([])}
- function run(p:Program,mode:'preview'|'run'|'trace'|'native'='trace'){
+ function run(p:Program,mode:'preview'|'run'|'trace'|'native'|'observe'='trace'){
   clear();wait(true)
-  if(mode==='native'&&window.RUN_API){
+  if(mode==='native'||mode==='observe'){
+   const url=mode==='native'?window.RUN_API:window.TRACE_API
+   if(!url){wait(false);return}
    const c=new AbortController()
    kill.current=()=>c.abort()
-   fetch(window.RUN_API+'/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p),signal:AbortSignal.any([c.signal,AbortSignal.timeout(20000)])})
-    .then(r=>r.json()).then(r=>{if(!c.signal.aborted)set({...blank,output:r.output||'',error:r.error||''})})
+   fetch(url+(mode==='native'?'/run':'/trace'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p),signal:AbortSignal.any([c.signal,AbortSignal.timeout(20000)])})
+    .then(r=>r.json()).then(r=>{if(c.signal.aborted)return
+     if(mode==='observe'){
+      const observation=nativeResult(r,p.source.split('\n').length)
+      set(observation)
+      if(observation.error)seek(observation.events.length)
+      else if(observation.events.length){seek(1);play(!points.includes(observation.events[0].sourceLine))}
+     }else set({...blank,output:String(r.output||''),error:String(r.error||'')})})
     .catch(e=>{if(!c.signal.aborted)set({...blank,error:String(e)})}).finally(()=>{if(!c.signal.aborted)wait(false)})
    return
   }

@@ -2,7 +2,7 @@ name: CodeLens checks
 on:
   push:
     branches: [main]
-    paths: ['src/**', 'index.html', 'package.json', 'vite.config.mjs', 'public/**', 'server/**', 'tests/**', 'supabase/**', 'playwright.config.js', '.github/workflows/checks.yml']
+    paths: ['src/**', 'index.html', 'package.json', 'vite.config.mjs', 'public/**', 'tests/**', 'supabase/**', 'playwright.config.js', '.github/workflows/checks.yml']
   workflow_dispatch:
 permissions:
   contents: read

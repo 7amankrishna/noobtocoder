@@ -53,9 +53,9 @@ function App(){
   }
   expand(false);window.scrollTo(0,0)
  }
- function start(mode:'run'|'trace'|'native'='trace'){
-  if(mode==='native'&&!confirm('Send source and input to '+window.RUN_API+'?'))return
-  paused(false);info(mode==='native'?'Native output':mode==='run'?'Run output':'')
+ function start(mode:'run'|'trace'|'native'|'observe'='trace'){
+  if((mode==='native'||mode==='observe')&&!confirm('Send source and input to '+(mode==='native'?window.RUN_API:window.TRACE_API)+'?'))return
+  paused(false);info(mode==='observe'?'Debugger · output shown at next stop':mode==='native'?'Native output':mode==='run'?'Run output':'')
   t.run(p,mode);choose('stage')
   if(course)work.current?.scrollIntoView({block:'start'})
  }
@@ -134,6 +134,7 @@ function App(){
  {pattern>=0&&<><label>Rows <select aria-label="Rows" value={rows} onChange={e=>setExample(pattern+100,+e.target.value)}>{[1,2,3,4,5,6].map(n=><option key={n}>{n}</option>)}</select></label><button onClick={reverse}>Reverse challenge</button></>}
  </>:<b>{topics[i]}</b>}
  <div className="actions"><button title="Projects" aria-label="Projects" onClick={()=>openStudio(2)}><Bookmark/></button>
+ {window.TRACE_API&&<button title="Line snapshots from the native debugger" onClick={()=>start('observe')}>Native trace</button>}
  {window.RUN_API&&<button onClick={()=>start('native')}>Native run</button>}
  <button className="run" onClick={()=>start('run')}><Play/>Run</button><button className="primary" onClick={()=>start()}><ScanLine/>Visualize</button>
  <button aria-label={expanded?'Exit focus':'Focus mode'} onClick={()=>expand(!expanded)}>{expanded?<Minimize2/>:<Maximize2/>}</button></div>
@@ -152,7 +153,7 @@ function App(){
  <div className="sourceFoot"><button aria-expanded={input} onClick={()=>showInput(!input)}><TerminalSquare/>Input{p.input?' •':''}<ChevronDown/></button><span>{t.points.length?t.points.length+' breakpoint(s)':'Click line numbers for breakpoints'}</span></div>
  </section>
  <div className="divider" role="separator" aria-label="Resize panes" aria-valuenow={Math.round(split)} aria-orientation="vertical" tabIndex={0} onKeyDown={e=>{if(e.key.startsWith('Arrow')){e.stopPropagation();resize(Math.min(65,Math.max(26,split+(e.key==='ArrowLeft'?-2:2))))}}} onPointerDown={e=>e.currentTarget.setPointerCapture(e.pointerId)} onPointerMove={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId)){const r=e.currentTarget.parentElement!.getBoundingClientRect();resize(Math.max(26,Math.min(65,(e.clientX-r.left)/r.width*100)))}}}/>
- <Stage activeLine={lines[(t.s?.sourceLine||0)-1]||''} t={t} pattern={pattern>=0} grid={grid} setGrid={tile}/>
+ <Stage native={hint.startsWith('Debugger')} activeLine={lines[(t.s?.sourceLine||0)-1]||''} t={t} pattern={pattern>=0} grid={grid} setGrid={tile}/>
  </div>
  <Playback t={t} start={()=>start()}/>
  <footer><button onClick={()=>settings.current?.showModal()}><HelpCircle/>Teaching interpreter · syntax limits</button><span>{learning.warning||hint||previewLabel}</span><button onClick={()=>openStudio(4)}>Trace tutor</button><button onClick={()=>openStudio(1)}>Practice</button><button onClick={()=>openStudio(3)}>Compare</button></footer>

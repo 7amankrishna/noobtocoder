@@ -22,7 +22,7 @@ commands = {
 }
 
 
-def execute(language, source, stdin):
+def execute(language, source, stdin, trace=False):
     name = "lens-" + uuid.uuid4().hex
     args = ["docker", "run", "--rm", "--pull=never", "--name", name,
             "--runtime=runsc", "--network=none", "--read-only",
@@ -31,7 +31,7 @@ def execute(language, source, stdin):
             "--cpus=1", "--user=65534:65534", "--ulimit", "nofile=128:128",
             "--ulimit", "cpu=6:7", "--ulimit", "fsize=16777216:16777216",
             "--tmpfs", "/tmp:rw,exec,nosuid,nodev,size=64m,mode=1777",
-            "--log-driver=none", "-i", "codelens-worker:local"]
+            "--log-driver=none", "-i", "codelens-debug:local" if trace else "codelens-worker:local"]
     # A small bounded payload, no interpolation into shell commands.
     payload = json.dumps([language, source, stdin], ensure_ascii=False).encode()
     data = bytearray()
@@ -60,8 +60,8 @@ def execute(language, source, stdin):
                         if not chunk:
                             sel.unregister(proc.stdout)
                         data.extend(chunk)
-                        if len(data) > 16384:
-                            return "", "Output exceeded 16 KiB."
+                        if len(data) > (460800 if trace else 16384):
+                            return "", "Trace exceeded 450 KiB." if trace else "Output exceeded 16 KiB."
         status = proc.wait(timeout=1)
         if status == 125:
             return "", "Sandbox unavailable. Check worker configuration."
@@ -119,7 +119,8 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(404, error="Unknown route")
 
     def do_POST(self):
-        if self.path != "/run" or self.headers.get("Origin") != ORIGIN:
+        trace = self.path == "/trace" and os.environ.get("ENABLE_NATIVE_TRACE") == "1"
+        if (self.path != "/run" and not trace) or self.headers.get("Origin") != ORIGIN:
             return self.reply(403, error="Check origin and route")
         if not allow(self.client_address[0]):
             return self.reply(429, error="Try again in one minute")
@@ -139,7 +140,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(429, error="Both workers busy")
         started = time.monotonic()
         try:
-            output, error = execute(language, source, stdin)
+            output, error = execute(language, source, stdin, trace)
             self.reply(200, output=output, error=error)
         except (OSError, subprocess.SubprocessError):
             self.reply(503, error="Sandbox unavailable")
