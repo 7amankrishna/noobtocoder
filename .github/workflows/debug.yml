@@ -1,0 +1,18 @@
+name: Native observer fixtures
+on:
+  push:
+    branches: [main]
+    paths: ['server/tracing/**','server/Dockerfile.trace','tests/debuggers.py','.github/workflows/debug.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  observers:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: docker build -f server/Dockerfile.trace -t codelens-debug:local server
+      - run: python3 tests/debuggers.py
