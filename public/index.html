@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CodeLens · Syntax in Action</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="config.js"></script><script defer src="samples.js"></script><script defer src="app.js"></script></head>
+<body>
+<header><strong><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#41e0bc"/><path d="M14 11l-7 7 7 7m8-14 7 7-7 7m-2-17-4 20" stroke="#102432" stroke-width="2.7" fill="none"/></svg>CodeLens</strong>
+<nav><button>Learn</button><button class="active">Syntax in Action</button><button>Patterns</button><button>Data Structures</button></nav>
+<div class="tools"><button id="help" title="Help and shortcuts">?</button><button id="theme" aria-label="Switch color theme">☾</button></div></header>
+<main>
+<section id="bar"><h1>Syntax in Action</h1>
+<select id="examples" aria-label="Example"></select><label id="rowsBox" hidden>Rows <input id="rows" type="number" min="1" max="6" value="4"></label>
+<button hidden id="reverse">Reverse challenge</button>
+<span class="fill"></span>
+<select id="lang" aria-label="Language"><option value="python">Python</option><option value="java">Java</option><option value="cpp">C++</option><option value="c">C</option></select>
+<button id="native" hidden>Run on server</button><button id="run">▷ Run</button><button class="accent" id="visualize">▶ Visualize</button></section>
+<aside hidden id="guide"></aside>
+<div id="work">
+<section class="pane" id="left">
+<div class="strip dark"><b id="file">main.py</b><span class="fill"></span><button id="reset">Restore example</button></div>
+<div id="editor"><div id="gutter"></div><div id="source"><pre id="paint" aria-hidden="true"></pre><textarea spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" id="code" aria-label="Source code" wrap="off"></textarea></div></div>
+<div class="strip dark"><button id="stdout" class="selected">Output</button><button id="stdin">Input</button><span class="fill"></span><small id="status">Local interpreter</small></div>
+<pre id="console" aria-live="polite"></pre><textarea id="input" hidden aria-label="Standard input" placeholder="Standard input, one value per line"></textarea>
+</section>
+<div id="divider" role="separator" aria-label="Resize panels"></div>
+<section class="pane" id="right">
+<div class="strip" id="views"><button class="selected">Variables</button><button>Call stack</button><button>Memory</button><span class="fill"></span><button id="full" title="Expand visualization">⛶</button></div>
+<div id="canvas"><div id="meta"></div><div id="scene"></div></div>
+<div id="info"><div class="row"><b>What's happening?</b><span class="fill"></span><select id="detail" aria-label="Explanation detail"><option>Beginner</option><option>Standard</option><option>Technical</option></select></div><div id="message"></div></div>
+</section></div>
+<section id="playback">
+<div class="row"><small id="step"></small><input type="range" min="0" max="0" value="0" id="timeline" aria-label="Jump to step"><small id="line"></small></div>
+<div class="row controls"><button id="restart" title="Restart">↺</button><button id="back">← Back</button><button id="play" class="accent">▶ Play</button><button id="next">Next →</button><button id="stop" title="Stop">■</button><span class="fill"></span><button id="over">Step over</button><button id="out">Step out</button><select id="speed" aria-label="Playback speed"></select></div>
+</section>
+<footer>Teaching interpreter · Limited syntax <button id="limits">See supported code</button><span class="fill"></span><span id="save">Drafts saved locally</span></footer>
+</main>
+<dialog><form method="dialog"><button style="float:right">Close</button></form><h2>Using CodeLens</h2>
+<p>Visualize records a fresh run. Next enters calls one operation at a time. Step over skips a call when the next event enters it. Step out returns to the caller. Click a line number to pause there during playback.</p>
+<p>Ctrl / ⌘ + Enter visualizes. Outside the editor use Space to play, ← and → to step. Focusing the timeline enables precise jumps. Drag the center divider to resize.</p>
+<h3>Teaching syntax</h3><p>Use the examples as a guide. Supported forms include initialized integers, simple strings, arithmetic, braced or indented conditions and loops, functions, recursion, arrays and indexed nodes. Python supports range, len, input, int, append and pop. Use scanf("%d", &amp;x) or cin &gt;&gt; x for initialized integers. Java input requires native execution.</p>
+<p>This subset uses JavaScript numbers, integer division for integer operands outside Python, function-level scopes and a simplified type system. It does not validate full language grammar. Avoid floats, chained comparisons, overflow, shadowing, object definitions, pointers, imports and library calls. Out-of-subset code may fail or differ from native execution. Memory shows logical values only.</p>
+<p>Limits include 2,000 events, 40 frames, 512 cells per array, 8,192 output characters and a three-second worker timeout. Use Run for output without snapshots. Restore example replaces your current draft after confirmation.</p>
+<label><input type="checkbox" id="motion"> Reduce motion</label></dialog></body></html>

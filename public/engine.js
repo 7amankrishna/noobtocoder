@@ -45,12 +45,16 @@ function execute({language:L,source,input='',mode='trace'}) {
  const prec=new Map(['or ||','and &&','== != < > <= >=','+ -','* / // %'].flatMap((g,i)=>g.split(' ').map(k=>[k,i+1])))
  function list(end){
   let a=[]
-  if(!eat(end)){do{a.push(expr())}while(eat(','));need(end)}
+  if(!eat(end)){do{
+   if(py&&peek()==='end'&&peek(1)==='='){take();take();a.push(['end',expr()])}
+   else a.push(expr())
+  }while(eat(','));need(end)}
   return a
  }
  function expr(min=0){
   let t=take(),x
-  if(t==='('){x=expr();need(')')}
+  if(t==='('&&peek()==='char'&&peek(1)===')'){take();take();x=['char',expr(6)]}
+  else if(t==='('){x=expr();need(')')}
   else if(['-','!','not','+'].includes(t))x=['neg',t,expr(t==='not'?3:6)]
   else if(t==='['||t==='{')x=['array',list(t==='['?']':'}')]
   else if(/^\d/.test(t))x=['lit',Number(t)]
@@ -107,6 +111,8 @@ function execute({language:L,source,input='',mode='trace'}) {
   let a
   if(eat('return'))a=['return',peek()===';'?['lit',null]:expr()]
   else if(['break','continue'].includes(peek()))a=[take()]
+  else if(cpp&&eat('cin')){need('>>');a=['input',id()]}
+  else if(L==='c'&&eat('scanf')){need('(');need('"%d"');need(',');need('&');a=['input',id()];need(')')}
   else if(cpp&&eat('cout')){let parts=[];while(eat('<<'))parts.push(expr());a=['cout',parts]}
   else a=simple()
   need(';');return [l,...a]
@@ -136,7 +142,7 @@ function execute({language:L,source,input='',mode='trace'}) {
   return body
  }
 
- let lines=input.replace(/\r/g,'').split('\n')
+ let inputIndex=0,lines=input.replace(/\r/g,'').split('\n')
  if(lines.at(-1)==='')lines.pop()
  const truth=v=>Array.isArray(v)?v.length>0:!!v
  function valid(v){
@@ -210,19 +216,21 @@ function execute({language:L,source,input='',mode='trace'}) {
    if(!step||!a.every(Number.isInteger)||a.length>3||!a.length)fail('Check range arguments')
    return Array.from({length:bounded(Math.max(0,Math.ceil((end-start)/step)))},(_,i)=>start+step*i)
   }
+  if(java&&k==='readInt')fail('Use native Run for Java Scanner input')
   if(py&&k==='input'){
    if(a.length)write(show(a[0]))
    if(!lines.length)fail('Add a line of standard input')
    emit('input','Read one input line');return lines.shift()
   }
   if(py&&k==='int'){if(!/^[+-]?\d+$/.test(String(a[0])))fail('Expected an integer');return valid(Number(a[0]))}
+  if(py&&k==='chr'&&Number.isInteger(a[0]))return String.fromCodePoint(a[0])
   if(py&&k==='str')return display(a[0])
   if(py&&k==='len'&&a[0]?.length!==undefined)return a[0].length
   if(py&&k==='print'){write(a.map(display).join(' ')+'\n');return null}
   if((L==='c'||cpp)&&k==='printf'){
    let i=1
-   if(typeof a[0]!=='string'||/%(?![dsi%])/.test(a[0]))fail('Use %d, %i or %s')
-   let s=a[0].replace(/%[dis%]/g,m=>m==='%%'?'%':i<a.length?display(a[i++]):fail('Missing printf argument'))
+   if(typeof a[0]!=='string'||/%(?![dsic%])/.test(a[0]))fail('Use %d, %i or %s')
+   let s=a[0].replace(/%[disc%]/g,m=>m==='%%'?'%':i<a.length?display(a[i++]):fail('Missing printf argument'))
    write(s);return s.length
   }
   fail('Unsupported function '+k)
@@ -231,6 +239,7 @@ function execute({language:L,source,input='',mode='trace'}) {
   check()
   let [tag,a,b,c]=x
   switch(tag){
+   case 'char':return String.fromCharCode(value(a))
    case 'lit':return valid(a)
    case 'array':{
     let vals=valid(a.map(value))
@@ -272,7 +281,11 @@ function execute({language:L,source,input='',mode='trace'}) {
     }
     break
    }
-   case 'call':if(a[0]==='var')return call(a[1],b.map(value))
+   case 'call':
+    if(py&&a[1]==='print'&&b.at(-1)?.[0]==='end'){
+     write(b.slice(0,-1).map(value).map(display).join(' ')+value(b.at(-1)[1]));return null
+    }
+    if(a[0]==='var')return call(a[1],b.map(value))
   }
   fail('Unsupported expression or method')
  }
@@ -281,6 +294,11 @@ function execute({language:L,source,input='',mode='trace'}) {
    line=l;check()
    if(t==='skip')continue
    if(t==='set')assign(a,b,c,d,e)
+   if(t==='input'){
+    let v=input.trim().split(/\s+/)[inputIndex++]
+    if(!v||!Number.isSafeInteger(Number(v)))fail('Supply an integer in standard input')
+    top().vars[a]=Number(v);emit('input','Read '+a+' = '+v)
+   }
    if(t==='eval')value(a)
    if(t==='cout')for(let part of a)write(display(value(part)))
    if(t==='return')return {v:value(a)}
