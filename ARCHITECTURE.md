@@ -1,3 +1,22 @@
+# CodeLens V2 architecture
+
+The [initial plan](V2_PLAN.md) records the audit. V2 uses hash-based routes inside a static Vite build, with no source code in the URL. The app keeps the Python, C, C++ and Java source and course drafts in separate keys. Profile data is local for guests and kept in memory in authenticated sessions. The V1 learning studio uses a compatibility bridge with explicit editor and navigation callbacks.
+
+|Layer|Responsibility|
+|---|---|
+|src/main.tsx and Editor.tsx|Routes, draft selection, keyboard and touch controls, CodeMirror language support, viewport and decorations|
+|src/course.ts, Learn.tsx, Compare.tsx|Generated examples, language-specific notes, prediction check, lab tasks and four independent runs|
+|public/engine.js and worker.js|Parser, evaluator, bounded trace collection and immutable frame snapshots|
+|src/native.ts|Untrusted observation validation and translation from separate optional services|
+|src/useTrace.ts and model.ts|Worker lifecycle, cancellation, playback, index of pass boundaries, print offsets and frame navigation|
+|src/Stage.tsx and Playback.tsx|Keyed variables, expression and grid views, SVG graph, origin links, value history and timeline|
+|public/studio.js, study.js, learning.js and cloud.js|Existing accounts, learning path, local and cloud data, projects, grading and tutor|
+|server|Loopback pilot API and isolated jobs, with separate Run and observer images|
+
+The trace cursor denotes the number of consumed events. Zero is empty. The editor follows the selected event. Output offsets and print counts are computed once per recording. Backward navigation only changes the cursor. A single range input replaces per-step DOM markers. Frame copies remain bounded full snapshots. Large traces are not streamed or virtualized end to end. The main thread receives a complete recording. React owns timeouts and cancels workers and animation overlays when inputs change.
+
+## Historical decisions
+
 # CodeLens • Phase 1 design
 
 ## Decision and sequence

@@ -13,3 +13,9 @@ Origin checks are not authentication. The two-slot gate and per-peer 12/minute t
 Use publishable browser keys only. Keep the SQL policies in force. The server restricts each row to its authenticated owner. Learners control the contents of their own progress. Never use these results for credentials or formal assessments. Restrict connect-src to the exact deployment origins before public launch. Email rate limits, provider quotas and retention policies must be configured through your Supabase project.
 
 Account tokens live in memory and guest storage is separate. Any same-origin script could read the open session, so avoid untrusted scripts. Project copies, exported JSON and trace context can include sensitive input. The AI pathway uses the browser LanguageModel API only, displays output as text and never executes a model suggestion. Treat responses as untrusted. See CLOUD.md.
+
+## V2 observer isolation
+
+The extra debugger image is opt-in. See [NATIVE.md](NATIVE.md). The API sends each complete job to a new runsc container, with no host mounts. The API never imports a submitted program. Native observer code may invoke the submitted program only inside the job image. Never run its scripts directly on a development host. Do not use Docker's default runtime for untrusted submissions. The closed CI fixtures exercise tool compatibility, not the security posture of a deployed service.
+
+V2 introduces a client-side input boundary in src/native.ts. It validates row counts, lengths, JSON types and shape, but cannot establish that user code did not interfere with its own observer. Content Security Policy on Vercel still permits HTTPS for optional user-configured services. Restrict it to configured hosts in a production deployment.

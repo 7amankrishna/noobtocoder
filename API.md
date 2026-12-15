@@ -10,3 +10,11 @@ The account adapter talks directly to a configured Supabase project. POST /auth/
 The workspace payload contains goal, completed lesson indices, solved task indices, attempts keyed by task index, and projects with name, language, source, input and time. IDs are positional. Preserve order or migrate saved data when changing the catalog. Export and restore use the same payload.
 
 Practice sends generated solve(n) harnesses to fresh workers in Run mode, one per input. Normalized trimmed text is compared with expected output. No learner code is sent to the authentication provider during grading.
+
+## V2 events and native transport
+
+The teaching worker extends the existing contract with loops (outermost to innermost), frame IDs, operation operands/results, optional from and outcome, and skipped top-level statement lines. Each loop activation has an id, frame, header line, an optional counter and a one-based iteration inside the body. loopStart, iteration, iterationEnd and loopEnd delineate normal passes. Early exit and return may truncate these boundaries. A direct print can have a from name. Arbitrary expressions do not imply an origin variable.
+
+POST /trace uses the same origin, size and request shape as /run. It is disabled unless ENABLE_NATIVE_TRACE=1. The response is JSON with output and error strings. For successful observer invocation, output contains newline-delimited JSON arrays of [line, frames, stdoutDelta, eventType, explanation]. Each frame is [functionName, locals, optionalInvocationId]. Native observer events are line, call, return, exception, error and end. The TypeScript adapter validates and normalizes this stream to Step[]. An observer error may end a partial recording. A compilation or host failure can instead produce plain diagnostics. Never execute response contents.
+
+Workspace payloads now also carry an optional mastery array with language-specific lesson keys. The first eleven tasks feed the existing concept-level progress route. The remaining labs have separate completion marks.

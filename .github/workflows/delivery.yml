@@ -18,17 +18,7 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 22
-      - run: npm install --ignore-scripts --no-audit --no-fund
-      - name: Record public dependency manifest for reproducible install
-        run: |
-          node <<'JS'
-          const lock=require('./package-lock.json')
-          for(const dep of Object.values(lock.packages)){
-            if(dep.resolved && !dep.resolved.startsWith('https://registry.npmjs.org/'))throw new Error('Non-public dependency')
-          }
-          const text=JSON.stringify(lock)
-          for(let i=0;i<text.length;i+=3500)console.log('MANIFEST '+text.slice(i,i+3500)+' ENDLOCK')
-          JS
+      - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Check public deployment hosts
         env:
           GH_TOKEN: ${{ github.token }}

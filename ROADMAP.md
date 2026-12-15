@@ -1,7 +1,7 @@
-# Roadmap
+# Roadmap after the V2 migration
 
-1. Complete browser accessibility and touch tests. Compare every teaching example with isolated native toolchains. Reject ambiguous syntax. Add worker memory stress tests.
-2. Validate runsc limits, compiler startup and cancellation under load. Add a monitored external job reaper and admission gateway before public use.
-3. Implement isolated CPython line tracing with AST probes, then JDI and GDB adapters. Verify each event against native fixtures. Add heap identities and lifetime events only when observed.
-4. Extend the beginner course through OOP, pointers, graphs, algorithm analysis, reverse exercises and assessment fixtures. Add accessible call trees and editor language services.
-5. The Phase 2 client is implemented in parallel with the above work. Validate OTP delivery, multi-device access, on-device model quality, privacy and recovery in a configured pilot. Phase 3 classroom and collaboration features remain deferred.
+1. Complete the advanced language topics listed in [COVERAGE.md](COVERAGE.md), with native behavior tests per example.
+2. Improve source diagnostics, supported syntax validation, precise scope handling and expression attribution. Add cancellation-aware trace streaming and checkpoint compression where measurements justify it.
+3. Extend observed object, pointer, heap lifetime and exception views. Add source-level call trees, flow diagrams and an accessible alternative to complex graphics.
+4. Verify sandbox compatibility, cleanup, quotas and isolation on a dedicated gVisor host. Keep native execution private and disabled until the deployment review passes.
+5. Validate live OTP delivery, account recovery, browser AI availability and hardware touch testing before public promotion. Multi-file and classroom work remains deferred.

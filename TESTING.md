@@ -1,27 +1,20 @@
 # Verification
 
-[GitHub Actions run 49586924479](https://github.com/7amankrishna/noobtocoder/actions/runs/49586924479) passed for the Phase 2 implementation.
+## V2 evidence
 
-- 438 interpreter assertions cover examples, outputs, traces, recursive frames, custom code, limits and errors.
-- 483 learning assertions cover the 12 exercises in all four teaching modes, failures, path selection, achievements, line comparison, data validation, guest separation and simulated cloud conflicts.
-- Five Playwright tests in Chrome cover the editor and student journey at 390 and 1366 pixel widths, plus an account flow with intercepted HTTP requests. They do not verify delivery of a real email or physical mobile device behavior.
-- A disposable PostgreSQL instance applied the migration with test auth roles and a stand-in auth.uid function. Ownership checks included anonymous permissions, owner updates and denied cross-user reads, updates and forged inserts.
+- [Build, learning, editor and database jobs](https://github.com/7amankrishna/noobtocoder/actions/runs/49593667472). TypeScript and Vite build, 438 existing engine checks, 483 learning checks, additional loop metadata tests and 14 Playwright tests. The PostgreSQL job checks ownership with disposable roles and a stand-in auth.uid.
+- [Native comparison](https://github.com/7amankrishna/noobtocoder/actions/runs/49593308311). Stdout matched for 144 fixtures, comprising 26 lesson examples and ten pattern presets in each of Python, Java, C and C++. Only these cases establish parity.
+- [Isolated debugger fixtures](https://github.com/7amankrishna/noobtocoder/actions/runs/49592854685). A separate function-and-print program in each language produced frame data, argument n=7, answer=14 and matching output through CPython, OpenJDK JDI, GDB C and GDB C++. The observer image ran in locked-down Docker with repository fixtures, outside the unverified gVisor deployment path.
+- [Live verification](https://github.com/7amankrishna/noobtocoder/actions/runs/49594078501). Chrome opened https://noobtocoder.vercel.app, ran the initial program and checked its output, then opened Learn.
+- Desktop 1366 × 850 and mobile 390 × 844 screenshots were visually inspected. A misaligned line-number gutter was corrected and an automated position assertion added. Mobile trace view displays the active source instruction. Only desktop Chrome with resized viewports was used.
+- A 1,203-event trace was scrubbed to 30 positions. In the above browser run the median wait across two animation frames per jump was 33.3 ms and the second-slowest sample was 33.6 ms. This is an end-to-end CI measurement with frame scheduling overhead, not an FPS guarantee. Large-device and low-memory profiling remain open.
 
-## Reproduce
+## Run locally
 
-Run Node 22 from the repository root.
+Use Node 22.12 or newer. Run `npm ci`, `npm test`, `npm run build`, then `npx playwright install chromium`. Serve `dist` with `python3 -m http.server 8000 --directory dist --bind 127.0.0.1`. In another terminal run `npx playwright test tests/ --workers=1`. CI uses its installed Chrome.
 
-```sh
-node tests/engine.cjs
-node tests/learning.cjs
-npm install --no-save --ignore-scripts @playwright/test@1.56.1
-npx playwright install chromium
-```
+For native output comparison use `docker build -t lens-fixtures server` and `node tests/runtime.cjs`. For the debugger fixture image see the command in NATIVE.md, then run `python3 tests/debuggers.py`. These tests take closed examples from the repository. Never repurpose the test harnesses for public submissions. The database test creates disposable roles and must never be applied to a live project.
 
-Start the static server from README in a separate terminal. Run `npx playwright test tests/ --workers=1`. CI uses its installed Chrome. The permissions job is for disposable databases only. It creates database roles and an auth schema that conflict with a real service.
+## Outstanding validation
 
-## Open verification
-
-Test actual email OTP, cloud workspace sync across devices and quotas with a configured pilot. Check on-device model download and answer quality on a supported browser. Review keyboard navigation, reduced motion, touch controls and physical mobile layouts. No live deployment is confirmed.
-
-Native verification remains pending. On a configured disposable VM run python3 tests/native.py. Inspect effective runtime, uid, mounts, resource controls, isolation between concurrent sessions and cleanup after timeouts separately.
+Email and cloud endpoints are mocked in browser tests. Live Supabase delivery, browser AI quality, gVisor compatibility, service hardening, real phones, screen readers and public multi-user load remain unverified. See COVERAGE.md.
