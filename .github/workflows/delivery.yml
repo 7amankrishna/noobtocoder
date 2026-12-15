@@ -1,0 +1,69 @@
+name: Verify V2 delivery
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/delivery.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  deployments: read
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Record public dependency manifest for reproducible install
+        run: |
+          node <<'JS'
+          const lock=require('./package-lock.json')
+          for(const dep of Object.values(lock.packages)){
+            if(dep.resolved && !dep.resolved.startsWith('https://registry.npmjs.org/'))throw new Error('Non-public dependency')
+          }
+          const text=JSON.stringify(lock)
+          for(let i=0;i<text.length;i+=3500)console.log('MANIFEST '+text.slice(i,i+3500)+' ENDLOCK')
+          JS
+      - name: Check public deployment hosts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api 'repos/7amankrishna/noobtocoder/deployments?per_page=4' --jq '.[].id' | while read id; do
+            gh api "repos/7amankrishna/noobtocoder/deployments/$id/statuses" --jq '.[0].environment_url' >> /tmp/deploys
+          done
+          node <<'JS'
+          const {chromium}=require('@playwright/test')
+          const fs=require('fs')
+          const candidates=['https://noobtocoder.vercel.app','https://noobtocoder-amans-projects-b2a02a4b.vercel.app','https://noobtocoder-git-main-amans-projects-b2a02a4b.vercel.app',...(fs.existsSync('/tmp/deploys')?fs.readFileSync('/tmp/deploys','utf8').split('\n'):[])]
+          ;(async()=>{
+            const browser=await chromium.launch({channel:'chrome'})
+            let passed=false
+            for(const address of new Set(candidates)){
+              if(!/^https:\/\/noobtocoder[a-z0-9-]*\.vercel\.app\/?$/.test(address))continue
+              const page=await browser.newPage()
+              try{
+                const res=await page.goto(address,{timeout:13000})
+                console.log('HOST',address,res.status(),new URL(page.url()).hostname)
+                if(new URL(page.url()).hostname!==new URL(address).hostname||!res.ok())continue
+                const markup=await res.text()
+                if(!markup.includes('CodeLens')||!markup.includes('bridge.js'))continue
+                await page.locator('.cm-content').waitFor({timeout:7000})
+                await page.getByRole('button',{name:'Run',exact:true}).click()
+                await page.waitForFunction(()=>document.querySelector('[data-testid="output"]')?.textContent==='1\n3\n6\n10\n15\n',null,{timeout:6000})
+                await page.getByText('Learn Programming',{exact:true}).click()
+                await page.locator('#guess').waitFor({timeout:6000})
+                console.log('VERIFIED',address,await page.title())
+                passed=true
+                break
+              }catch(e){console.log('CHECK',address,e.message.slice(0,150))}
+              finally{await page.close()}
+            }
+            await browser.close()
+            if(!passed)throw Error('No verified public V2 alias')
+          })()
+          JS
