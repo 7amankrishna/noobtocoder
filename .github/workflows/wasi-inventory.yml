@@ -1,0 +1,34 @@
+name: WASI runtime inventory
+on:
+  push:
+    paths: ['.github/workflows/wasi-inventory.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: |
+          npm view @runno/runtime dist.unpackedSize version license dependencies
+          npm view @runno/wasi dist.unpackedSize version license dependencies
+          npm install --ignore-scripts --no-fund --no-audit @runno/runtime @runno/wasi @bjorn3/browser_wasi_shim
+          find node_modules/@runno -type f -size +100k -printf '%p %s\n' | head -70
+          cat node_modules/@runno/runtime/package.json
+          find node_modules/@runno/runtime -name '*.ts' | head -50
+          cat node_modules/@runno/wasi/README.md | head -100
+          node <<'JS'
+          const lock=require('./package-lock.json')
+          for(const dep of Object.values(lock.packages)){
+            if(dep.resolved && !dep.resolved.startsWith('https://registry.npmjs.org/'))throw new Error('Non-public dependency')
+          }
+          const text=JSON.stringify(lock)
+          for(let i=0;i<text.length;i+=3500)console.log('MANIFEST '+text.slice(i,i+3500)+' ENDLOCK')
+          JS
