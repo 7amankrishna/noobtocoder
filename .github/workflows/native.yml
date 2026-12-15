@@ -1,0 +1,21 @@
+name: Native comparison
+on:
+  push:
+    branches: [main]
+    paths: ['src/course.ts','public/engine.js','public/samples.js','server/**','tests/runtime.cjs','.github/workflows/native.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  runtime:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: docker build -t lens-fixtures server
+      - run: node tests/runtime.cjs

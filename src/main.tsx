@@ -7,8 +7,8 @@ import {topics,example} from './course'
 import {Playback} from './Playback'
 import {Stage} from './Stage'
 import type {EditorHandle} from './Editor'
-import '@fontsource-variable/dm-sans/latin.css'
-import '@fontsource-variable/jetbrains-mono/latin.css'
+import '@fontsource-variable/dm-sans'
+import '@fontsource-variable/jetbrains-mono'
 import './style.css'
 const Editor=lazy(()=>import('./Editor')),Learn=lazy(()=>import('./Learn'))
 const isLearn=()=>location.hash.startsWith('#/learn')
