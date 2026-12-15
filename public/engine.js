@@ -1,20 +1,23 @@
 // CodeLens teaching VM. No eval, host API lookup or user-defined JS.
 function execute({language:L,source,input='',mode='trace'}) {
  const py=L==='python', java=L==='java', cpp=L==='cpp'
- const events=[], frames=[{name:'main',vars:Object.create(null)}], functions=new Map()
+ const events=[], frames=[{id:0,name:'main',vars:Object.create(null)}], functions=new Map()
+ const loops=[]
+ let sequence=0
+ function origin(x){return x?.[0]==='var'?x[1]:x?.[0]==='index'?rootName(x):undefined}
  let line=1,output='',budget=30000,size=0,error='',tokens=[],p=0
  const fail=m=>{throw Error(m)}, check=()=>{if(--budget<0)fail('Instruction limit reached. Check your loop conditions.')},
  top=()=>frames.at(-1), own=(o,k)=>Object.hasOwn(o,k), show=v=>typeof v==='string'?v:JSON.stringify(v)
  function emit(eventType,explanation,extra={}){
   if(mode==='run')return
-  const raw=JSON.stringify({step:events.length+1,language:L,sourceLine:line,eventType,explanation,stackFrames:frames,stdoutDelta:'',...extra})
+  const raw=JSON.stringify({step:events.length+1,language:L,sourceLine:line,eventType,explanation,loops,stackFrames:frames,stdoutDelta:'',...extra})
   if(events.length>=2000||(size+=raw.length)>3000000)fail('Trace limit reached. Try fewer iterations or Run.')
   events.push(JSON.parse(raw))
  }
- function write(s){
+ function write(s,from){
   if(output.length+s.length>8192)fail('Output limit reached.')
   output+=s
-  emit('output','Print '+JSON.stringify(s),{stdoutDelta:s})
+  emit('output','Print '+JSON.stringify(s),{stdoutDelta:s,from})
  }
  const peek=(n=0)=>tokens[p+n]?.[0],take=()=>{if(!peek())fail('Unexpected end of code');line=tokens[p][1];return tokens[p++][0]},
  eat=t=>peek()===t&&(take(),true),need=t=>eat(t)||fail('Expected '+t+' near '+(peek()||'end')),
@@ -153,7 +156,7 @@ function execute({language:L,source,input='',mode='trace'}) {
  }
  function bounded(n){if(!Number.isInteger(n)||n<0||n>512)fail('Expected a length from 0 to 512');return n}
  function calc(op,a,b){
-  if((op==='/'||op==='//'||op==='%')&&b===0)fail('Cannot divide by zero')
+  if((op==='/'||op==='//'||op==='%')&&b===0){emit('operation',show(a)+' '+op+' 0',{operation:{op,a,b}});fail('Cannot divide by zero')}
   let v
   switch(op){
    case '==':v=a===b;break
@@ -173,7 +176,7 @@ function execute({language:L,source,input='',mode='trace'}) {
    case '%':v=py?a-Math.floor(a/b)*b:a%b;break
    default:fail('Unsupported operator '+op)
   }
-  valid(v);emit('operation',show(a)+' '+op+' '+show(b)+' → '+show(v))
+  valid(v);emit('operation',show(a)+' '+op+' '+show(b)+' → '+show(v),{operation:{a,op,b,result:v}})
   return v
  }
  function location(x){
@@ -194,21 +197,21 @@ function execute({language:L,source,input='',mode='trace'}) {
   if(!py&&typ==='int'&&!Number.isInteger(v)&&!Array.isArray(v))fail('Expected an integer')
   o[k]=v
   let name=x[0]==='var'?k:rootName(x)+'['+k+']'
-  emit(old===undefined?'declare':'update',name+' ← '+show(v),{variable:{name,type:typ||kind(v),previousValue:old,currentValue:v},...(Array.isArray(o)?{access:{name:rootName(x),index:k}}:{})})
+  emit(old===undefined?'declare':'update',name+' ← '+show(v),{from:origin(y),variable:{name,type:typ||kind(v),previousValue:old,currentValue:v},...(Array.isArray(o)?{access:{name:rootName(x),index:k}}:{})})
  }
  function rootName(x){while(x[0]==='index')x=x[1];return x[1]}
  function kind(v){return Array.isArray(v)?'array':Number.isInteger(v)?'int':typeof v}
  function display(v){return py&&typeof v==='boolean'?(v?'True':'False'):show(v)}
- function call(k,a){
+ function call(k,a,argsAst=[]){
   if(functions.has(k)){
    if(frames.length>=40)fail('Call depth limit reached')
    let {args,b}=functions.get(k)
    if(args.length!==a.length)fail('Check arguments to '+k)
    let caller=line
-   frames.push({name:k,vars:Object.assign(Object.create(null),Object.fromEntries(args.map((s,i)=>[s,a[i]])))})
+   frames.push({id:++sequence,name:k,vars:Object.assign(Object.create(null),Object.fromEntries(args.map((s,i)=>[s,a[i]])))})
    emit('call','Enter '+k+' with '+a.map(show).join(', '))
    let result=run(b)?.v??null
-   emit('return',k+' returns '+show(result));frames.pop();line=caller;emit('resume','Resume '+top().name)
+   emit('return',k+' returns '+show(result),{result});frames.pop();line=caller;emit('resume','Resume '+top().name)
    return result
   }
   if(py&&k==='range'){
@@ -226,12 +229,12 @@ function execute({language:L,source,input='',mode='trace'}) {
   if(py&&k==='chr'&&Number.isInteger(a[0]))return String.fromCodePoint(a[0])
   if(py&&k==='str')return display(a[0])
   if(py&&k==='len'&&a[0]?.length!==undefined)return a[0].length
-  if(py&&k==='print'){write(a.map(display).join(' ')+'\n');return null}
+  if(py&&k==='print'){write(a.map(display).join(' ')+'\n',a.length===1?origin(argsAst[0]):undefined);return null}
   if((L==='c'||cpp)&&k==='printf'){
    let i=1
    if(typeof a[0]!=='string'||/%(?![dsic%])/.test(a[0]))fail('Use %d, %i or %s')
    let s=a[0].replace(/%[disc%]/g,m=>m==='%%'?'%':i<a.length?display(a[i++]):fail('Missing printf argument'))
-   write(s);return s.length
+   write(s,a.length===2?origin(argsAst[1]):undefined);return s.length
   }
   fail('Unsupported function '+k)
  }
@@ -251,7 +254,7 @@ function execute({language:L,source,input='',mode='trace'}) {
    case 'var':{
     if(cpp&&a==='endl')return '\n'
     for(let f of [top(),frames[0]])if(own(f.vars,a)){
-     let v=f.vars[a];emit('read','Read '+a+' → '+show(v));return v
+     let v=f.vars[a];emit('read','Read '+a+' → '+show(v),{from:a});return v
     }
     fail('Unknown name '+a)
    }
@@ -268,7 +271,7 @@ function execute({language:L,source,input='',mode='trace'}) {
    case 'field':if(java&&b==='length')return value(a).length;break
    case 'method':{
     if(java&&a[0]==='field'&&a[1][1]==='System'&&a[2]==='out'&&['print','println'].includes(b)){
-     write(c.map(value).map(display).join('')+(b==='println'?'\n':''));return null
+     write(c.map(value).map(display).join('')+(b==='println'?'\n':''),c.length===1?origin(c[0]):undefined);return null
     }
     if(py&&['append','pop'].includes(b)){
      let arr=value(a)
@@ -283,9 +286,9 @@ function execute({language:L,source,input='',mode='trace'}) {
    }
    case 'call':
     if(py&&a[1]==='print'&&b.at(-1)?.[0]==='end'){
-     write(b.slice(0,-1).map(value).map(display).join(' ')+value(b.at(-1)[1]));return null
+     write(b.slice(0,-1).map(value).map(display).join(' ')+value(b.at(-1)[1]),b.length===2?origin(b[0]):undefined);return null
     }
-    if(a[0]==='var')return call(a[1],b.map(value))
+    if(a[0]==='var')return call(a[1],b.map(value),b)
   }
   fail('Unsupported expression or method')
  }
@@ -300,28 +303,36 @@ function execute({language:L,source,input='',mode='trace'}) {
     top().vars[a]=Number(v);emit('input','Read '+a+' = '+v)
    }
    if(t==='eval')value(a)
-   if(t==='cout')for(let part of a)write(display(value(part)))
+   if(t==='cout')for(let part of a)write(display(value(part)),origin(part))
    if(t==='return')return {v:value(a)}
    if(t==='break'||t==='continue')return {flow:t}
    if(t==='if'){
-    let ok=truth(value(a));emit('condition',ok?'True · enter the branch':'False · skip this branch')
+    let ok=truth(value(a));emit('condition',ok?'True · enter the branch':'False · skip this branch',{outcome:ok,skipped:(ok?c:b).map(stmt=>stmt[0])})
     let r=run(ok?b:c);if(r)return r
    }
    if(t==='each'||t==='loop'){
     let seq=t==='each'?value(b):null,i=0
     if(t==='each'&&!Array.isArray(seq)&&typeof seq!=='string')fail('Expected a range, list or string')
     if(t==='loop'&&a)run([[l,...a]])
+    const counter=t==='each'?a:a?.[0]==='set'?a[1][1]:undefined
+    const loop={id:++sequence,line:l,iteration:0,counter,frame:top().id}
+    loops.push(loop)
+    emit('loopStart',t==='each'?'Start a loop over '+seq.length+' items':'Check the loop before each pass')
     while(true){
      line=l;check()
      let ok=t==='each'?i<seq.length:truth(value(b))
-     if(!ok){emit('condition','Loop finished · no more iterations');break}
+     if(!ok){emit('loopEnd',t==='each'?'No items remain. Exit the loop.':'The condition is false. Exit the loop.',{outcome:false});break}
+     let previous=top().vars[counter]
      if(t==='each')top().vars[a]=seq[i]
-     emit('iteration','Iteration '+(++i)+(t==='each'?' · '+a+' = '+show(seq[i-1]):' · condition true'),{iteration:i})
+     loop.iteration=i+1
+     emit('iteration','Iteration '+(++i)+(t==='each'?' · '+a+' = '+show(seq[i-1]):' · condition true'),{iteration:i,outcome:true,...(t==='each'?{variable:{name:a,previousValue:previous,currentValue:seq[i-1],type:kind(seq[i-1])}}:{})})
      let r=run(t==='each'?c:d)
      if(r?.flow==='break'){line=l;emit('break','Exit the loop early');break}
-     if(r&&!r.flow)return r
+     if(r&&!r.flow){loops.pop();return r}
+     line=l;emit('iterationEnd','Pass '+i+' finished. Return to line '+l+'.')
      if(t==='loop'&&c)run([[l,...c]])
     }
+    loops.pop()
    }
   }
  }
@@ -329,5 +340,5 @@ function execute({language:L,source,input='',mode='trace'}) {
   if(!['python','java','cpp','c'].includes(L)||source.length>16000||input.length>4096)fail('Check language or input size')
   tokenize();let body=program();run(body);emit('end','Program finished')
  }catch(e){error='Line '+line+' · '+e.message;try{emit('error',error)}catch{}}
- return {events,output,error,capabilities:{engine:'teaching-v1',native:false,addresses:false}}
+ return {events,output,error,capabilities:{engine:'teaching-v2',loops:true,origins:true,native:false,addresses:false}}
 }
