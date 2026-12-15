@@ -192,6 +192,11 @@ function execute({language:L,source,input='',mode='trace'}) {
   let v=value(y),[o,k]=location(x),old=o[k]
   if(typeof o==='string')fail('Strings cannot be edited by index here')
   if(op!=='='){if(!own(o,k))fail('Initialize '+k+' first');v=calc(op[0],old,v)}
+  if(n&&typ==='char'&&typeof v==='string'){
+   const capacity=bounded(value(n))
+   if(v.length>=capacity)fail('Leave one cell for the null terminator')
+   v=[...v,...Array(capacity-v.length).fill('\\0')];n=null
+  }
   if(n&&v.length!==value(n))fail('Supply one initializer per cell')
   if(Array.isArray(o)&&Array.isArray(v))fail('Only scalar cell writes are supported')
   if(!py&&typ==='int'&&!Number.isInteger(v)&&!Array.isArray(v))fail('Expected an integer')
@@ -272,6 +277,13 @@ function execute({language:L,source,input='',mode='trace'}) {
    case 'method':{
     if(java&&a[0]==='field'&&a[1][1]==='System'&&a[2]==='out'&&['print','println'].includes(b)){
      write(c.map(value).map(display).join('')+(b==='println'?'\n':''),c.length===1?origin(c[0]):undefined);return null
+    }
+    if(java&&['length','charAt'].includes(b)){
+     const word=value(a)
+     if(typeof word!=='string')fail('Expected a String')
+     if(b==='length'&&!c.length)return word.length
+     if(b==='charAt'&&c.length===1){const i=value(c[0]);if(!Number.isInteger(i)||i<0||i>=word.length)fail('Index outside length '+word.length);return word[i]}
+     fail('Check String method arguments')
     }
     if(py&&['append','pop'].includes(b)){
      let arr=value(a)

@@ -14,7 +14,7 @@ test('simulated OTP, save, restore and sign out preserve guest isolation',async(
   }
   return route.fulfill({json,headers:{'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'GET, POST, PATCH, OPTIONS'}})
  })
- await page.goto('http://localhost:8000')
+ await page.goto('http://localhost:8000/classic.html')
  await id('code').fill('print("guest")')
  await id('learningButton').click()
  await tab('Account')

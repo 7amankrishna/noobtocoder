@@ -1,5 +1,5 @@
 {
-  "outputDirectory": "public",
+  "outputDirectory": "dist",
   "headers": [
     {
       "source": "/(.*)",
@@ -14,5 +14,7 @@
         }
       ]
     }
-  ]
+  ],
+  "framework": "vite",
+  "buildCommand": "npm run build"
 }

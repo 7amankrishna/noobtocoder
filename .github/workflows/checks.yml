@@ -2,7 +2,7 @@ name: CodeLens checks
 on:
   push:
     branches: [main]
-    paths: ['public/**', 'server/**', 'tests/**', 'supabase/**', 'playwright.config.js', '.github/workflows/checks.yml']
+    paths: ['src/**', 'index.html', 'package.json', 'vite.config.mjs', 'public/**', 'server/**', 'tests/**', 'supabase/**', 'playwright.config.js', '.github/workflows/checks.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,10 +18,11 @@ jobs:
         with:
           node-version: 22
       - run: node tests/engine.cjs && node tests/learning.cjs && node tests/trace.cjs
-      - run: npm install --no-save --ignore-scripts @playwright/test@1.56.1
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
       - run: google-chrome --version
       - run: |
-          python3 -m http.server 8000 --directory public --bind 127.0.0.1 &
+          python3 -m http.server 8000 --directory dist --bind 127.0.0.1 &
           npx playwright test tests/ --workers=1 --reporter=list
   permissions-test:
     runs-on: ubuntu-24.04

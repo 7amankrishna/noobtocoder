@@ -1,7 +1,7 @@
 const {test,expect}=require('@playwright/test')
 for(const width of [390,1366])test('workspace '+width,async({page})=>{
  await page.setViewportSize({width,height:844})
- await page.goto('http://localhost:8000')
+ await page.goto('http://localhost:8000/classic.html')
  await expect(page.locator('#step')).toHaveText('Step 0 / 9')
  await page.locator('#next').click()
  await expect(page.locator('.val')).toHaveText('10')

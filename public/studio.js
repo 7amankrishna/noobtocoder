@@ -28,6 +28,7 @@
  modal.oncancel=e=>{if(busy)e.preventDefault()}
  window.addEventListener('beforeunload',e=>{if(learning.dirty){e.preventDefault();e.returnValue=true}})
  function goLesson(i){
+  if(window.lab){modal.close();window.lab.learn(i);return}
   modal.close();section(0);examples.value=String(i);loadExample()
  }
  function start(i){challenge=i;show(1)}
@@ -67,7 +68,7 @@
   box.oninput=()=>{save(draft,box.value);$('cases').replaceChildren();notify('')}
   $('allTasks').onclick=()=>{challenge=-1;practice()}
   $('reviewLesson').onclick=()=>goLesson(t[1])
-  $('traceCase').onclick=()=>{openSource({name:t[0],source:harness(l,box.value,t[4][0]),language:l,input:''});record()}
+  $('traceCase').onclick=()=>{openSource({name:t[0],source:harness(l,box.value,t[4][0]),language:l,input:''});if(!window.lab)record()}
   $('grade').onclick=guard(async()=>{
    if(box.value.length>12000)throw Error('Shorten your solution to 12,000 characters.')
    let results=[]
@@ -87,6 +88,7 @@
   })
  }
  function openSource(p){
+  if(window.lab){modal.close();window.lab.open(p);return}
   modal.close();lang.value=p.language;section(1)
   key='scratch:'+p.language;breaks.clear();code.value=p.source;$('input').value=p.input
   clearRun();persist();$('file').textContent=p.name;terminal()
@@ -118,7 +120,7 @@
     $('diff').innerHTML=rows.map(([sign,a,b,s])=>'<span class="'+(sign==='+'?'plus':sign==='-'?'minus':'plain')+'">'+String(a).padStart(3)+' '+String(b).padStart(3)+' '+sign+' '+esc(s)+'</span>').join('')
    }catch(e){$('diff').textContent=e.message;$('summary').textContent=''}
   }
-  $('baseline').onchange=()=>{box.value=list[+$('baseline').value]?.source??lesson(lang.value,+examples.value,tab===2?+examples.value:-1,+$('rows').value);box.oninput()}
+  $('baseline').onchange=()=>{box.value=list[+$('baseline').value]?.source??window.currentBaseline??lesson(lang.value,+examples.value,tab===2?+examples.value:-1,+$('rows').value);box.oninput()}
   $('baseline').onchange()
  }
 
@@ -196,7 +198,7 @@
   if($('complete'))$('complete').textContent=state().completed.includes(+examples.value)?'✓ Completed':'Mark complete'
  }
  function switchWorkspace(){
-  challenge=-1;active=-1;section(1);account();status()
+  challenge=-1;active=-1;if(window.lab)window.lab.reset();else section(1);account();status()
  }
  status()
 })()

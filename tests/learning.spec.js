@@ -3,7 +3,7 @@ for(const width of [390,1366])test('student workflow '+width,async({page})=>{
  const errors=[]
  page.on('pageerror',e=>errors.push(e.message))
  await page.setViewportSize({width,height:844})
- await page.goto('http://localhost:8000')
+ await page.goto('http://localhost:8000/classic.html')
  const id=name=>page.locator('#'+name)
  const tab=name=>page.locator('#studioTabs').getByRole('button',{name,exact:true}).click()
  await id('learningButton').click()

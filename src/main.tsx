@@ -1,0 +1,164 @@
+import {useEffect,useState,useRef,lazy,Suspense,type CSSProperties} from 'react'
+import {createRoot} from 'react-dom/client'
+import {BookOpen,Braces,Play,ScanLine,Sun,Moon,Maximize2,Minimize2,SlidersHorizontal,Undo2,TerminalSquare,FolderOpen,ChevronDown,Code2,PanelTop,GraduationCap,HelpCircle,X,Bookmark,Plus} from 'lucide-react'
+import {useTrace} from './useTrace'
+import {labels,languages,learning,lesson,patterns,files,type Lang,type Program} from './model'
+import {topics,example} from './course'
+import {Playback} from './Playback'
+import {Stage} from './Stage'
+import type {EditorHandle} from './Editor'
+import '@fontsource-variable/dm-sans/latin.css'
+import '@fontsource-variable/jetbrains-mono/latin.css'
+import './style.css'
+const Editor=lazy(()=>import('./Editor')),Learn=lazy(()=>import('./Learn'))
+const isLearn=()=>location.hash.startsWith('#/learn')
+function readRoute(){
+ const [,mode,l,k]=location.hash.split('/')
+ const language=languages.find(v=>v===l)||languages.find(v=>v===learning.read('v2-lang'))||'python'
+ const i=mode==='learn'&&Number.isInteger(+k)&&topics[+k]?+k:0
+ return {language,i,course:isLearn()}
+}
+function program(language:Lang,course:boolean,i:number){
+ const id=course?'course:'+language+':'+i:'play:'+language
+ return {language,source:learning.read(id)??example(language,course?i:11),input:learning.read(id+':input')??''}
+}
+function App(){
+ const [route,setRoute]=useState(readRoute),{language:l,i,course}=route
+ const t=useTrace(),editor=useRef<EditorHandle>(null),settings=useRef<HTMLDialogElement>(null),work=useRef<HTMLDivElement>(null)
+ const [p,set]=useState<Program>(()=>program(l,course,i)),[version,bump]=useState(0),[sample,pick]=useState(course?i:11)
+ const [pattern,pat]=useState(-1),[rows,row]=useState(4),[grid,tile]=useState(false),[panel,choose]=useState<'source'|'stage'>('source')
+ const [expanded,expand]=useState(false),[input,showInput]=useState(false),[split,resize]=useState(43),[dark,theme]=useState(learning.read('theme')==='night'),[font,scale]=useState(15),[reduced,reduce]=useState(learning.read('motion')==='true')
+ const [hint,info]=useState(''),[status,changed]=useState(0),[preview,paused]=useState(false),[target,challenge]=useState<string|null>(null)
+ const touch=useRef([0,0]),trial=useRef<Worker|null>(null)
+ const key=course?'course:'+l+':'+i:'play:'+l
+ const baseline=pattern>=0?lesson(l,0,pattern,rows):example(l,sample)
+ const save=(x:Program,id=key)=>{learning.write(id,x.source);learning.write(id+':input',x.input)}
+ function edit(x:Program){
+  t.clear();paused(false);set(x);save(x);info('')
+ }
+ function load(x:Program,j:number,pattern=-1,autoplay=false){
+  trial.current?.terminate();challenge(null);t.clear(true);set(x);bump(n=>n+1);pick(j);pat(pattern);tile(pattern>=0);paused(false);showInput(false);info('');choose(autoplay?'stage':'source')
+  if(autoplay)t.run(x)
+ }
+ function navigate(course:boolean,language=l,n=i,x?:Program,autoplay=false){
+  const hash=course?'#/learn/'+language+'/'+n:'#/syntax/'+language
+  if(location.hash!==hash)history.pushState(null,'',hash)
+  setRoute({course,language,i:n});learning.write('v2-lang',language)
+  const next=x||program(language,course,n)
+  load(next,course?n:11,-1,autoplay)
+  if(x)save(next,'play:'+language)
+  expand(false);window.scrollTo(0,0)
+ }
+ function start(mode:'run'|'trace'|'native'='trace'){
+  if(mode==='native'&&!confirm('Send source and input to '+window.RUN_API+'?'))return
+  paused(false);info(mode==='native'?'Native output':mode==='run'?'Run output':'')
+  t.run(p,mode);choose('stage')
+  if(course)work.current?.scrollIntoView({block:'start'})
+ }
+ function previewResult(x:Program,action:(s:string)=>void){
+  trial.current?.terminate()
+  const w=trial.current=new Worker('/worker.js')
+  const kill=()=>{w.terminate();if(trial.current===w)trial.current=null}
+  const timeout=setTimeout(()=>{if(trial.current===w){kill();info('Prediction timed out')}},3000)
+  w.onmessage=({data})=>{clearTimeout(timeout);if(trial.current!==w)return;kill();action(data.output)}
+  w.onerror=()=>{clearTimeout(timeout);kill();info('Worker unavailable')}
+  w.postMessage({...x,mode:'run'})
+ }
+ function predict(guess:string){
+  return new Promise<string>(resolve=>previewResult(p,out=>{
+   const first=out.split('\n')[0];resolve(guess===first?'Correct. Follow the first print.':'The first line is '+JSON.stringify(first)+'. Inspect the reads before it.')
+   start()
+  }))
+ }
+ function reverse(){
+  previewResult({...p,source:baseline},text=>{
+   load({...p,source:''},sample,pattern);challenge(text)
+  })
+ }
+ function openStudio(tab:number){
+  t.pause()
+  window.launchStudio({...p,label:labels[l],events:t.events,cursor:t.at,example:Math.min(sample,10),pattern,rows,file:p.name||files[l],baseline},tab)
+ }
+ window.lab={pause:t.pause,open:x=>navigate(false,x.language,0,x,true),learn:n=>navigate(true,l,n),reset:()=>navigate(false,l,0)}
+ useEffect(()=>{
+  if(!course&&p.source===example(l,11)){t.run(p,'preview');paused(true)}
+  const pop=()=>{const r=readRoute();navigate(r.course,r.language,r.i)}
+  const refresh=()=>changed(n=>n+1)
+  const studio=document.getElementById('studio')!
+  studio.addEventListener('close',refresh)
+  window.addEventListener('popstate',pop)
+  return ()=>{studio.removeEventListener('close',refresh);window.removeEventListener('popstate',pop);trial.current?.terminate()}
+ },[])
+ useEffect(()=>{
+  document.documentElement.dataset.theme=dark?'night':'day'
+  document.documentElement.dataset.motion=reduced?'off':'on'
+  document.title='CodeLens · '+(course?topics[i]:'Syntax in Action')
+ },[dark,reduced,i,course])
+ useEffect(()=>{
+  function keys(e:KeyboardEvent){
+   if(document.querySelector('dialog[open]'))return
+   if(e.key==='Escape'){expand(false);return}
+   if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();start();return}
+   if((e.target as HTMLElement).closest('input,textarea,button,select,summary,[contenteditable]'))return
+   if(e.key===' '){e.preventDefault();t.total?t.toggle():start()}
+   if(e.key==='ArrowLeft')t.jump(t.at-1)
+   if(e.key==='ArrowRight')t.jump(t.at+1)
+  }
+  window.addEventListener('keydown',keys)
+  return ()=>window.removeEventListener('keydown',keys)
+ })
+ function setExample(j:number,n=rows){
+  const a=j>=100?j-100:-1
+  const x={language:l,source:a>=0?lesson(l,0,a,n):example(l,j),input:''}
+  load(x,a>=0?0:j,a);row(n)
+ }
+ const previewLabel=preview&&t.s?.eventType==='output'&&!t.playing?'Example paused':''
+ return <div className={'shell '+(expanded?'focus ':'')+(course?'course ':'')} style={{'--split':split+'%','--size':font+'px'} as CSSProperties}>
+ <header className="mast"><a href="#/syntax" onClick={e=>{e.preventDefault();navigate(false)}} className="wordmark"><img src="/mark.svg" alt=""/>CodeLens</a>
+ <nav><button aria-current={course?'page':undefined} onClick={()=>navigate(true)}><BookOpen/> Learn Programming</button><button aria-current={!course?'page':undefined} onClick={()=>navigate(false)}><Braces/> Syntax in Action</button></nav>
+ <div className="account"><button title="Theme" aria-label="Toggle theme" onClick={()=>{theme(!dark);learning.write('theme',dark?'light':'night')}}>{dark?<Sun/>:<Moon/>}</button>
+ <button aria-label="Settings and syntax guide" onClick={()=>settings.current?.showModal()}><SlidersHorizontal/></button>
+ <button onClick={()=>openStudio(0)}><GraduationCap/> My learning{learning.dirty?' •':''}</button></div></header>
+ <main className="lab">
+ {course&&<Suspense fallback={<p>Opening your course…</p>}><Learn key={l+i+':'+status} language={l} i={i} select={n=>navigate(true,l,n)} transfer={()=>navigate(false,l,i,p)} check={predict} shown={!!t.total}/></Suspense>}
+ <div className="workbench" ref={work} data-panel={panel}>
+ <div className="toolsRow">
+ <label className="picker"><Code2/><select aria-label="Language" value={l} onChange={e=>navigate(course,e.target.value as Lang)}>{languages.map(v=><option key={v} value={v}>{labels[v]}</option>)}</select><ChevronDown/></label>
+ {!course?<><label className="picker examples"><FolderOpen/><select aria-label="Examples" value={p.source===baseline?pattern>=0?pattern+100:sample:-1} onChange={e=>setExample(+e.target.value)}>
+ <option value="-1" disabled>My program</option><optgroup label="Programs">{topics.map((x,j)=><option value={j} key={x}>{x}</option>)}</optgroup>
+ <optgroup label="Pattern lab">{patterns.map((x,j)=><option value={100+j} key={x}>{x}</option>)}</optgroup></select><ChevronDown/></label>
+ {pattern>=0&&<><label>Rows <select aria-label="Rows" value={rows} onChange={e=>setExample(pattern+100,+e.target.value)}>{[1,2,3,4,5,6].map(n=><option key={n}>{n}</option>)}</select></label><button onClick={reverse}>Reverse challenge</button></>}
+ </>:<b>{topics[i]}</b>}
+ <div className="actions"><button title="Projects" aria-label="Projects" onClick={()=>openStudio(2)}><Bookmark/></button>
+ {window.RUN_API&&<button onClick={()=>start('native')}>Native run</button>}
+ <button className="run" onClick={()=>start('run')}><Play/>Run</button><button className="primary" onClick={()=>start()}><ScanLine/>Visualize</button>
+ <button aria-label={expanded?'Exit focus':'Focus mode'} onClick={()=>expand(!expanded)}>{expanded?<Minimize2/>:<Maximize2/>}</button></div>
+ </div>
+ {target!==null&&<div className="target"><pre>{target}</pre>Reproduce this pattern. {t.data.output===target&&!t.data.error?'Matched!':'Edit the program and run to compare.'}<button onClick={()=>challenge(null)}>Close</button></div>}
+ <div className="mobileTabs"><button aria-pressed={panel==='source'} onClick={()=>choose('source')}><Code2/>Code</button><button aria-pressed={panel==='stage'} onClick={()=>choose('stage')}><PanelTop/>Trace &amp; output</button></div>
+ <div className="panes" onTouchStart={e=>{touch.current=[e.touches[0].clientX,e.touches[0].clientY]}} onTouchEnd={e=>{
+  const dx=e.changedTouches[0].clientX-touch.current[0],dy=e.changedTouches[0].clientY-touch.current[1]
+  if(Math.abs(dx)>85&&Math.abs(dy)<40)choose(dx<0?'stage':'source')
+ }}>
+ <section className="sourcePane">
+ <div className="filename"><span className="fileDot"/><b>{p.name||files[l]}</b><span className="spacer"/><button title="Reset to example" aria-label="Reset to example" onClick={()=>{if(confirm('Replace this draft with the original example?')){const x={language:l,source:baseline,input:''};load(x,sample,pattern);save(x)}}}><Undo2/></button><button title="New blank program" aria-label="New blank program" onClick={()=>{if(!p.source.trim()||confirm('Clear this editor? Save any work you need in Projects first.')){const x={language:l,source:'',input:''};load(x,11);save(x)}}}><Plus/></button></div>
+ <Suspense fallback={<div className="loading">Loading editor…</div>}><Editor ref={editor} key={version} source={p.source} language={l} line={t.s?.sourceLine||0} error={t.s?.eventType==='error'} points={t.points} toggle={t.point} onEdit={source=>edit({...p,source})}/></Suspense>
+ <div className="symbols">{['    ',':','(',')','{','}','[',']','=',';'].map(x=><button key={x} onClick={()=>editor.current?.insert(x)}>{x.trim()||'Tab'}</button>)}</div>
+ {input&&<textarea aria-label="Standard input" placeholder="One value per line" value={p.input} onChange={e=>edit({...p,input:e.target.value})}/>}
+ <div className="sourceFoot"><button aria-expanded={input} onClick={()=>showInput(!input)}><TerminalSquare/>Input{p.input?' •':''}<ChevronDown/></button><span>{t.points.length?t.points.length+' breakpoint(s)':'Click line numbers for breakpoints'}</span></div>
+ </section>
+ <div className="divider" role="separator" aria-label="Resize panes" aria-valuenow={Math.round(split)} aria-orientation="vertical" tabIndex={0} onKeyDown={e=>{if(e.key.startsWith('Arrow')){e.stopPropagation();resize(Math.min(65,Math.max(26,split+(e.key==='ArrowLeft'?-2:2))))}}} onPointerDown={e=>e.currentTarget.setPointerCapture(e.pointerId)} onPointerMove={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId)){const r=e.currentTarget.parentElement!.getBoundingClientRect();resize(Math.max(26,Math.min(65,(e.clientX-r.left)/r.width*100)))}}}/>
+ <Stage t={t} pattern={pattern>=0} grid={grid} setGrid={tile}/>
+ </div>
+ <Playback t={t} start={()=>start()}/>
+ <footer><button onClick={()=>settings.current?.showModal()}><HelpCircle/>Teaching interpreter · syntax limits</button><span>{learning.warning||hint||previewLabel}</span><button onClick={()=>openStudio(4)}>Trace tutor</button><button onClick={()=>openStudio(1)}>Practice</button><button onClick={()=>openStudio(3)}>Compare</button></footer>
+ </div></main>
+ <dialog ref={settings} className="settings"><button aria-label="Close" onClick={()=>settings.current?.close()}><X/></button><h2>Workspace settings</h2>
+ <label>Editor size · {font}px <input aria-label="Editor size" type="range" min="12" max="24" value={font} onChange={e=>scale(+e.target.value)}/></label>
+ <label><input type="checkbox" checked={reduced} onChange={e=>{reduce(e.target.checked);learning.write('motion',String(e.target.checked))}}/> Reduce motion</label>
+ <h3>Teaching interpreter</h3><p>Run and Visualize interpret a subset locally. Use initialized integers, simple strings, braced or indented conditions, loops, functions, recursion and arrays. Open Examples for supported forms. Memory shows logical values.</p><p>Use input() in Python, scanf("%d", &amp;x) in C or cin &gt;&gt; x in C++ with initialized integers. Java Scanner requires a configured native service.</p>
+ <p>Object definitions, imports, arbitrary libraries, native pointers, precise types, floats and block scope are outside this model. Unsupported programs may differ from native behavior. Up to 16,000 source characters, 2,000 events, 40 frames, 512 cells and 8,192 output characters per run. Three-second worker limit.</p>
+ <h3>Shortcuts</h3><p>Ctrl / ⌘ Enter visualizes. Outside the editor, Space toggles play and arrows step. Escape leaves focus mode. Click a variable for its history or printed text for its origin.</p>
+ <a href="/classic.html">Open classic workspace</a></dialog></div>
+}
+createRoot(document.getElementById('root')!).render(<App/>)

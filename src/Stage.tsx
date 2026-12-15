@@ -1,0 +1,104 @@
+import {useState,useEffect,useRef,useLayoutEffect,useMemo} from 'react'
+import {ArrowRight,ChevronRight,History,Layers,Printer,CornerDownLeft,Grid2x2,X,Lightbulb} from 'lucide-react'
+import {type Trace} from './useTrace'
+import {explain,format,typeOf,correction,type Frame,type Value,type Step} from './model'
+
+function Cells({value,index}:{value:Value[];index?:number}){
+ return <span className="cells">{value.map((v,i)=>Array.isArray(v)?<Cells key={i} value={v} index={index}/>:<span key={i} className={index===i?'touched':''}><b>{format(v)}</b><small>{i}</small></span>)}</span>
+}
+function Links({vars:v}:{vars:Frame['vars']}){
+ const {data,next,left,right,head,node}=v
+ if(!Array.isArray(data))return null
+ if(Array.isArray(next)&&typeof head==='number'){
+  let k:Value=head
+  const path=new Set<number>()
+  while(typeof k==='number'&&Number.isInteger(k)&&k>=0&&k<data.length&&!path.has(k)){path.add(k);k=next[k]}
+  return <div className="links"><small>head</small>{[...path].map(i=><span key={i}><ArrowRight/><b className={i===node?'hot':''}>{format(data[i])}<small>#{i}</small></b></span>)}<ArrowRight/>{k===-1?'null':typeof k==='number'&&path.has(k)?'↩ #'+k:'invalid'}</div>
+ }
+ if(Array.isArray(left)&&Array.isArray(right))return <div className="links">{data.map((n,i)=><span key={i}><b>#{i} · {format(n)}<small>L {format(left[i])} / R {format(right[i])}</small></b></span>)}</div>
+ return null
+}
+function HistoryList({t,id,name}:{t:Trace;id:number;name:string}){
+ const rows=useMemo(()=>{
+  let last:string|undefined
+  return t.events.flatMap(e=>{
+   const frame=e.stackFrames.find(f=>f.id===id)
+   if(!frame||!Object.hasOwn(frame.vars,name))return []
+   const value=format(frame.vars[name])
+   if(value===last)return []
+   last=value;return [{at:e.step,value,line:e.sourceLine}]
+  })
+ },[t.events,id,name])
+ return <div className="changes">{rows.map(r=><button key={r.at} onClick={()=>t.jump(r.at)} className={r.at<=t.at?'past':''}>Step {r.at} · L{r.line} <b>{r.value}</b></button>)}</div>
+}
+function Grid({t}:{t:Trace}){
+ const rows=t.output.split('\n'),ref=useRef<HTMLDivElement>(null)
+ useLayoutEffect(()=>{const el=ref.current!;el.scrollTop=el.scrollHeight;el.scrollLeft=el.scrollWidth},[t.output])
+ return <><div className="paperGrid" ref={ref}>{rows.map((line,i)=><div key={i}>{[...line].map((ch,k)=><span key={k} className={ch===' '?'space':''}>{ch===' '?'·':ch}</span>)}{i<rows.length-1?<CornerDownLeft/>:<i/>}</div>)}</div><small>Next · row {rows.length}, column {[...rows.at(-1)!].length+1} &nbsp; · = space &nbsp; ↵ = newline</small></>
+}
+function flow(s:Step,speed:number){
+ const get=(sel:string)=>document.querySelector<HTMLElement>(sel)
+ const card=(name?:string)=>name&&get('[data-variable="'+CSS.escape(name)+'"] .bigValue')
+ const active=get('.cm-line.executing'),op=get('.operation')
+ const printing=!!s.stdoutDelta
+ const start=(card(s.from)||active||op),end=printing?get('[data-origin="'+s.step+'"]'):card(s.variable?.name)||op
+ const label=printing?s.stdoutDelta.replace(/\n/g,'↵').replace(/ /g,'·'):s.variable?format(s.variable.currentValue):s.from?format(s.stackFrames.at(-1)?.vars[s.from]):''
+ if(!label||!start||!end||start===end||speed>=8||matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.dataset.motion==='off')return
+ const a=start.getBoundingClientRect(),b=end.getBoundingClientRect()
+ if(!b.width)return
+ const chip=document.createElement('span');chip.className='transfer';chip.textContent=label.slice(0,18)
+ document.body.append(chip)
+ const x=a.width?a.x+Math.min(145,a.width/2):b.x+b.width/2,y=a.height?a.y+a.height/2:b.y-65
+ const dx=b.x+Math.min(64,b.width/2)-x,dy=b.y+b.height/2-y
+ const pos=(n:number,r=0)=>'translate('+ (x+dx*n)+'px,'+(y+dy*n-r)+'px) translate(-50%,-50%)'
+ const anim=chip.animate([{transform:pos(0),opacity:0},{transform:pos(.12,9),opacity:1,offset:.15},{transform:pos(.56,26),opacity:1},{transform:pos(1),opacity:0}],{duration:Math.min(950,(s.eventType==='read'?395:575)/speed),easing:'ease-in-out'})
+ anim.onfinish=()=>chip.remove()
+ return ()=>{anim.cancel();chip.remove()}
+}
+export function Stage({t,pattern,grid,setGrid}:{t:Trace;pattern:boolean;grid:boolean;setGrid:(b:boolean)=>void}){
+ const {s,at,events,total,index,output}=t
+ const [view,show]=useState(0),[level,setLevel]=useState(0),[history,inspect]=useState<{id:number;name:string}|null>(null)
+ const frame=s?.stackFrames.at(-1),values=frame?.vars||{},op=s?.operation,hot=s?.variable?.name||s?.access?.name||s?.from
+ const [predict,setPredict]=useState(false),[guess,answer]=useState(''),[feedback,note]=useState('')
+ const last=useRef(0),tape=useRef<HTMLPreElement>(null)
+ const previous=events[at-2]
+ const error=s?.eventType==='error'||(t.data.error&&at===total)?t.data.error:''
+ const next=events.find((e,i)=>i>=at&&e.stdoutDelta)
+ useEffect(()=>{inspect(null);show(0)},[events])
+ useEffect(()=>{setPredict(false);note('');answer('')},[at,events])
+ useLayoutEffect(()=>{
+  const el=tape.current
+  if(el){el.scrollTop=el.scrollHeight;el.scrollLeft=el.scrollWidth}
+  const forward=at===last.current+1;last.current=at
+  if(forward&&s)return flow(s,t.speed)
+ },[at,events])
+ const delta=s?.variable
+ const count=index.counts[at]??0
+ const parts=useMemo(()=>index.prints.slice(0,count).map(p=><span key={p.at} role="button" tabIndex={0} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();t.jump(p.at)}}} data-origin={p.at} title={'Jump to line '+p.line+', step '+p.at} onClick={()=>t.jump(p.at)}>{p.text}</span>),[index,count])
+ const operation=op?<>{format(op.a)} {op.op} {format(op.b)} <ArrowRight/> <b>{format(op.result)}</b></>:delta?<>{delta.name} ← <b>{format(delta.currentValue)}</b></>:s?.eventType==='output'?<>print <ArrowRight/> <b>{format(s.stdoutDelta)}</b></>:s?.explanation
+ return <section className="stage">
+ <div className="stageTabs">{['Variables','Call stack','Memory'].map((name,i)=><button key={i} aria-pressed={view===i&&!grid} onClick={()=>{show(i);setGrid(false);inspect(null)}}>{name}</button>)}<button title="Toggle output grid" aria-label="Pattern grid" aria-pressed={grid} onClick={()=>{show(0);setGrid(!grid);inspect(null)}}><Grid2x2/>{pattern?'Pattern':'Grid'}</button></div>
+ <div className="canvas">
+ <div className="scope"><span><Layers/>{frame?.name||'main'}</span>{s?.loops.map(l=><button key={l.id} onClick={()=>t.jump(events.find(e=>e.eventType==='iteration'&&e.loops.at(-1)?.id===l.id&&e.loops.at(-1)?.iteration===l.iteration)?.step||at)}>L{l.line} · Pass {l.iteration}{l.counter&&l.counter in values?' · '+l.counter+' = '+format(values[l.counter]):''}</button>)}</div>
+ <div className="inventory">
+ {grid?<Grid t={t}/>:view===1?<div className="frames">{s?[...s.stackFrames].reverse().map(f=><div key={f.id}><b>#{f.id} {f.name}</b><code>{JSON.stringify(f.vars)}</code></div>):'No active calls'}</div>:view===2?<div className="frames"><small>Logical values by scope · no physical addresses</small>{s?.stackFrames.map(f=><div key={f.id}><b>{f.name}</b>{Object.entries(f.vars).map(([k,v])=><button key={k} onClick={()=>inspect({name:k,id:f.id})}>{k} · {typeOf(v)} <ChevronRight/> {format(v)}</button>)}</div>)}</div>:<>
+ <Links vars={values}/>
+ <div className="blocks">{Object.entries(values).map(([name,v])=><button className={'slot '+(hot===name||s?.access?.name===name?'hot':'')} data-variable={name} key={frame?.id+':'+name} title={'Inspect '+name+' history'} onClick={()=>{t.pause();inspect({name,id:frame!.id})}}>
+ <span className="varhead">{name}<small>{typeOf(v)}</small></span>
+ <span className="bigValue" key={format(v)}>{Array.isArray(v)?<Cells value={v} index={s?.access?.name===name?s.access.index:undefined}/>:format(v)}</span>
+ {delta?.name===name&&delta?.previousValue!==undefined&&<small className="old">was {format(delta.previousValue)}</small>}
+ </button>)}</div>
+ {!Object.keys(values).length&&!s&&<div className="ready"><img src="/mark.svg" width="36" alt=""/><b>{t.busy?'Recording steps…':total?'Ready for the first step':'See your code in motion'}</b><span>{total?'Press play or step forward.':'Choose Visualize to follow each operation.'}</span></div>}
+ {s&&<div key={at} className="operation">{operation}</div>}</>}
+ </div>
+ {history&&<aside className="history"><div><History/><b>{history.name} · changes</b><button onClick={()=>inspect(null)} aria-label="Close history"><X/></button></div>{typeof values[history.name]==='string'&&<Cells value={[...String(values[history.name])]}/>}<HistoryList t={t} {...history}/></aside>}
+ </div>
+ <div className={'explanation '+(error?'problem':'')}>
+ <div><Lightbulb/><strong>What’s happening?</strong><select aria-label="Explanation level" value={level} onChange={e=>setLevel(+e.target.value)}>{['Beginner','Intermediate','Advanced'].map((x,i)=><option key={x} value={i}>{x}</option>)}</select></div>
+ <p>{error?<>{error} {correction(error)}</>:s?<>{s.eventType==='update'&&previous?.operation&&level===0?previous.explanation+'. ':''}{explain(s,level)}</>:t.busy?'Recording the program in a separate worker.':total?'Start the trace to see the first instruction.':'Edit the code, then run it for output or visualize each step.'}</p>
+ </div>
+ <section className="console"><div className="consoleBar"><Printer/><b>Output</b>{next&&<button onClick={()=>{t.pause();setPredict(!predict)}}>Predict next print</button>}</div>
+ {predict&&next?<form onSubmit={e=>{e.preventDefault();note(guess===next.stdoutDelta.replace(/\n$/,'')?'Correct!':'Actual text at line '+next.sourceLine+' is '+format(next.stdoutDelta))}}><input aria-label="Prediction" placeholder="Text before newline" value={guess} onChange={e=>answer(e.target.value)}/><button>Check</button><span>{feedback}</span></form>:
+ <pre ref={tape} data-testid="output">{total?parts:output}</pre>}</section>
+ </section>
+}
