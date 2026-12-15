@@ -1,0 +1,16 @@
+# Deployment runbook
+
+## Frontend
+
+Import 7amankrishna/noobtocoder into Vercel with framework Other, repository root, no build command and public as output directory. vercel.json sets static output and response headers. Verify /, /worker.js, all four example runs and a mobile replay on a preview URL before promoting. Leave public/config.js empty of credentials. By default RUN_API is an empty string, hiding native execution.
+
+## Optional native pilot
+
+Read SECURITY.md first. On a dedicated test host with Python 3.11+, Docker Compose and gVisor registered as runsc:
+
+1. Build with `docker compose --profile build-only build worker`. The Compose service is for image building. The host API starts disposable jobs individually.
+2. Set WEB_ORIGIN to the exact frontend origin without a trailing slash, default http://localhost:8000. Start `python3 server/api.py` on the host. It binds loopback port 8080. There is no need to give a web container access to the Docker socket.
+3. Check `curl http://127.0.0.1:8080/health`. This checks API liveness only. Run tests/native.py on the same machine against a disposable pilot.
+4. For private local testing set window.RUN_API in public/config.js to http://localhost:8080 and reload. For a remote pilot use a protected HTTPS endpoint behind a gateway after the security review. Never put credentials in the JS file. Native C/C++ need a main function. Java needs a Main class. Reject deployment if any required limit is missing.
+
+No live service or Vercel URL has been verified.

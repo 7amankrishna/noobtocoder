@@ -1,0 +1,13 @@
+services:
+  web:
+    build: .
+    ports: ["127.0.0.1:8000:8080"]
+  worker:
+    profiles: [build-only]
+    build: ./server
+    image: codelens-worker:local
+    runtime: runsc
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
