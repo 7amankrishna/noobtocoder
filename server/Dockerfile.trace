@@ -3,7 +3,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends python3 gcc g++
 ENV LANG=C.UTF-8
 WORKDIR /opt/runner
 COPY tracing/ ./
-RUN javac -proc:none LensTrace.java
+COPY job.py adapters.py Compile.java ./
+RUN javac -proc:none LensTrace.java Compile.java
 ENV HOME=/tmp TMPDIR=/tmp JDK_JAVAC_OPTIONS="-J-Xmx128m -J-XX:ActiveProcessorCount=1 -J-XX:+UseSerialGC"
 USER 65534:65534
-ENTRYPOINT ["python3","-I","-B","observer.py"]
+ENTRYPOINT ["python3","-B","observer.py"]

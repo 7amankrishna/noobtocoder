@@ -13,19 +13,20 @@ class LensTarget {
         System.setIn(new FileInputStream("input"));
         System.setOut(new PrintStream("tape", StandardCharsets.UTF_8));
         try {
-            Class<?> c = Class.forName("Main");
-            var method=c.getDeclaredMethod("main", String[].class);
+            Class<?> c = Class.forName(java.nio.file.Files.readString(java.nio.file.Path.of("entry")));
+            var method=c.getMethod("main", String[].class);
             method.setAccessible(true);
             method.invoke(null, (Object)new String[0]);
         } catch (Throwable x) {
             Throwable cause=x.getCause()==null?x:x.getCause();
-            System.err.println(cause.getClass().getName());
+            cause.printStackTrace(System.err);
             System.exit(1);
         }
     }
 }
 
 public class LensTrace {
+    static String target;
     static int line=1, offset=0, steps=0, size=0;
     static String q(String s) {
         var b=new StringBuilder("\"");
@@ -67,7 +68,7 @@ public class LensTrace {
         var stack=new ArrayList<String>();
         for(StackFrame f:hit.thread().frames()){
             String type=f.location().declaringType().name();
-            if(!(type.equals("Main")||type.startsWith("Main$")))continue;
+            if(!(type.equals(target)||type.startsWith(target+"$")))continue;
             var vars=new StringJoiner(",","{","}");
             try {
                 int n=0;
@@ -90,7 +91,8 @@ public class LensTrace {
         VirtualMachine vm=connector.launch(opts);
         var mgr=vm.eventRequestManager();
         var prepare=mgr.createClassPrepareRequest();
-        prepare.addClassFilter("Main*");
+        target=java.nio.file.Files.readString(java.nio.file.Path.of("entry"));
+        prepare.addClassFilter(target+"*");
         prepare.enable();
         try {
             boolean finished=false;

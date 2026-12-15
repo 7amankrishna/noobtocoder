@@ -1,16 +1,30 @@
-# This entry point runs only within the disposable job container.
+"""Container entry point. Never run this script on the API host."""
 import json
 import os
+import subprocess
 import sys
-from api import commands
+from pathlib import Path
+from adapters import ADAPTERS
 
-language, source, stdin = json.load(sys.stdin)
-name, cmd = commands[language]
-os.chdir("/tmp")
-with open(name, "x", encoding="utf-8") as f:
-    f.write(source)
-with open("input", "x", encoding="utf-8") as f:
-    f.write(stdin)
-with open("input") as f:
-    os.dup2(f.fileno(), 0)
-os.execvp(cmd[0], cmd)
+
+def prepare():
+    language, source, stdin = json.load(sys.stdin)
+    adapter = ADAPTERS[language]
+    os.chdir("/tmp")
+    Path(adapter.filename).write_text(source, encoding="utf-8")
+    Path("input").write_text(stdin, encoding="utf-8")
+    if adapter.build:
+        compiler = subprocess.run(adapter.build, stdin=subprocess.DEVNULL)
+        if compiler.returncode:
+            sys.exit(65)
+    with open("input","rb") as fd:
+        os.dup2(fd.fileno(),0)
+    return language,adapter
+
+
+if __name__=="__main__":
+    language,adapter=prepare()
+    args=list(adapter.run)
+    if language=="java":
+        args.append(Path("entry").read_text(encoding="utf-8"))
+    os.execvp(args[0],args)
