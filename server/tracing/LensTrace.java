@@ -27,6 +27,7 @@ class LensTarget {
 
 public class LensTrace {
     static String target;
+    static boolean capped=false;
     static int line=1, offset=0, steps=0, size=0;
     static String q(String s) {
         var b=new StringBuilder("\"");
@@ -54,10 +55,11 @@ public class LensTrace {
         try(RandomAccessFile tape=new RandomAccessFile("tape","r")){
             tape.seek(offset);got=Math.max(0,tape.read(data));offset+=got;
         }
-        if(offset>8192 || ++steps>500 || size>380000){
-            System.out.println("[1,[],\"\",\"error\",\"Java trace limit reached\"]");
+        if(offset>8192){
+            System.out.println("[1,[],\"\",\"error\",\"Java output limit reached\"]");
             System.exit(0);
         }
+        if(++steps>=475||size>340000)capped=true;
         String delta=new String(data,0,got,StandardCharsets.UTF_8);
         String s="["+line+","+frames+","+q(delta)+","+q(kind)+","+q(detail)+"]";
         size+=s.length();
@@ -101,17 +103,27 @@ public class LensTrace {
                 if(set==null)throw new IOException("Java trace timed out");
                 for(Event event:set){
                     if(event instanceof ClassPrepareEvent loaded){
-                        for(Location loc:loaded.referenceType().allLineLocations()){
-                            if(loc.lineNumber()>0)mgr.createBreakpointRequest(loc).enable();
+                        try {
+                            for(Location loc:loaded.referenceType().allLineLocations()){
+                                if(loc.lineNumber()>0)mgr.createBreakpointRequest(loc).enable();
+                            }
+                        } catch(AbsentInformationException noLines) {
+                            // Synthetic classes such as lambda implementations have no source map.
                         }
                     }
-                    if(event instanceof BreakpointEvent bp)observe(bp);
+                    if(event instanceof BreakpointEvent bp && !capped){
+                        observe(bp);
+                        if(capped){
+                            mgr.deleteAllBreakpoints();
+                            prepare.disable();
+                        }
+                    }
                     if(event instanceof VMDeathEvent || event instanceof VMDisconnectEvent)finished=true;
                 }
                 if(!finished)set.resume();
             }
         } catch(VMDisconnectedException ignored){}
         int status=vm.process().waitFor();
-        emit("[]",status==0?"end":"error",status==0?"Program finished":"Java exit "+status+" · "+new String(vm.process().getErrorStream().readNBytes(512),StandardCharsets.UTF_8));
+        emit("[]",status==0?"end":"error",status==0?(capped?"Partial trace · snapshot limit reached. Execution continued.":"Program finished"):"Java exit "+status+" · "+new String(vm.process().getErrorStream().readNBytes(512),StandardCharsets.UTF_8));
     }
 }
