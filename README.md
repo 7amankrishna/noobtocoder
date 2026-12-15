@@ -6,6 +6,16 @@ An experimental visual programming lab. Open Syntax in Action, choose Variables 
 
 From the repository root run `python3 -m http.server 8000 --directory public --bind 127.0.0.1` or `docker compose up --build web`. Open http://localhost:8000. The worker needs HTTP or HTTPS. No account, API key or build step required. Run `node tests/engine.cjs` with Node 20+.
 
+## Phase 2 · My learning
+
+Open **My learning** in the header.
+
+- Path uses your chosen goal and previous attempts to suggest a lesson, related exercise or retry. Complete lessons using the button in Learn. Seven badges track milestones.
+- Practice includes 12 tasks in Python, Java, C++ and C teaching modes. Write the function body, check several cases and visualize the first one. Switch languages in the main editor.
+- Projects saves up to 20 named copies of code and input. Open a copy, edit it and save a new copy to keep both versions. Compare highlights inserted and removed lines against a saved copy, the original example or pasted text.
+- Tutor explains the selected trace event and offers rule-based suggestions. Compatible browsers can answer questions using an on-device model after you choose Ask tutor. Model availability varies by device and may require a download. Review AI answers before following them.
+- Account exports or restores a workspace. Optional Supabase sign-in and cloud saving require [cloud setup](CLOUD.md). Guests keep progress on the current device. Signed-in changes need an explicit Save to cloud before closing the tab.
+
 ## What runs
 
 Run and Visualize use a bounded educational interpreter in a browser worker. Python, Java, C++ and C selectors choose syntax adapters. This is a subset with shared semantics. Native compilers are available only via an optional experimental service described in DEPLOYMENT.md. Native runs provide output only.

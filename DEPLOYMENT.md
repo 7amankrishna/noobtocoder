@@ -14,3 +14,7 @@ Read SECURITY.md first. On a dedicated test host with Python 3.11+, Docker Compo
 4. For private local testing set window.RUN_API in public/config.js to http://localhost:8080 and reload. For a remote pilot use a protected HTTPS endpoint behind a gateway after the security review. Never put credentials in the JS file. Native C/C++ need a main function. Java needs a Main class. Reject deployment if any required limit is missing.
 
 No live service or Vercel URL has been verified.
+
+## Phase 2
+
+The guest studio is part of the static output. Optional cloud features require [CLOUD.md](CLOUD.md). Deploying the website does not provision Supabase. Serve over HTTPS for supported browser AI features.

@@ -14,3 +14,9 @@ A static site on Vercel keeps student code local by default. Next.js, Monaco, Re
 
 ## Trust boundaries
 Browser drafts stay on device unless the learner explicitly requests native execution. Worker messages are data. Render source and output as text. Native host must be disposable, isolated from secrets and internal services. Never mount host directories in jobs. See SECURITY.md before enabling.
+
+## Phase 2
+
+study.js holds the challenge definitions, test harness generators, recommendation rules, badge predicates, line diff and source checks. learning.js keeps guest storage separate from signed-in memory. studio.js binds the dialog to the existing editor and current trace. cloud.js communicates with optional Supabase Auth and PostgREST. Save operations use revision checks to prevent silent replacement of stale copies.
+
+The line comparison computes a longest common subsequence with a 500,000 line-pair cap. Challenges execute in isolated browser workers with per-case timeouts. On-device tutoring is an optional browser capability with a bounded prompt. Deterministic suggestions and the rest of the guest studio work without the model.
