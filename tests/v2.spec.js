@@ -102,9 +102,9 @@ test('measure replay, accessible controls and color themes',async({page})=>{
 
 test('native line observations and invalid response handling',async({page})=>{
  await page.route('**/config.js',r=>r.fulfill({contentType:'text/javascript',body:"window.TRACE_API='http://localhost:8000'"}))
- const lines=[[1,[['main',{}]],'','line','Before assignment'],[2,[['main',{x:9}]],'','line','Before print'],[2,[],'9\\n','end','Program finished']]
+ const lines=[[1,[['main',{}]],'','line','Before assignment'],[2,[['main',{x:9}]],'','line','Before print'],[2,[],'9\n','end','Program finished']]
  let invalid=false
- await page.route('**/trace',r=>r.fulfill({json:{output:invalid?'[2,{},null,null,null]':lines.map(x=>JSON.stringify(x)).join('\\n'),error:''}}))
+ await page.route('**/trace',r=>r.fulfill({json:{output:invalid?'[2,{},null,null,null]':lines.map(x=>JSON.stringify(x)).join('\n'),error:''}}))
  await page.goto(url)
  page.on('dialog',d=>d.accept())
  await page.getByLabel('Speed',{exact:true}).selectOption('16')
@@ -114,4 +114,20 @@ test('native line observations and invalid response handling',async({page})=>{
  invalid=true
  await page.getByText('Native trace',{exact:true}).click()
  await expect(page.locator('.problem')).toContainText('Invalid')
+})
+
+test('BFS links, comparison and a saved draft in V2',async({page})=>{
+ await page.goto(url)
+ await page.getByLabel('Examples',{exact:true}).selectOption('22')
+ await page.getByLabel('Speed',{exact:true}).selectOption('16')
+ await page.getByRole('button',{name:'Visualize',exact:true}).click()
+ await expect(page.locator('svg.graph')).toBeVisible()
+ await page.getByLabel('Execution timeline').focus()
+ await page.keyboard.press('End')
+ await expect(page.getByTestId('output')).toHaveText('0\n1\n2\n3\n')
+ await page.getByLabel('Projects',{exact:true}).click()
+ await page.locator('#addProject').click()
+ await page.locator('[data-diff="0"]').click()
+ await expect(page.locator('#summary')).toHaveText('0 added · 0 removed')
+ await page.locator('#exitStudio').click()
 })

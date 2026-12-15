@@ -6,6 +6,28 @@ import {explain,format,typeOf,correction,type Frame,type Value,type Step} from '
 function Cells({value,index}:{value:Value[];index?:number}){
  return <span className="cells">{value.map((v,i)=>Array.isArray(v)?<Cells key={i} value={v} index={index}/>:<span key={i} className={index===i?'touched':''}><b>{format(v)}</b><small>{i}</small></span>)}</span>
 }
+function Structure({vars:v}:{vars:Frame['vars']}){
+ const {queue,front,rear,stack,count,seen,fromNode,toNode,node,low,high,data}=v
+ if(Array.isArray(seen)&&seen.length>0&&seen.length<=12&&Array.isArray(fromNode)&&Array.isArray(toNode)&&fromNode.length===toNode.length){
+  const points=seen.map((_,i)=>{const a=i*2*Math.PI/seen.length-Math.PI/2;return [145+99*Math.cos(a),85+63*Math.sin(a)]})
+  return <svg className="graph" role="img" aria-label="Directed graph, filled nodes have been discovered" viewBox="0 0 290 170">
+   <defs><marker id="tip" orient="auto" markerWidth="7" markerHeight="7" refX="6" refY="3"><path d="M0 0L6 3L0 6Z" fill="currentColor"/></marker></defs>
+   {fromNode.map((x,i)=>{
+    const y=toNode[i]
+    if(typeof x!=='number'||typeof y!=='number'||!points[x]||!points[y])return null
+    const [a,b]=points[x],[c,d]=points[y],theta=Math.atan2(d-b,c-a)
+    return x===y?<circle key={i} cx={a+14} cy={b-10} r={11} stroke="currentColor" fill="none"/>:<line key={i} x1={a} y1={b} x2={c-19*Math.cos(theta)} y2={d-19*Math.sin(theta)} stroke={v.edge===i?'var(--orange)':'currentColor'} strokeWidth={1.7} markerEnd="url(#tip)"/>
+   })}
+   {points.map(([x,y],i)=><g key={i}><circle cx={x} cy={y} r="16" fill={node===i?'var(--orange)':seen[i]?'var(--green)':'var(--paper)'} stroke="currentColor"/><text x={x} y={y+5} textAnchor="middle" fill={node===i?'white':seen[i]?'var(--paper)':'currentColor'}>{i}</text></g>)}
+  </svg>
+ }
+ if(Array.isArray(queue)&&typeof front==='number'&&typeof rear==='number'&&front>=0&&rear>=front&&rear<=queue.length)
+  return <div className="links"><small>front</small>{queue.slice(front,rear).map((x,i)=><b key={i+front}>{format(x)}</b>)}<small>{front===rear?'empty':'← rear'}</small></div>
+ if(Array.isArray(stack)&&typeof count==='number'&&count>=0&&count<=stack.length)return <div className="links"><small>base</small>{stack.slice(0,count).map((x,i)=><b className={i===count-1?'hot':''} key={i}>{format(x)}</b>)}<small>{count?'← top':'empty'}</small></div>
+ if(Array.isArray(data)&&typeof low==='number'&&typeof high==='number'&&low>=0&&high<data.length)return <div className="links"><small>Search</small>{data.map((x,i)=><b key={i} style={{opacity:i<low||i>high ? .35 : 1}} className={i===v.mid?'hot':''}>{format(x)}</b>)}</div>
+ return null
+}
+
 function Links({vars:v}:{vars:Frame['vars']}){
  const {data,next,left,right,head,node}=v
  if(!Array.isArray(data))return null
@@ -83,7 +105,7 @@ export function Stage({t,pattern,grid,setGrid,activeLine,native}:{t:Trace;native
  <div className="scope"><span><Layers/>{native?"Native · ":""}{frame?.name||'main'}</span>{s?.loops.map(l=><button key={l.id} onClick={()=>t.jump(events.find(e=>e.eventType==='iteration'&&e.loops.at(-1)?.id===l.id&&e.loops.at(-1)?.iteration===l.iteration)?.step||at)}>L{l.line} · Pass {l.iteration}{l.counter&&l.counter in values?' · '+l.counter+' = '+format(values[l.counter]):''}</button>)}</div>
  <div className="inventory">
  {grid?<Grid t={t}/>:view===1?<div className="frames">{s?[...s.stackFrames].reverse().map(f=><div key={f.id}><b>#{f.id} {f.name}</b><code>{JSON.stringify(f.vars)}</code></div>):'No active calls'}</div>:view===2?<div className="frames"><small>{native?'Debugger samples · & labels show addresses when available':'Logical values by scope · no physical addresses'}</small>{s?.stackFrames.map(f=><div key={f.id}><b>{f.name}</b>{Object.entries(f.vars).map(([k,v])=><button key={k} onClick={()=>inspect({name:k,id:f.id})}>{k} · {typeOf(v)} <ChevronRight/> {format(v)}</button>)}</div>)}</div>:<>
- <Links vars={values}/>
+ <Structure vars={values}/><Links vars={values}/>
  <div className="blocks">{Object.entries(values).map(([name,v])=><button className={'slot '+(hot===name||s?.access?.name===name?'hot':'')} data-variable={name} key={frame?.id+':'+name} title={'Inspect '+name+' history'} onClick={()=>{t.pause();inspect({name,id:frame!.id})}}>
  <span className="varhead">{name}<small>{typeOf(v)}</small></span>
  <span className="bigValue" key={format(v)}>{Array.isArray(v)?<Cells value={v} index={s?.access?.name===name?s.access.index:undefined}/>:format(v)}</span>

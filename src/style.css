@@ -282,3 +282,8 @@ dialog::backdrop{background:#0d1612a6}
 .cm-editor .cm-line.break-line:after{content:' ';position:absolute;left:0;top:6px;width:6px;height:6px;background:#f86c52;border-radius:50%}
 .cm-line.break-line{position:relative}
 .slot .bigValue{overflow-wrap:anywhere}
+
+.graph{width:min(100%,290px);height:155px;overflow:visible}
+.graph text{font:600 14px var(--mono)}
+.graph circle{transition:fill .2s}
+.links b{animation:pop .2s ease-out}
