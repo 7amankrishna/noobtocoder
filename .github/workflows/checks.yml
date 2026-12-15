@@ -23,3 +23,18 @@ jobs:
       - run: |
           python3 -m http.server 8000 --directory public --bind 127.0.0.1 &
           npx playwright test tests/ --workers=1 --reporter=list
+  permissions-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Verify tenant policies with disposable PostgreSQL
+        run: |
+          sudo systemctl start postgresql
+          sudo -u postgres createdb lens_test
+          cp tests/permissions.sql /tmp/lens-permissions.sql
+          cp supabase/learning_spaces.sql /tmp/lens-migration.sql
+          sed -i 's|../supabase/learning_spaces.sql|lens-migration.sql|' /tmp/lens-permissions.sql
+          sudo -u postgres psql -X -v ON_ERROR_STOP=1 -d lens_test -f /tmp/lens-permissions.sql
