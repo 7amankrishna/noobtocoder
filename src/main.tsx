@@ -124,7 +124,7 @@ function App(){
  <button aria-label="Settings and syntax guide" onClick={()=>settings.current?.showModal()}><SlidersHorizontal/></button>
  <button onClick={()=>openStudio(0)}><GraduationCap/> My learning{learning.dirty?' •':''}</button></div></header>
  <main className="lab">
- {course&&<Suspense fallback={<p>Opening your course…</p>}><Learn key={l+i+':'+status} language={l} i={i} select={n=>navigate(true,l,n)} transfer={()=>navigate(false,l,i,p)} check={predict} shown={!!t.total}/></Suspense>}
+ {course&&<Suspense fallback={<p>Opening your course…</p>}><Learn switchLanguage={language=>navigate(true,language,i)} key={l+i+':'+status} language={l} i={i} select={n=>navigate(true,l,n)} transfer={()=>navigate(false,l,i,p)} check={predict} shown={!!t.total}/></Suspense>}
  <div className="workbench" ref={work} data-panel={panel}>
  <div className="toolsRow">
  <label className="picker"><Code2/><select aria-label="Language" value={l} onChange={e=>navigate(course,e.target.value as Lang)}>{languages.map(v=><option key={v} value={v}>{labels[v]}</option>)}</select><ChevronDown/></label>

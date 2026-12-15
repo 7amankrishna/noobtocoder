@@ -1,8 +1,10 @@
-import {useState} from 'react'
+import {lazy,Suspense,useState} from 'react'
 import {ArrowRight,Check,BookOpen} from 'lucide-react'
 import {topics,guidance} from './course'
 import {labels,learning,type Lang} from './model'
-export default function Learn({language,i,select,transfer,check,shown}:{language:Lang;i:number;select:(i:number)=>void;transfer:()=>void;check:(guess:string)=>Promise<string>;shown:boolean}){
+const Compare=lazy(()=>import('./Compare'))
+export default function Learn({switchLanguage,language,i,select,transfer,check,shown}:{switchLanguage:(l:Lang)=>void;language:Lang;i:number;select:(i:number)=>void;transfer:()=>void;check:(guess:string)=>Promise<string>;shown:boolean}){
+ const [compare,toggle]=useState(false)
  const [text,experiment,practice,challenge]=guidance(language,i)
  const [guess,set]=useState(''),[result,say]=useState(''),[done,tick]=useState(learning.read('master:'+language+':'+i)==='yes')
  const mastered=(n:number)=>learning.read('master:'+language+':'+n)==='yes'
@@ -16,7 +18,8 @@ export default function Learn({language,i,select,transfer,check,shown}:{language
  <form onSubmit={async e=>{e.preventDefault();say(await check(guess))}}>
  <label htmlFor="guess">What will the first line print?</label><div><input id="guess" value={guess} onChange={e=>set(e.target.value)} placeholder="Your prediction"/><button className="primary">Check &amp; watch</button></div>
  <p role="status">{result}</p></form>
- <div className="actions"><button onClick={transfer}>Try in Syntax in Action <ArrowRight/></button></div>
+ <div className="actions"><button onClick={transfer}>Try in Syntax in Action <ArrowRight/></button><button onClick={()=>toggle(true)}>Compare languages</button></div>
+ {compare&&<Suspense fallback={<p>Loading…</p>}><Compare i={i} choose={switchLanguage} close={()=>toggle(false)}/></Suspense>}
  {shown&&<small>Follow the highlighted line below. Click an output value to revisit its print.</small>}
  </article>
  <article className="assignment"><small>LAB NOTES</small><h3>Change one thing</h3><p>{experiment} {practice}</p><h3>Your challenge</h3><p>{challenge}</p><button onClick={()=>{

@@ -56,7 +56,9 @@ function HistoryList({t,id,name}:{t:Trace;id:number;name:string}){
 function Grid({t}:{t:Trace}){
  const rows=t.output.split('\n'),ref=useRef<HTMLDivElement>(null)
  useLayoutEffect(()=>{const el=ref.current!;el.scrollTop=el.scrollHeight;el.scrollLeft=el.scrollWidth},[t.output])
- return <><div className="paperGrid" ref={ref}>{rows.map((line,i)=><div key={i}>{[...line].map((ch,k)=><span key={k} className={ch===' '?'space':''}>{ch===' '?'·':ch}</span>)}{i<rows.length-1?<CornerDownLeft/>:<i/>}</div>)}</div><small>Next · row {rows.length}, column {[...rows.at(-1)!].length+1} &nbsp; · = space &nbsp; ↵ = newline</small></>
+ const chunk=t.s?.stdoutDelta||''
+ const tail=chunk.endsWith('\n')?chunk.slice(0,-1):chunk
+ return <><div className="paperGrid" ref={ref}>{rows.map((line,i)=><div key={i}>{[...line].map((ch,k)=><span key={k} style={i===rows.length-(chunk.endsWith('\n')?2:1)&&k>=line.length-tail.length?{animationDelay:(k-line.length+tail.length)*Math.min(85,480/(tail.length*t.speed))+'ms'}:undefined} className={ch===' '?'space':''}>{ch===' '?'·':ch}</span>)}{i<rows.length-1?<CornerDownLeft/>:<i/>}</div>)}</div><small>Next · row {rows.length}, column {[...rows.at(-1)!].length+1} &nbsp; · = space &nbsp; ↵ = newline</small></>
 }
 function flow(s:Step,speed:number){
  const get=(sel:string)=>document.querySelector<HTMLElement>(sel)
@@ -73,9 +75,11 @@ function flow(s:Step,speed:number){
  const x=a.width?a.x+Math.min(145,a.width/2):b.x+b.width/2,y=a.height?a.y+a.height/2:b.y-65
  const dx=b.x+Math.min(64,b.width/2)-x,dy=b.y+b.height/2-y
  const pos=(n:number,r=0)=>'translate('+ (x+dx*n)+'px,'+(y+dy*n-r)+'px) translate(-50%,-50%)'
- const anim=chip.animate([{transform:pos(0),opacity:0},{transform:pos(.12,9),opacity:1,offset:.15},{transform:pos(.56,26),opacity:1},{transform:pos(1),opacity:0}],{duration:Math.min(950,(s.eventType==='read'?395:575)/speed),easing:'ease-in-out'})
+ const duration=Math.min(950,(s.eventType==='read'?395:575)/speed)
+ const arrival=printing?end.animate([{opacity:0},{opacity:0,offset:.67},{opacity:1}],duration):null
+ const anim=chip.animate([{transform:pos(0),opacity:0},{transform:pos(.12,9),opacity:1,offset:.15},{transform:pos(.56,26),opacity:1},{transform:pos(1),opacity:0}],{duration,easing:'ease-in-out'})
  anim.onfinish=()=>chip.remove()
- return ()=>{anim.cancel();chip.remove()}
+ return ()=>{anim.cancel();arrival?.cancel();chip.remove()}
 }
 export function Stage({t,pattern,grid,setGrid,activeLine,native}:{t:Trace;native:boolean;activeLine:string;pattern:boolean;grid:boolean;setGrid:(b:boolean)=>void}){
  const {s,at,events,total,index,output}=t

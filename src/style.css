@@ -287,3 +287,13 @@ dialog::backdrop{background:#0d1612a6}
 .graph text{font:600 14px var(--mono)}
 .graph circle{transition:fill .2s}
 .links b{animation:pop .2s ease-out}
+
+.languages{width:min(1100px,96vw);max-width:96vw}
+.languages h2,.languages p{margin:0 0 12px}
+.comparisons{display:grid;gap:15px;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}
+.comparisons article{min-width:0}
+.comparisons article button{padding-left:0;color:var(--green);font-size:17px}
+.comparisons pre{background:var(--black);color:#f6f7ec;padding:14px;font-size:13px;margin:0 0 8px;overflow:auto;max-height:230px;border-radius:7px}
+.comparisons pre.answer{background:var(--pale);color:var(--green);max-height:6em;padding:8px 14px}
+
+.paperGrid span{animation-fill-mode:backwards}
