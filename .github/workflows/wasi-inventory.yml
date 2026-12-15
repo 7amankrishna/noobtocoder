@@ -17,17 +17,23 @@ jobs:
         with:
           node-version: 22
       - run: |
-          npm install --ignore-scripts --no-fund --no-audit @bjorn3/browser_wasi_shim
-          cat node_modules/@bjorn3/browser_wasi_shim/typings/{fs,wasi}.d.ts | head -150
-          curl -fsSL https://api.github.com/repos/brettcannon/cpython-wasi-build/releases?per_page=10 | jq -r '.[].assets[] | [.browser_download_url,.size,.digest]|@tsv' | head -32
+          curl -fsSL https://github.com/brettcannon/cpython-wasi-build/releases/download/v3.13.17/python-3.13.17-wasi_sdk-24.zip -o python.zip
+          unzip -l python.zip | head -25
+          unzip -o -q python.zip
+          find . -name '*.wasm' -printf '%p %s\n'
+          for bin in clang.wasm wasm-ld.wasm clang-fs.tar.gz; do
+            curl -fsSL https://raw.githubusercontent.com/taybenlor/runno/af05728f02d907210d28587b4c32a306e79e312e/langs/$bin -o "$bin"
+            sha256sum "$bin"
+          done
+          tar ztf clang-fs.tar.gz | head -12
           node <<'JS'
-          const lock=require('./package-lock.json')
-          for(const dep of Object.values(lock.packages)){
-            if(dep.resolved && !dep.resolved.startsWith('https://registry.npmjs.org/'))throw new Error('Non-public dependency')
+          const fs=require('fs')
+          for(const f of ['clang.wasm','wasm-ld.wasm',require('child_process').execSync('find . -name python.wasm|head -1').toString().trim()]){
+            if(!f) continue
+            const wasm=new WebAssembly.Module(fs.readFileSync(f))
+            console.log('imports',f,WebAssembly.Module.imports(wasm).map(x=>x.module+'.'+x.name).join(','))
           }
-          const text=JSON.stringify(lock)
-          for(let i=0;i<text.length;i+=3500)console.log('MANIFEST '+text.slice(i,i+3500)+' ENDLOCK')
           JS
-          npm install --ignore-scripts --no-fund --no-audit @runno/runtime
-          grep -ohE '.{0,100}(python.*wasm|clang|sysroot|runno.dev/).{0,135}' node_modules/@runno/runtime/dist/*.js | cut -c1-300 | head -90
-          curl -sSL https://api.github.com/repos/taybenlor/runno/git/trees/main?recursive=1 | jq -r '.tree[]?| select(.path | test("wasm$|commands.ts$|sysroot"))|[.path,.size]|@tsv' | head -55
+          npm install --ignore-scripts --no-fund --no-audit @bjorn3/browser_wasi_shim
+          ls node_modules/@bjorn3/browser_wasi_shim/typings/
+          cat node_modules/@bjorn3/browser_wasi_shim/typings/fs_mem.d.ts || true
