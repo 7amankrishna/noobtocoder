@@ -1,0 +1,25 @@
+name: CodeLens checks
+on:
+  push:
+    branches: [main]
+    paths: ['public/**', 'tests/**', '.github/workflows/checks.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tests/engine.cjs && node tests/learning.cjs
+      - run: npm install --no-save --ignore-scripts @playwright/test@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8000 --directory public --bind 127.0.0.1 &
+          npx playwright test tests/ --workers=1 --reporter=list

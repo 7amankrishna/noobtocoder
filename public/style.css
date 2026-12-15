@@ -98,3 +98,31 @@ nav button,.strip button{padding:5px 7px;font-size:12px;white-space:nowrap}
 #canvas{padding:10px}#info{padding:10px}
 #paint,#code,#gutter{font-size:13px}
 }
+#studio{width:min(850px,96vw);max-width:96vw;padding:22px;max-height:92dvh}
+#studio h2,#studio h3{margin:0}
+#studioTabs{display:flex;gap:5px;flex-wrap:wrap;margin:16px 0}
+#studioTabs .chosen{color:var(--green);background:var(--pale);border-color:var(--green)}
+#identity,#notice,#studio p{color:var(--soft);overflow-wrap:anywhere}
+#identity{border-bottom:1px solid var(--edge);padding-bottom:12px;font-size:13px}
+#notice{position:sticky;bottom:0;background:var(--paper);color:var(--green);font-weight:600}
+#notice:not(:empty){padding:10px 0}
+#desk{padding-top:18px}
+#desk .row{flex-wrap:wrap;margin:10px 0}
+#desk label{display:block;font-weight:600;margin-top:10px}
+#desk input,#desk textarea{border:1px solid var(--edge);border-radius:8px;background:var(--bg);width:100%;padding:10px;margin:6px 0}
+#desk textarea,#desk pre{font:14px/1.6 monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4}
+#desk pre{max-height:300px;overflow:auto}
+#desk .featured{background:var(--pale);padding:18px;border-radius:12px;margin:14px 0}
+#desk progress{width:100%;accent-color:var(--green)}
+#desk .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:8px;margin:12px 0}
+#desk .tiles>*{padding:12px;border:1px solid var(--edge);border-radius:9px;text-align:left;overflow-wrap:anywhere}
+#desk .earned{background:var(--pale);color:var(--green)}
+#desk .listrow{padding:10px 0;border-bottom:1px solid var(--edge);overflow-wrap:anywhere}
+#desk .listrow b{max-width:100%}
+#desk .plus,#desk .minus{display:block;padding:1px 6px}
+#desk .plus{background:var(--pale);color:var(--green)}
+#desk .minus{background:#ffebe7;color:#873523}
+#desk .plain{display:block;padding:1px 6px}
+#desk select{max-width:100%}
+#learningButton{font-size:13px;padding:8px 10px}
+@media(max-width:550px){#studio{padding:14px}#studio button{font-size:12px;padding:7px}#studio .row{gap:6px}.tools{gap:4px}#learningButton{padding:6px;font-size:12px}header strong{font-size:18px}}

@@ -3,8 +3,8 @@ const $=id=>document.getElementById(id), code=$('code'), lang=$('lang'), example
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 let tab=1,view=0,key='',cursor=0,events=[],timer,worker,watch,playing=false,breaks=new Set(),target=null,request
 const eventAt=()=>events[cursor-1],depth=e=>e?.stackFrames.length||1
-function save(k,v){try{localStorage.setItem('lens:'+k,v)}catch{$('save').textContent='Storage unavailable'}}
-function read(k){try{return localStorage.getItem('lens:'+k)}catch{return null}}
+function save(k,v){learning.write(k,v);document.dispatchEvent(new Event('lens-save'))}
+function read(k){return learning.read(k)}
 function sync(){
  $('paint').scrollTop=$('gutter').scrollTop=code.scrollTop
  $('paint').scrollLeft=code.scrollLeft
@@ -190,13 +190,13 @@ $('reverse').onclick=()=>{
  record('run',false,src,output=>{
   target=output
   $('guide').innerHTML='<b>Recreate this output</b><pre>'+esc(output)+'</pre><span id="result">Write your solution and press Run.</span>'
-  key+=':challenge';code.value=read(key)??'';clearRun()
+  key=key.split(':challenge')[0]+':challenge';code.value=read(key)??'';clearRun()
  })
 }
 code.oninput=$('input').oninput=()=>{clearRun();persist()}
 code.onkeydown=e=>{if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();code.setRangeText('    ',code.selectionStart,code.selectionEnd,'end');code.oninput()}}
 document.onkeydown=e=>{
- if(document.querySelector('dialog').open)return
+ if(document.querySelector('dialog[open]'))return
  if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();record();return}
  if(['INPUT','TEXTAREA','SELECT','BUTTON'].includes(e.target.tagName))return
  let b=({' ':'play',ArrowRight:'next',ArrowLeft:'back'})[e.key]
