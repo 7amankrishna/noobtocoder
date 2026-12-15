@@ -41,7 +41,7 @@ function flow(s:Step,speed:number){
  const card=(name?:string)=>name&&get('[data-variable="'+CSS.escape(name)+'"] .bigValue')
  const active=get('.cm-line.executing'),op=get('.operation')
  const printing=!!s.stdoutDelta
- const start=(card(s.from)||active||op),end=printing?get('[data-origin="'+s.step+'"]'):card(s.variable?.name)||op
+ const start=(card(s.from)||(active?.offsetWidth?active:get(".mobileLine"))||op),end=printing?get('[data-origin="'+s.step+'"]'):card(s.variable?.name)||op
  const label=printing?s.stdoutDelta.replace(/\n/g,'↵').replace(/ /g,'·'):s.variable?format(s.variable.currentValue):s.from?format(s.stackFrames.at(-1)?.vars[s.from]):''
  if(!label||!start||!end||start===end||speed>=8||matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.dataset.motion==='off')return
  const a=start.getBoundingClientRect(),b=end.getBoundingClientRect()
@@ -55,7 +55,7 @@ function flow(s:Step,speed:number){
  anim.onfinish=()=>chip.remove()
  return ()=>{anim.cancel();chip.remove()}
 }
-export function Stage({t,pattern,grid,setGrid}:{t:Trace;pattern:boolean;grid:boolean;setGrid:(b:boolean)=>void}){
+export function Stage({t,pattern,grid,setGrid,activeLine}:{t:Trace;activeLine:string;pattern:boolean;grid:boolean;setGrid:(b:boolean)=>void}){
  const {s,at,events,total,index,output}=t
  const [view,show]=useState(0),[level,setLevel]=useState(0),[history,inspect]=useState<{id:number;name:string}|null>(null)
  const frame=s?.stackFrames.at(-1),values=frame?.vars||{},op=s?.operation,hot=s?.variable?.name||s?.access?.name||s?.from
@@ -77,6 +77,7 @@ export function Stage({t,pattern,grid,setGrid}:{t:Trace;pattern:boolean;grid:boo
  const parts=useMemo(()=>index.prints.slice(0,count).map(p=><span key={p.at} role="button" tabIndex={0} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();t.jump(p.at)}}} data-origin={p.at} title={'Jump to line '+p.line+', step '+p.at} onClick={()=>t.jump(p.at)}>{p.text}</span>),[index,count])
  const operation=op?<>{format(op.a)} {op.op} {format(op.b)} <ArrowRight/> <b>{format(op.result)}</b></>:delta?<>{delta.name} ← <b>{format(delta.currentValue)}</b></>:s?.eventType==='output'?<>print <ArrowRight/> <b>{format(s.stdoutDelta)}</b></>:s?.explanation
  return <section className="stage">
+ {s&&<code className="mobileLine">{s.sourceLine}  {activeLine.trim()}</code>}
  <div className="stageTabs">{['Variables','Call stack','Memory'].map((name,i)=><button key={i} aria-pressed={view===i&&!grid} onClick={()=>{show(i);setGrid(false);inspect(null)}}>{name}</button>)}<button title="Toggle output grid" aria-label="Pattern grid" aria-pressed={grid} onClick={()=>{show(0);setGrid(!grid);inspect(null)}}><Grid2x2/>{pattern?'Pattern':'Grid'}</button></div>
  <div className="canvas">
  <div className="scope"><span><Layers/>{frame?.name||'main'}</span>{s?.loops.map(l=><button key={l.id} onClick={()=>t.jump(events.find(e=>e.eventType==='iteration'&&e.loops.at(-1)?.id===l.id&&e.loops.at(-1)?.iteration===l.iteration)?.step||at)}>L{l.line} · Pass {l.iteration}{l.counter&&l.counter in values?' · '+l.counter+' = '+format(values[l.counter]):''}</button>)}</div>

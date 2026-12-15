@@ -18,11 +18,13 @@ const learning=(()=>{
   saved(){dirty=false},
   commit,
   read(k){
+   if(k.startsWith('master:'))return state.mastery.includes(k)?'yes':'no'
    if(k.startsWith('done:'))return state.completed.includes(+k.slice(5))?'yes':'no'
    if(address)return cache.get(k)??null
    try{return localStorage.getItem('lens:'+k)}catch{return null}
   },
   write(k,v){
+   if(k.startsWith('master:')){state.mastery=state.mastery.filter(x=>x!==k);if(v==='yes')state.mastery.push(k);commit();return}
    if(k.startsWith('done:')){
     let i=+k.slice(5)
     state.completed=state.completed.filter(n=>n!==i)

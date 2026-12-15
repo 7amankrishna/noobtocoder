@@ -18,15 +18,16 @@ const routes={
  'Data structures':[1,2,3,4,6,7,8,5,9,10,0],
  'Algorithms':[1,2,3,4,9,10,5,8,6,7,0]
 }
-function fresh(){return {goal:'Foundations',completed:[],solved:[],attempts:{},projects:[]}}
+function fresh(){return {goal:'Foundations',mastery:[],completed:[],solved:[],attempts:{},projects:[]}}
 function validateState(s){
  const ok=(a,n)=>Array.isArray(a)&&a.length<=n&&new Set(a).size===a.length&&a.every(i=>Number.isInteger(i)&&i>=0&&i<n)
- if(!s||!Object.hasOwn(routes,s.goal)||!ok(s.completed,11)||!ok(s.solved,tasks.length)||
+ if(!s||!Array.isArray(s.mastery??[])||(s.mastery??[]).length>400||!(s.mastery??[]).every(k=>typeof k==='string'&&/^master:(python|cpp|java|c):\d{1,3}$/.test(k))||!Object.hasOwn(routes,s.goal)||!ok(s.completed,11)||!ok(s.solved,tasks.length)||
     !s.attempts||typeof s.attempts!=='object'||!Object.entries(s.attempts).every(([i,n])=>/^\d+$/.test(i)&&+i<tasks.length&&Number.isSafeInteger(n)&&n>=0)||
     !Array.isArray(s.projects)||s.projects.length>20||!s.projects.every(p=>
      typeof p.name==='string'&&p.name.length<=60&&typeof p.source==='string'&&p.source.length<=16000&&
      typeof p.input==='string'&&p.input.length<=4096&&['python','java','c','cpp'].includes(p.language)&&Number.isSafeInteger(p.time)))
    throw Error('Invalid learning data or project limits exceeded.')
+ s.mastery??=[]
  return s
 }
 function recommend(s){

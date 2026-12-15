@@ -1,4 +1,4 @@
-import {useEffect,useState,useRef,lazy,Suspense,type CSSProperties} from 'react'
+import {useMemo,useEffect,useState,useRef,lazy,Suspense,type CSSProperties} from 'react'
 import {createRoot} from 'react-dom/client'
 import {BookOpen,Braces,Play,ScanLine,Sun,Moon,Maximize2,Minimize2,SlidersHorizontal,Undo2,TerminalSquare,FolderOpen,ChevronDown,Code2,PanelTop,GraduationCap,HelpCircle,X,Bookmark,Plus} from 'lucide-react'
 import {useTrace} from './useTrace'
@@ -31,6 +31,7 @@ function App(){
  const [hint,info]=useState(''),[status,changed]=useState(0),[preview,paused]=useState(false),[target,challenge]=useState<string|null>(null)
  const touch=useRef([0,0]),trial=useRef<Worker|null>(null)
  const key=course?'course:'+l+':'+i:'play:'+l
+ const lines=useMemo(()=>p.source.split("\n"),[p.source])
  const baseline=pattern>=0?lesson(l,0,pattern,rows):example(l,sample)
  const save=(x:Program,id=key)=>{learning.write(id,x.source);learning.write(id+':input',x.input)}
  function edit(x:Program){
@@ -46,7 +47,10 @@ function App(){
   setRoute({course,language,i:n});learning.write('v2-lang',language)
   const next=x||program(language,course,n)
   load(next,course?n:11,-1,autoplay)
-  if(x)save(next,'play:'+language)
+  if(x){const id='play:'+language,old=learning.read(id)
+   if(old&&old!==x.source){learning.write('previous:'+language,old);learning.write('previous:'+language+':input',learning.read(id+':input')||'')}
+   save(next,id)
+  }
   expand(false);window.scrollTo(0,0)
  }
  function start(mode:'run'|'trace'|'native'='trace'){
@@ -148,7 +152,7 @@ function App(){
  <div className="sourceFoot"><button aria-expanded={input} onClick={()=>showInput(!input)}><TerminalSquare/>Input{p.input?' •':''}<ChevronDown/></button><span>{t.points.length?t.points.length+' breakpoint(s)':'Click line numbers for breakpoints'}</span></div>
  </section>
  <div className="divider" role="separator" aria-label="Resize panes" aria-valuenow={Math.round(split)} aria-orientation="vertical" tabIndex={0} onKeyDown={e=>{if(e.key.startsWith('Arrow')){e.stopPropagation();resize(Math.min(65,Math.max(26,split+(e.key==='ArrowLeft'?-2:2))))}}} onPointerDown={e=>e.currentTarget.setPointerCapture(e.pointerId)} onPointerMove={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId)){const r=e.currentTarget.parentElement!.getBoundingClientRect();resize(Math.max(26,Math.min(65,(e.clientX-r.left)/r.width*100)))}}}/>
- <Stage t={t} pattern={pattern>=0} grid={grid} setGrid={tile}/>
+ <Stage activeLine={lines[(t.s?.sourceLine||0)-1]||''} t={t} pattern={pattern>=0} grid={grid} setGrid={tile}/>
  </div>
  <Playback t={t} start={()=>start()}/>
  <footer><button onClick={()=>settings.current?.showModal()}><HelpCircle/>Teaching interpreter · syntax limits</button><span>{learning.warning||hint||previewLabel}</span><button onClick={()=>openStudio(4)}>Trace tutor</button><button onClick={()=>openStudio(1)}>Practice</button><button onClick={()=>openStudio(3)}>Compare</button></footer>
@@ -159,6 +163,7 @@ function App(){
  <h3>Teaching interpreter</h3><p>Run and Visualize interpret a subset locally. Use initialized integers, simple strings, braced or indented conditions, loops, functions, recursion and arrays. Open Examples for supported forms. Memory shows logical values.</p><p>Use input() in Python, scanf("%d", &amp;x) in C or cin &gt;&gt; x in C++ with initialized integers. Java Scanner requires a configured native service.</p>
  <p>Object definitions, imports, arbitrary libraries, native pointers, precise types, floats and block scope are outside this model. Unsupported programs may differ from native behavior. Up to 16,000 source characters, 2,000 events, 40 frames, 512 cells and 8,192 output characters per run. Three-second worker limit.</p>
  <h3>Shortcuts</h3><p>Ctrl / ⌘ Enter visualizes. Outside the editor, Space toggles play and arrows step. Escape leaves focus mode. Click a variable for its history or printed text for its origin.</p>
+ {!course&&learning.read('previous:'+l)&&<button style={{float:'none'}} onClick={()=>{const old=learning.read('previous:'+l)!;settings.current?.close();navigate(false,l,0,{language:l,source:old,input:learning.read('previous:'+l+':input')||''})}}>Restore previous playground draft</button>}
  <a href="/classic.html">Open classic workspace</a></dialog></div>
 }
 createRoot(document.getElementById('root')!).render(<App/>)

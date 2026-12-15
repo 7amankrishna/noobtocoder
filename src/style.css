@@ -53,7 +53,7 @@ button.primary:hover:not(:disabled){background:#c43c15}
 .loading{padding:18px}
 .editorHost .cm-editor{height:100%;background:transparent;font-size:var(--size);color:#f1f4e9}
 .editorHost .cm-editor .cm-scroller{font-family:var(--mono);line-height:1.88}
-.editorHost .cm-editor .cm-content,.editorHost .cm-editor .cm-gutter{padding:18px 0}
+.editorHost .cm-editor .cm-content{padding:18px 0}
 .editorHost .cm-editor .cm-gutters{background:var(--black);color:#9caaa0;border:0}
 .editorHost .cm-editor .cm-lineNumbers .cm-gutterElement{padding:0 15px;min-width:49px;cursor:pointer}
 .cm-editor .cm-line{padding-left:10px}
@@ -271,3 +271,14 @@ dialog::backdrop{background:#0d1612a6}
  .playback{position:static}.explanation{min-height:60px;max-height:75px}
  .console{min-height:70px}.sourceFoot{height:32px}
 }
+
+.mobileLine{display:none}
+@media(max-width:800px){
+.mobileLine{display:block;color:#fcdec0;background:var(--black);font:12px var(--mono);padding:6px 10px;white-space:pre;overflow:auto}
+.stage:has(.mobileLine){border-top-right-radius:9px}
+}
+#studio .row,.lesson .actions{flex-wrap:wrap}
+.sourcePane .cm-editor .cm-gutterElement{position:relative}
+.cm-editor .cm-line.break-line:after{content:' ';position:absolute;left:0;top:6px;width:6px;height:6px;background:#f86c52;border-radius:50%}
+.cm-line.break-line{position:relative}
+.slot .bigValue{overflow-wrap:anywhere}

@@ -15,6 +15,12 @@ for(const width of [1366,390])test('V2 trace '+width,async({page})=>{
  await expect(page.locator('[data-testid=output]')).toHaveText('1\n3\n')
  if(width===390)await page.getByText('Trace & output').click()
  await page.waitForTimeout(600)
+ if(width===1366){
+  const y=await page.evaluate(()=>[
+   document.querySelector('.cm-line.executing').getBoundingClientRect().top,
+   [...document.querySelectorAll('.cm-lineNumbers .cm-gutterElement')].find(el=>el.textContent==='5').getBoundingClientRect().top])
+  expect(Math.abs(y[0]-y[1])).toBeLessThan(3)
+ }
  const screenshot=await page.screenshot({type:'jpeg',quality:62})
  console.log('SHOT'+width+' '+screenshot.toString('base64').match(/.{1,4800}/g).join('\nSLICE'+width+' ')+' FINISH')
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy()
@@ -48,4 +54,49 @@ test('course transfer and runtime error',async({page})=>{
  await expect(page.locator('.problem')).toContainText('divide by zero')
  await expect(page.locator('.cm-line.fault')).toContainText('print')
  await expect(page.locator('.slot')).toHaveCount(2)
+})
+test('breakpoints, replay and cancellation',async({page})=>{
+ await page.goto(url)
+ await expect(page.locator('.cm-line.executing')).toBeVisible()
+ await page.locator('.cm-lineNumbers .cm-gutterElement').filter({hasText:/^4$/}).click()
+ await page.getByLabel('Speed',{exact:true}).selectOption('16')
+ await page.getByRole('button',{name:'Visualize',exact:true}).click()
+ await expect(page.getByRole('button',{name:'Play',exact:true})).toBeVisible()
+ await expect(page.locator('.cm-line.executing')).toHaveText(/total = total/)
+ await page.getByLabel('More controls').click()
+ await page.getByText('Run to breakpoint').click()
+ await expect(page.getByTestId('output')).toHaveText('1\n')
+ await page.getByLabel('More controls').click()
+ await page.getByLabel('Restart').click()
+ expect(await page.getByTestId('output').textContent()).toBe('')
+ await fill(page,'for i in range(1, 4):\n    for j in range(i):\n        print("*", end="")\n    print()')
+ await page.getByRole('button',{name:'Run',exact:true}).click()
+ await expect(page.getByTestId('output')).toHaveText('*\n**\n***\n')
+})
+test('measure replay, accessible controls and color themes',async({page})=>{
+ await page.goto(url)
+ await expect(page.locator('.cm-line.executing')).toBeVisible()
+ await page.getByLabel('Toggle theme').click()
+ await fill(page,'for i in range(300):\n    print(i)')
+ await page.getByRole('button',{name:'Visualize',exact:true}).click()
+ await expect(page.locator('.rail')).toContainText('120')
+ await page.getByRole('button',{name:'Pause',exact:true}).click()
+ const perf=await page.evaluate(async()=>{
+  const bar=document.querySelector('[aria-label="Execution timeline"]')
+  const set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set
+  const frames=[]
+  for(let i=0;i<30;i++){
+   const start=performance.now()
+   set.call(bar,Math.floor(i*bar.max/30))
+   bar.dispatchEvent(new Event('input',{bubbles:true}))
+   await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))
+   frames.push(performance.now()-start)
+  }
+  return [bar.max,frames.sort((a,b)=>a-b)[15],frames[28]]
+ })
+ console.log('REPLAY_MEASUREMENTS',JSON.stringify(perf))
+ await page.getByLabel('Focus mode').click()
+ await expect(page.locator('.mast')).toBeHidden()
+ await page.keyboard.press('Escape')
+ await expect(page.locator('.mast')).toBeVisible()
 })
