@@ -1,0 +1,4 @@
+# Protocol v1
+Send {language,source,input,mode} to worker.js. language is python, java, cpp or c. mode is trace or run. Response {events,output,error,capabilities}. Each event contains step (1-based), language, sourceLine (1-based), eventType, explanation, stackFrames (oldest first, each with name and vars), stdoutDelta and optional variable or access metadata. Frames are independent snapshots. Compare adjacent values for changes. Concatenate deltas through the cursor to recover output. Step zero is empty. Abort by terminating the worker. Errors preserve earlier events. Run skips recording.
+
+The optional native endpoint accepts POST /run with the same language, source and input fields, returning JSON {output,error}. GET /health reports liveness. Native output is never mixed with teaching snapshots.
