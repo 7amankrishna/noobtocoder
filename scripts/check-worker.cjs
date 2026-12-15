@@ -5,8 +5,6 @@ const assert=require('node:assert/strict')
  const browser=await chromium.launch({channel:'chrome'})
  try{
  const page=await browser.newPage()
- let seen=0
- page.on('console',m=>{if(m.text().startsWith('FSDBG')&&++seen<40)console.log(m.text().slice(0,200))})
  await page.goto('http://127.0.0.1:5173')
  const failures=[]
  for(const [language,title,source,input,expected] of samples.filter(x=>x[0]!=='java')){

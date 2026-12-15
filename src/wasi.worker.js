@@ -49,10 +49,12 @@ function bounded(bytes,maxPages){
 function streams(limit){
  const bytes=new Uint8Array(limit)
  let size=0
+ const writes=[],decoder=new TextDecoder()
  return {fd:new ConsoleStdout(chunk=>{
   if(size+chunk.length>limit)throw Error('Output limit exceeded')
   bytes.set(chunk,size);size+=chunk.length
- }),text:()=>decode(bytes.subarray(0,size))}
+  if(limit===16384&&writes.length<1024)writes.push(decoder.decode(chunk,{stream:true}))
+ }),writes,text:()=>decode(bytes.subarray(0,size))}
 }
 async function invoke(binary,args,input,compiler=false,tracing=false){
  const out=streams(tracing?460800:16384),err=streams(16384)
@@ -71,6 +73,9 @@ async function invoke(binary,args,input,compiler=false,tracing=false){
   const write=api.fd_write
   api.fd_write=(fd,...a)=>fd===1||fd===2?write(fd,...a):76
  }
+ // Restrict guest seeks and transfer sizes independently of guest memory.
+ const seek=api.fd_seek
+ api.fd_seek=(fd,n,whence,p)=>n>16777216n||n< -16777216n?28:seek(fd,n,whence,p)
  const unstable={...api}
  // Preview 0 has a smaller link-count field and a different seek enum.
  for(const name of ['fd_filestat_get','path_filestat_get']){
@@ -96,25 +101,14 @@ async function invoke(binary,args,input,compiler=false,tracing=false){
    }
    return ret
   }
-  let messages=0
-  for(const [n,fn] of Object.entries(unstable)){
-   unstable[n]=(...params)=>{
-    const res=fn(...params)
-    if(messages++<36){
-     const b=new Uint8Array(wasi.inst.exports.memory.buffer)
-     const path=n.startsWith('path_')?decode(b.subarray(params[2],params[2]+params[3])):''
-     console.debug('FSDBG',n,params.map(String).join(','),path,res)
-    }
-    return res
-   }
-  }
+
  }
  const mod=await WebAssembly.compile(bounded(binary,compiler?4096:2048))
  const instance=await WebAssembly.instantiate(mod,{wasi_snapshot_preview1:api,wasi_unstable:unstable})
  let status
  try{status=wasi.start(instance)}
  catch(e){return {output:out.text(),error:err.text()+'\n'+e.message,exitCode:1}}
- return {output:out.text(),error:status?err.text()||'Program exited with status '+status:'',stderr:err.text(),exitCode:status}
+ return {output:out.text(),error:status?err.text()||'Program exited with status '+status:'',stderr:err.text(),writes:out.writes,exitCode:status}
 }
 
 async function execute({language,source,input='',trace=false}){
@@ -135,8 +129,10 @@ async function execute({language,source,input='',trace=false}){
   ...(cpp?['-internal-isystem','/sys/include/c++/v1']:[]),'-internal-isystem','/sys/include','-internal-isystem','/sys/lib/clang/8.0.1/include',
   '-ferror-limit','8','-O1','-emit-obj','-o','/program.o','-x',cpp?'c++':'c',cpp?'-std=c++17':'-std=c11','/'+name],'',true)
  if(compile.error)return {...compile,error:'Clang: '+compile.error}
- const link=await invoke(linker,['wasm-ld','--no-threads','--export-dynamic','-z','stack-size=1048576',
-  '-L/sys/lib/wasm32-wasi','/sys/lib/wasm32-wasi/crt1.o','/program.o','-lc',...(cpp?['-lc++','-lc++abi']:[]),'-o','/program.wasm'],'',true)
+ const names=root.get('sys').contents.get('lib').contents.get('wasm32-wasi').contents
+ const extra=[...names.keys()].filter(k=>k.endsWith('.a')&&k.includes('builtins')).map(k=>'/sys/lib/wasm32-wasi/'+k)
+ const link=await invoke(linker,['wasm-ld','--no-threads','-z','stack-size=1048576',
+  '-L/sys/lib/wasm32-wasi','/sys/lib/wasm32-wasi/crt1.o','/program.o','-lc',...(cpp?['-lc++','-lc++abi']:[]),...extra,'-o','/program.wasm'],'',true)
  if(link.error)return {...link,error:'Linker: '+link.error}
  const binary=root.get('program.wasm')?.data
  if(!binary)throw Error('Linker did not generate a program')

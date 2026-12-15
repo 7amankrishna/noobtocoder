@@ -47,4 +47,5 @@ for name,digest in [("clang","2a466f0e990329d3230b869d04fc20803eae96a7feb3a3f6c9
                     ("wasm-ld","36419ed202011765222098d7701218378b67f634d50f0a4625059ae2c9860f48")]:
     pack(name,{"module":get(base+name+".wasm",digest)})
 with tarfile.open(fileobj=io.BytesIO(get(base+"clang-fs.tar.gz","7ed12063619882e4dfa710ab371fc91848b256f85a4075747e8bd5c167902b50"))) as archive:
+    print("Archives",[x.name for x in archive if x.name.endswith(".a")])
     pack("sysroot",{x.name:archive.extractfile(x).read() for x in archive if x.isfile() or x.islnk()})
