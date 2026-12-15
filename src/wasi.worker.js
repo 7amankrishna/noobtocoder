@@ -86,6 +86,29 @@ async function invoke(binary,args,input,compiler=false,tracing=false){
   }
  }
  unstable.fd_seek=(fd,offset,whence,ptr)=>api.fd_seek(fd,offset,[1,2,0][whence],ptr)
+ if(compiler){
+  unstable.fd_fdstat_get=(fd,p)=>{
+   const ret=api.fd_fdstat_get(fd,p)
+   if(!ret&&fd>=3){
+    const mem=new DataView(wasi.inst.exports.memory.buffer)
+    mem.setBigUint64(p+8,0x1fffffffn,true)
+    mem.setBigUint64(p+16,0x1fffffffn,true)
+   }
+   return ret
+  }
+  let messages=0
+  for(const [n,fn] of Object.entries(unstable)){
+   unstable[n]=(...params)=>{
+    const res=fn(...params)
+    if(messages++<36){
+     const b=new Uint8Array(wasi.inst.exports.memory.buffer)
+     const path=n.startsWith('path_')?decode(b.subarray(params[2],params[2]+params[3])):''
+     console.debug('FSDBG',n,params.map(String).join(','),path,res)
+    }
+    return res
+   }
+  }
+ }
  const mod=await WebAssembly.compile(bounded(binary,compiler?4096:2048))
  const instance=await WebAssembly.instantiate(mod,{wasi_snapshot_preview1:api,wasi_unstable:unstable})
  let status
