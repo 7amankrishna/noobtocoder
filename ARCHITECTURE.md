@@ -1,0 +1,16 @@
+# CodeLens • Phase 1 design
+
+## Decision and sequence
+1. Lock the trace protocol and supported syntax. Validate independently with arithmetic, branches, recursive frames, mutable arrays, input and failure fixtures.
+2. Build a static workspace and a disposable Web Worker. Parse text into bounded instructions and expressions. Interpret these directly, with a fresh scope per invocation. Never evaluate source as JavaScript. Share the evaluator between Python indentation and three brace-based front ends.
+3. Render snapshots, output deltas, active source and explanations from the same cursor. Use CSS motion and indexed DOM cells, plus conceptual node views. Breakpoints pause playback. Keep drafts and lesson progress on device.
+4. Add pattern generators and graded experiments. Test mobile and desktop playback, limits and isolation.
+5. Separate opt-in native Run service on a dedicated Linux worker host. Bound requests, concurrency, output and time. Require gVisor on every job. Validate against real toolchains before public rollout.
+
+## Feasibility and tradeoffs
+The browser interpreter gives exact operations within its own teaching semantics. It cannot attest to CPython, JVM or machine state. Native Run is output only. CPython sys.settrace reports lines before execution so an adapter must capture subsequent changes and returns. JDI needs debug local tables and suspended frames. GDB stepping with -O0 -g can still combine operations per source line. All three require isolated toolchain tests and explicit availability flags before exposing native traces. Avoid guessing missing state.
+
+A static site on Vercel keeps student code local by default. Next.js, Monaco, React Flow and a server state store add build and mobile costs for a single client-only view. Start with native modules or scripts, a textarea overlay, CSS and worker messages. Reconsider Monaco for desktop language services. No database or third-party analytics. Later move jobs behind a bounded queue with per-tenant quotas, stream chunks for long sessions and add PostgreSQL only for account-owned projects.
+
+## Trust boundaries
+Browser drafts stay on device unless the learner explicitly requests native execution. Worker messages are data. Render source and output as text. Native host must be disposable, isolated from secrets and internal services. Never mount host directories in jobs. See SECURITY.md before enabling.
