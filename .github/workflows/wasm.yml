@@ -2,7 +2,7 @@ name: Browser compiler fixtures
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/wasm.yml','src/wasi.worker.js','scripts/**','server/tracing/pytrace.py']
+    paths: ['vite.config.mjs','.github/workflows/wasm.yml','src/wasi.worker.js','scripts/**','server/tracing/pytrace.py']
   workflow_dispatch:
 permissions:
   contents: read
