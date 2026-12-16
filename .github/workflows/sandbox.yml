@@ -18,11 +18,11 @@ jobs:
         working-directory: /tmp
         run: |
           base=https://storage.googleapis.com/gvisor/releases/release/latest/x86_64
-          for file in runsc runsc.sha512; do
+          for file in gvisor.tar.zstd gvisor.tar.zstd.sha512; do
             curl -fsSL --retry 3 "$base/$file" -o "$file"
           done
-          sha512sum -c runsc.sha512
-          sudo install -m 0755 runsc /usr/local/bin/runsc
+          sha512sum -c gvisor.tar.zstd.sha512
+          sudo tar --zstd -xf gvisor.tar.zstd -C /usr/local/bin
           runsc --version
           sudo /usr/local/bin/runsc install
           sudo systemctl restart docker
