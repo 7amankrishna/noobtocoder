@@ -1,0 +1,52 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{db}/documents {
+  function signed(){ return request.auth != null; }
+  function me(uid){ return signed() && request.auth.uid == uid; }
+  function text(s,n){ return s is string && s.size() <= n; }
+  function packet(n){
+   return request.resource.data.keys().hasOnly(['body','version'])
+    && text(request.resource.data.body,n) && request.resource.data.version is int;
+  }
+  function first(n){return packet(n) && request.resource.data.version == 1;}
+  function next(n){return packet(n) && request.resource.data.version == resource.data.version+1;}
+  match /profiles/{uid} {
+   allow get: if me(uid);
+   allow create: if me(uid) && first(850000);
+   allow update: if me(uid) && next(850000);
+  }
+  match /rooms/{id} {
+   function teacher(){return signed() && get(/databases/$(db)/documents/rooms/$(id)).data.owner==request.auth.uid;}
+   function member(){return teacher() || (signed() && exists(/databases/$(db)/documents/rooms/$(id)/members/$(request.auth.uid)));}
+   allow get: if signed();
+   allow create: if signed() && id.matches('[a-f0-9]{32}') && me(request.resource.data.owner)
+      && request.resource.data.keys().hasOnly(['owner','title']) && text(request.resource.data.title,90);
+   match /members/{uid} {
+    allow create: if me(uid) && exists(/databases/$(db)/documents/rooms/$(id))
+      && request.resource.data.keys().hasOnly(['alias']) && text(request.resource.data.alias,50);
+    allow get: if teacher() || me(uid);
+    allow list: if teacher();
+   }
+   match /tasks/{task} {
+    allow read: if member();
+    allow create: if teacher() && first(50000);
+    function enrolled(){return member() && exists(/databases/$(db)/documents/rooms/$(id)/tasks/$(task));}
+    match /answers/{uid} {
+     allow read: if teacher() || me(uid);
+     allow create: if enrolled() && me(uid) && first(50000);
+     allow update: if enrolled() && me(uid) && next(50000);
+    }
+    match /reviews/{uid} {
+     allow read: if teacher() || me(uid);
+     allow create: if teacher() && first(4000);
+     allow update: if teacher() && next(4000);
+    }
+   }
+   match /board/shared {
+    allow read: if member();
+    allow create: if member() && first(50000);
+    allow update: if member() && next(50000);
+   }
+  }
+ }
+}

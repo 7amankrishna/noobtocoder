@@ -1,0 +1,24 @@
+name: Firebase isolation
+on:
+  push:
+    paths: ['firestore.rules','firebase.json','tests/firebase.mjs','tests/classroom.cjs','src/Classroom.tsx','src/firebase.ts','.github/workflows/firebase.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  firebase:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci --no-audit --no-fund
+      - run: npx --yes firebase-tools@14.22.0 emulators:exec --project demo-codelens --only auth,firestore "node tests/firebase.mjs"
