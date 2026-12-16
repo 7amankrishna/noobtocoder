@@ -14,12 +14,7 @@ ORIGIN = os.environ.get("WEB_ORIGIN", "http://localhost:8000")
 SLOTS = threading.BoundedSemaphore(2)
 LOCK = threading.Lock()
 hits = {}
-commands = {
-    "python": ("main.py", ["python3", "-I", "-B", "main.py"]),
-    "c": ("main.c", ["sh", "-ec", "gcc -O0 -g main.c -o main && exec ./main"]),
-    "cpp": ("main.cpp", ["sh", "-ec", "g++ -O0 -g main.cpp -o main && exec ./main"]),
-    "java": ("Main.java", ["sh", "-ec", "javac -proc:none -g Main.java && exec java -Xmx128m -XX:ActiveProcessorCount=1 -XX:+UseSerialGC Main"]),
-}
+from adapters import ADAPTERS
 
 
 def execute(language, source, stdin, trace=False):
@@ -34,18 +29,19 @@ def execute(language, source, stdin, trace=False):
             "--log-driver=none", "-i", "codelens-debug:local" if trace else "codelens-worker:local"]
     # A small bounded payload, no interpolation into shell commands.
     payload = json.dumps([language, source, stdin], ensure_ascii=False).encode()
-    data = bytearray()
+    data, diagnostics = bytearray(), bytearray()
     proc = subprocess.Popen(args, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                            stderr=subprocess.STDOUT)
+                            stderr=subprocess.PIPE)
     try:
         deadline = time.monotonic() + 12
         with selectors.DefaultSelector() as sel:
             sel.register(proc.stdout, selectors.EVENT_READ)
+            sel.register(proc.stderr, selectors.EVENT_READ)
             sel.register(proc.stdin, selectors.EVENT_WRITE)
             while sel.get_map():
                 wait = deadline - time.monotonic()
                 if wait <= 0:
-                    return "", "Job timed out."
+                    return "", "Job timed out.", "", 124
                 for key, _ in sel.select(wait):
                     if key.fileobj is proc.stdin:
                         try:
@@ -58,14 +54,17 @@ def execute(language, source, stdin, trace=False):
                     else:
                         chunk = os.read(key.fd, 4096)
                         if not chunk:
-                            sel.unregister(proc.stdout)
-                        data.extend(chunk)
+                            sel.unregister(key.fileobj)
+                        (data if key.fileobj is proc.stdout else diagnostics).extend(chunk)
+                        if len(diagnostics)>16384:
+                            return "", "Diagnostic limit exceeded.", "", 1
                         if len(data) > (460800 if trace else 16384):
-                            return "", "Trace exceeded 450 KiB." if trace else "Output exceeded 16 KiB."
+                            return "", "Trace exceeded 450 KiB." if trace else "Output exceeded 16 KiB.", "", 1
         status = proc.wait(timeout=1)
         if status == 125:
-            return "", "Sandbox unavailable. Check worker configuration."
-        return data.decode(errors="replace"), (f"\nExit status {status}" if status else "")
+            return "", "Sandbox unavailable. Check worker configuration.", "", status
+        stderr = diagnostics.decode(errors="replace")
+        return data.decode(errors="replace"), (stderr or f"Exit status {status}") if status else "", stderr, status
     finally:
         if proc.poll() is None:
             proc.kill()
@@ -114,7 +113,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path == "/health":
-            self.reply(200, alive=True)
+            self.reply(200, alive=True, adapters={k:v.describe() for k,v in ADAPTERS.items()}, trace_enabled=os.environ.get("ENABLE_NATIVE_TRACE")=="1")
         else:
             self.reply(404, error="Unknown route")
 
@@ -130,7 +129,7 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError()
             body = json.loads(self.rfile.read(size))
             language, source, stdin = body["language"], body["source"], body.get("input", "")
-            if language not in commands or not isinstance(source, str) or not isinstance(stdin, str):
+            if language not in ADAPTERS or not isinstance(source, str) or not isinstance(stdin, str):
                 raise ValueError()
             if not 0 < len(source.encode()) <= 16000 or len(stdin.encode()) > 4096:
                 raise ValueError()
@@ -140,8 +139,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(429, error="Both workers busy")
         started = time.monotonic()
         try:
-            output, error = execute(language, source, stdin, trace)
-            self.reply(200, output=output, error=error)
+            output, error, stderr, status = execute(language, source, stdin, trace)
+            self.reply(200, output=output, error=error, stderr=stderr, exitCode=status, runtime=ADAPTERS[language].version)
         except (OSError, subprocess.SubprocessError):
             self.reply(503, error="Sandbox unavailable")
         finally:

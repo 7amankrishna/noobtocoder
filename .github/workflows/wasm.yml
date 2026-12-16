@@ -1,0 +1,25 @@
+name: Browser compiler fixtures
+on:
+  push:
+    branches: [main]
+    paths: ['vite.config.mjs','.github/workflows/wasm.yml','src/wasi.worker.js','scripts/**','server/tracing/pytrace.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  wasm:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+      - run: npm run assets
+      - run: |
+          npx vite --host 127.0.0.1 &
+          sleep 3
+          node scripts/check-worker.cjs
