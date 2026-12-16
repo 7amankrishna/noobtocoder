@@ -302,3 +302,46 @@ dialog::backdrop{background:#0d1612a6}
 .traceNote{padding:5px 16px;background:var(--pale);color:var(--green);font-size:12px;max-height:92px;overflow:auto}
 .traceNote pre,.diagnostic{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 var(--mono)}
 @media(max-width:800px){.engineSelect{max-width:100%;padding:6px 8px;font-size:12px}.panes{height:clamp(370px,calc(100dvh - 427px),750px)}}
+
+
+/* Product shell: neutral surfaces, restrained accent, and touch navigation. */
+:root{--bg:#f6f5f2;--paper:#fff;--ink:#202321;--soft:#565e58;--edge:#dcded8;--dot:#e3e4df;--orange:#f4511e;--rust:#a93310;--peach:#fff0e8;--black:#1c1c1e;--shadow:#2023210d;--focus:#b83a16;--danger:#a52822;--warning:#855200}
+:root[data-theme=night]{--bg:#161817;--paper:#202320;--ink:#f0f2ed;--soft:#b5bdb5;--edge:#414741;--dot:#373c36;--rust:#ffab91;--peach:#472b23;--black:#171719;--focus:#ffb397;--danger:#ff9f97;--warning:#f3c677}
+button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+button.primary,button.primary:hover:not(:disabled){background:#b83a16;box-shadow:none;border-radius:6px}
+button.primary:hover:not(:disabled){background:#9e3012}
+.mast{padding-inline:clamp(14px,3vw,48px)}
+.mast nav{gap:clamp(8px,1.7vw,24px)}
+.navShort{display:none}
+.sourcePane,.stage,.playback{border-radius:8px}
+.playback{box-shadow:none}
+@media(max-width:800px){
+ .mast{height:56px;padding-inline:12px}
+ .mast .account{gap:0;min-width:0}
+ .mast .account button{min-width:44px;min-height:44px;padding:8px}
+ .mast .account button:last-child{white-space:nowrap}
+ .mast nav{height:calc(60px + env(safe-area-inset-bottom));gap:0}
+ .mast nav button{flex:1;min-width:0;flex-direction:column;gap:4px;justify-content:center;font-size:12px;padding:4px 0}
+ .mast nav button[aria-current]{box-shadow:inset 0 3px var(--orange)}
+ .mast nav button svg{width:20px;height:20px}
+ .navLong{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .navShort{display:inline}
+ .lab{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+ .playback{bottom:calc(60px + env(safe-area-inset-bottom))}
+ .focus .playback{bottom:0}
+ .toolsRow .actions button,.mobileTabs button,.picker select,.engineSelect{min-height:44px}
+ .toolsRow .actions{min-width:0}
+ .engineSelect{flex:1}
+ .mobileTabs button[aria-pressed=true]{color:var(--rust);background:var(--peach)}
+ .filename,.sourceFoot,.stageTabs{height:46px}
+ .symbols button{min-height:44px}
+ .transport button{min-height:44px;min-width:44px}
+ .editorHost .cm-editor .cm-lineNumbers .cm-gutterElement{min-width:32px;padding-inline:8px}
+}
+@media(max-width:380px){
+ .mast .wordmark{font-size:18px}
+ .mast .account button:last-child{font-size:11px;padding-inline:6px}
+ .mast .account button{min-width:40px}
+ .toolsRow .actions .primary,.toolsRow .actions .run{padding-inline:8px}
+}
+@media(max-height:520px) and (orientation:landscape){.playback{position:static}}
