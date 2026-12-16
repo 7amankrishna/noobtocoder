@@ -166,7 +166,7 @@ function App(){
  const previewLabel=preview&&t.s?.eventType==='output'&&!t.playing?'Example paused':''
  return <div className={'shell '+(expanded?'focus ':'')+(course?'course ':'')} style={{'--split':split+'%','--size':font+'px'} as CSSProperties}>
  <header className="mast"><a href="#/syntax" onClick={e=>{e.preventDefault();navigate(false)}} className="wordmark"><img src="/mark.svg" alt=""/>CodeLens</a>
- <nav><button aria-current={course?'page':undefined} onClick={()=>navigate(true)}><BookOpen/> Learn Programming</button><button aria-current={!course?'page':undefined} onClick={()=>navigate(false)}><Braces/> Syntax in Action</button></nav>
+ <nav aria-label="Main navigation"><button aria-current={course?'page':undefined} onClick={()=>navigate(true)}><BookOpen/><span className="navLong">Learn Programming</span><span className="navShort" aria-hidden="true">Learn</span></button><button aria-current={!course?'page':undefined} onClick={()=>navigate(false)}><Braces/><span className="navLong">Syntax in Action</span><span className="navShort" aria-hidden="true">Code</span></button><button onClick={()=>openStudio(6)} aria-label="Classes"><GraduationCap/><span>Classes</span></button></nav>
  <div className="account"><button title="Theme" aria-label="Toggle theme" onClick={()=>{theme(!dark);learning.write('theme',dark?'light':'night')}}>{dark?<Sun/>:<Moon/>}</button>
  <button aria-label="Settings and syntax guide" onClick={()=>settings.current?.showModal()}><SlidersHorizontal/></button>
  <button onClick={()=>openStudio(0)}><GraduationCap/> My learning{learning.dirty?' •':''}</button></div></header>
