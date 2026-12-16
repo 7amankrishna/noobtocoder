@@ -1,0 +1,458 @@
+{
+  "python": [
+    {
+      "title": "Clean form submissions",
+      "why": "strip and casefold normalize user input before matching.",
+      "challenge": "Add a blank name and filter it out.",
+      "code": "names = [\" Ada \", \"LIN\", \"ada\"]\nclean = {n.strip().casefold() for n in names}\nprint(sorted(clean))",
+      "expected": "['ada', 'lin']"
+    },
+    {
+      "title": "Parse a log line",
+      "why": "Split once so a second colon stays in the message.",
+      "challenge": "Return a default severity for missing separators.",
+      "code": "def parse(line):\n    level, text = line.split(\":\", 1)\n    return level, text.strip()\nprint(parse(\"INFO: port:80\"))",
+      "expected": "('INFO', 'port:80')"
+    },
+    {
+      "title": "Price a shopping cart",
+      "why": "A default argument lets ordinary orders skip the discount.",
+      "challenge": "Reject negative quantities.",
+      "code": "def bill(price, count, discount=0):\n    return price * count - discount\nprint(bill(50, 3), bill(50, 3, discount=20))",
+      "expected": "150 130"
+    },
+    {
+      "title": "Group orders by city",
+      "why": "defaultdict creates a new list on the first visit to each city.",
+      "challenge": "Calculate the sum per city.",
+      "code": "from collections import defaultdict\norders = defaultdict(list)\nfor city, cost in [(\"Delhi\", 60), (\"Patna\", 35), (\"Delhi\", 40)]:\n    orders[city].append(cost)\nprint(orders[\"Delhi\"])",
+      "expected": "[60, 40]"
+    },
+    {
+      "title": "Rank equal scores",
+      "why": "A tuple key sorts by descending score then ascending name.",
+      "challenge": "Return only the best two players.",
+      "code": "players = [(\"Zoe\", 7), (\"Ari\", 7), (\"Bo\", 9)]\nranked = sorted(players, key=lambda p: (-p[1], p[0]))\nprint([name for name, score in ranked])",
+      "expected": "['Bo', 'Ari', 'Zoe']"
+    },
+    {
+      "title": "Stream sensor windows",
+      "why": "yield suspends the generator so the caller can request one window at a time.",
+      "challenge": "Support windows of any positive width.",
+      "code": "def pairs(values):\n    for i in range(len(values)-1):\n        yield values[i:i+2]\nstream = pairs([3, 7, 9])\nprint(next(stream), next(stream))",
+      "expected": "[3, 7] [7, 9]"
+    },
+    {
+      "title": "Build a balance ledger",
+      "why": "A class keeps the balance and withdrawal rule together.",
+      "challenge": "Prevent negative withdrawals and write a test.",
+      "code": "class Wallet:\n    def __init__(self, cash):\n        self.cash = cash\n    def pay(self, cost):\n        if cost <= self.cash:\n            self.cash -= cost\nwallet = Wallet(90)\nwallet.pay(40)\nwallet.pay(60)\nprint(wallet.cash)",
+      "expected": "50"
+    },
+    {
+      "title": "Override a delivery fee",
+      "why": "The same method call selects the implementation on each object.",
+      "challenge": "Add an express service with a fixed surcharge.",
+      "code": "class Delivery:\n    def fee(self, km):\n        return km * 4\nclass Pickup(Delivery):\n    def fee(self, km):\n        return 0\nfor method in [Delivery(), Pickup()]:\n    print(method.fee(3))",
+      "expected": "12\n0"
+    },
+    {
+      "title": "Validate imported quantities",
+      "why": "Handle ValueError separately from a valid zero.",
+      "challenge": "Report the row number of each rejected input.",
+      "code": "def quantity(text):\n    try:\n        return int(text)\n    except ValueError:\n        return None\nprint([quantity(x) for x in [\"2\", \"?\", \"0\"]])",
+      "expected": "[2, None, 0]"
+    },
+    {
+      "title": "Read a CSV report",
+      "why": "StringIO provides a file interface in memory. The context manager closes it after reading.",
+      "challenge": "Calculate the largest expense and print its label.",
+      "code": "import csv\nfrom io import StringIO\nwith StringIO(\"item,cost\\npen,12\\nbag,50\") as f:\n    rows = csv.DictReader(f)\n    print(sum(int(r[\"cost\"]) for r in rows))",
+      "expected": "62"
+    },
+    {
+      "title": "Track calls with a decorator",
+      "why": "A closure remembers the original function without changing its callers.",
+      "challenge": "Count calls without a global variable.",
+      "code": "def log(fn):\n    def wrapped(x):\n        print(fn.__name__, x)\n        return fn(x)\n    return wrapped\n@log\ndef square(n):\n    return n*n\nprint(square(4))",
+      "expected": "square 4\n16"
+    },
+    {
+      "title": "Cache a recursive search",
+      "why": "cache reuses a result for each immutable argument.",
+      "challenge": "Compare call counts with and without caching.",
+      "code": "from functools import cache\n@cache\ndef ways(n):\n    if n < 2:\n        return 1\n    return ways(n-1) + ways(n-2)\nprint(ways(8))",
+      "expected": "34"
+    },
+    {
+      "title": "Schedule urgent work",
+      "why": "A min-heap removes the smallest priority first.",
+      "challenge": "Preserve arrival order for equal priorities.",
+      "code": "import heapq\njobs = [(3, \"email\"), (1, \"alarm\")]\nheapq.heapify(jobs)\nheapq.heappush(jobs, (2, \"backup\"))\nwhile jobs:\n    print(heapq.heappop(jobs)[1])",
+      "expected": "alarm\nbackup\nemail"
+    },
+    {
+      "title": "Find reachable stations",
+      "why": "Mark stations on enqueue so a cycle never fills the queue.",
+      "challenge": "Return the number of hops from A to each station.",
+      "code": "from collections import deque\ngraph = {\"A\":[\"B\",\"C\"], \"B\":[\"A\"], \"C\":[\"D\"], \"D\":[]}\nq, seen = deque([\"A\"]), {\"A\"}\nwhile q:\n    for v in graph[q.popleft()]:\n        if v not in seen:\n            seen.add(v)\n            q.append(v)\nprint(sorted(seen))",
+      "expected": "['A', 'B', 'C', 'D']"
+    },
+    {
+      "title": "Project · expense report",
+      "why": "JSON records become dictionaries. Aggregate by category before formatting the report.",
+      "challenge": "Add monthly filters and test an empty month.",
+      "code": "import json\nrows = json.loads('[[\"food\",40],[\"bus\",10],[\"food\",25]]')\ntotals = {}\nfor category, amount in rows:\n    totals[category] = totals.get(category, 0) + amount\nprint(json.dumps(totals, sort_keys=True))",
+      "expected": "{\"bus\": 10, \"food\": 65}"
+    },
+    {
+      "title": "Project · inventory checks",
+      "why": "Test invariants at boundaries before accepting stock changes.",
+      "challenge": "Split reserve into a module. Add cancellation and test repeated requests.",
+      "code": "def reserve(stock, requested):\n    if not 0 < requested <= stock:\n        return stock\n    return stock - requested\nfor qty, expected in [(3,2), (6,5), (0,5), (5,0)]:\n    assert reserve(5, qty) == expected\nprint(\"4 checks passed\")",
+      "expected": "4 checks passed"
+    }
+  ],
+  "c": [
+    {
+      "title": "Format a receipt",
+      "why": "A width specifier pads the numeric field.",
+      "challenge": "Display two prices aligned in columns.",
+      "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    printf(\"%s %04d\\n\", \"Order\", 23);\n    return 0;\n}",
+      "expected": "Order 0023"
+    },
+    {
+      "title": "Read a status packet",
+      "why": "Limit the string conversion to leave room for a terminator.",
+      "challenge": "Reject packets with no numeric status.",
+      "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    char label[8];\n    int value;\n    if (sscanf(\"cpu 75\", \"%7s %d\", label, &value)==2)\n        printf(\"%s=%d\\n\",label,value);\n    return 0;\n}",
+      "expected": "cpu=75"
+    },
+    {
+      "title": "Swap two readings",
+      "why": "Pass addresses so the function modifies the caller’s storage.",
+      "challenge": "What happens if both arguments point to the same reading?",
+      "code": "#include <stdio.h>\n#include <stdlib.h>\n\nvoid swap(int *a,int *b){ int t=*a; *a=*b; *b=t; }\n\nint main(void) {\n    int a=3, b=8;\n    swap(&a,&b);\n    printf(\"%d %d\\n\",a,b);\n    return 0;\n}",
+      "expected": "8 3"
+    },
+    {
+      "title": "Sum a buffer",
+      "why": "The end pointer is a stopping position and must never be dereferenced.",
+      "challenge": "Allow an empty buffer.",
+      "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    int a[]={2,5,8}, sum=0;\n    for(int *p=a;p<a+3;p++) sum+=*p;\n    printf(\"%d\\n\",sum);\n    return 0;\n}",
+      "expected": "15"
+    },
+    {
+      "title": "Check feature flags",
+      "why": "Each bit represents an independent setting.",
+      "challenge": "Clear READ while preserving WRITE.",
+      "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    enum { READ=1, WRITE=2 };\n    unsigned mode=READ|WRITE;\n    printf(\"%u\\n\",mode & WRITE);\n    return 0;\n}",
+      "expected": "2"
+    },
+    {
+      "title": "Persist a local counter",
+      "why": "A static local keeps its value between calls.",
+      "challenge": "Add a separate counter for rejected requests.",
+      "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint next_id(void){ static int n=0; return ++n; }\n\nint main(void) {\n    int a=next_id();\n    int b=next_id();\n    printf(\"%d %d\\n\",a,b);\n    return 0;\n}",
+      "expected": "1 2"
+    },
+    {
+      "title": "Model a tagged reading",
+      "why": "Read the union member associated with the current tag.",
+      "challenge": "Implement a second case for temperature.",
+      "code": "#include <stdio.h>\n#include <stdlib.h>\n\nenum Kind { COUNT, TEMP };\nstruct Reading { enum Kind kind; union {int count; float temp;} data; };\n\nint main(void) {\n    struct Reading r={COUNT,{.count=42}};\n    if(r.kind==COUNT) printf(\"%d\\n\",r.data.count);\n    return 0;\n}",
+      "expected": "42"
+    },
+    {
+      "title": "Allocate a scoreboard",
+      "why": "calloc zeroes storage. Release it when finished.",
+      "challenge": "Find the highest score before freeing memory.",
+      "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    int *scores=calloc(3,sizeof *scores);\n    if(!scores) return 1;\n    scores[1]=7;\n    printf(\"%d\\n\",scores[0]+scores[1]);\n    free(scores);\n    return 0;\n}",
+      "expected": "7"
+    },
+    {
+      "title": "Resize a buffer",
+      "why": "Store the realloc result separately so failure preserves the old pointer.",
+      "challenge": "Add a third item and check its value.",
+      "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    int *a=malloc(sizeof *a);\n    if(!a) return 1;\n    a[0]=3;\n    int *b=realloc(a,2*sizeof *a);\n    if(!b){free(a); return 1;}\n    b[1]=8;\n    printf(\"%d\\n\",b[0]+b[1]);\n    free(b);\n    return 0;\n}",
+      "expected": "11"
+    },
+    {
+      "title": "Update a caller pointer",
+      "why": "A pointer to a pointer can move the caller’s cursor.",
+      "challenge": "Skip several spaces while checking the terminator.",
+      "code": "#include <stdio.h>\n#include <stdlib.h>\n\nvoid skip(const char **p){ if(**p==' ') (*p)++; }\n\nint main(void) {\n    const char *p=\" ABC\";\n    skip(&p);\n    puts(p);\n    return 0;\n}",
+      "expected": "ABC"
+    },
+    {
+      "title": "Dispatch a callback",
+      "why": "A function pointer selects a transform at runtime.",
+      "challenge": "Add a second transform for doubling.",
+      "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint square(int x){return x*x;}\n\nint main(void) {\n    int (*op)(int)=square;\n    printf(\"%d\\n\",op(6));\n    return 0;\n}",
+      "expected": "36"
+    },
+    {
+      "title": "Sort a leaderboard",
+      "why": "The comparator returns the sign of an ordering without subtracting scores.",
+      "challenge": "Sort descending without overflow.",
+      "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint cmp(const void *a,const void *b){\n    int x=*(const int*)a, y=*(const int*)b;\n    return (x>y)-(x<y);\n}\n\nint main(void) {\n    int a[]={8,1,4};\n    qsort(a,3,sizeof a[0],cmp);\n    printf(\"%d %d %d\\n\",a[0],a[1],a[2]);\n    return 0;\n}",
+      "expected": "1 4 8"
+    },
+    {
+      "title": "Walk linked records",
+      "why": "Follow next until the null pointer marks the end.",
+      "challenge": "Insert a new first node.",
+      "code": "#include <stdio.h>\n#include <stdlib.h>\n\nstruct Node { int value; struct Node *next; };\n\nint main(void) {\n    struct Node tail={5,NULL}, head={2,&tail};\n    for(struct Node *p=&head;p;p=p->next) printf(\"%d\\n\",p->value);\n    return 0;\n}",
+      "expected": "2\n5"
+    },
+    {
+      "title": "Check a numeric field",
+      "why": "strtol exposes the first unparsed character.",
+      "challenge": "Check for overflow and an empty field.",
+      "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    char *end;\n    long n=strtol(\"42ms\",&end,10);\n    printf(\"%ld %s\\n\",n,end);\n    return 0;\n}",
+      "expected": "42 ms"
+    },
+    {
+      "title": "Project · sensor alarm",
+      "why": "A macro fixes the threshold at compile time. Keep the comparison in one function.",
+      "challenge": "Add a header, a configurable threshold and a test at equality.",
+      "code": "#include <stdio.h>\n#include <stdlib.h>\n\n#define LIMIT 30\nint alarm_on(int n){ return n>LIMIT; }\n\nint main(void) {\n    int values[]={19,30,31,45};\n    int count=0;\n    for(int i=0;i<4;i++) count+=alarm_on(values[i]);\n    printf(\"%d\\n\",count);\n    return 0;\n}",
+      "expected": "2"
+    },
+    {
+      "title": "Project · ring buffer",
+      "why": "Modulo arithmetic wraps the next write position within a fixed capacity.",
+      "challenge": "Add read and write functions. Test wraparound and buffer overflow.",
+      "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    int buf[3]={0}, next=0;\n    for(int n=1;n<=5;n++){\n        buf[next]=n;\n        next=(next+1)%3;\n    }\n    for(int i=0;i<3;i++) printf(\"%d\\n\",buf[(next+i)%3]);\n    return 0;\n}",
+      "expected": "3\n4\n5"
+    }
+  ],
+  "cpp": [
+    {
+      "title": "Parse a price tag",
+      "why": "A string stream reads formatted fields using the same syntax as cin.",
+      "challenge": "Handle a missing price.",
+      "code": "#include <iostream>\n#include <string>\n#include <sstream>\nusing namespace std;\n\nint main() {\n    istringstream in(\"tea 15\");\n    string name;\n    int price;\n    if(in>>name>>price) cout<<name<<\" \"<<price<<endl;\n    return 0;\n}",
+      "expected": "tea 15"
+    },
+    {
+      "title": "Split a route",
+      "why": "getline stops at the delimiter and consumes it.",
+      "challenge": "Skip empty stops.",
+      "code": "#include <iostream>\n#include <string>\n#include <sstream>\nusing namespace std;\n\nint main() {\n    istringstream line(\"A,B,C\");\n    string stop;\n    while(getline(line,stop,',')) cout<<stop<<endl;\n    return 0;\n}",
+      "expected": "A\nB\nC"
+    },
+    {
+      "title": "Adjust stock by reference",
+      "why": "A reference parameter modifies the original integer.",
+      "challenge": "Prevent a negative result.",
+      "code": "#include <iostream>\n#include <string>\nusing namespace std;\n\nvoid sell(int& stock,int count){ stock-=count; }\n\nint main() {\n    int stock=9;\n    sell(stock,4);\n    cout<<stock<<endl;\n    return 0;\n}",
+      "expected": "5"
+    },
+    {
+      "title": "Collect ratings",
+      "why": "vector grows automatically. A range loop visits each stored element.",
+      "challenge": "Calculate the average without integer truncation.",
+      "code": "#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\n\nint main() {\n    vector<int> scores{4,5};\n    scores.push_back(3);\n    int sum=0;\n    for(int score:scores) sum+=score;\n    cout<<sum<<endl;\n    return 0;\n}",
+      "expected": "12"
+    },
+    {
+      "title": "Filter a list",
+      "why": "remove_if compacts the kept values. erase shrinks the vector.",
+      "challenge": "Keep only positive even values.",
+      "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\n#include <utility>\nusing namespace std;\n\nint main() {\n    vector<int> v{-2,1,4};\n    auto end=remove_if(v.begin(),v.end(),[](int n){return n<0;});\n    v.erase(end,v.end());\n    cout<<v.size()<<endl;\n    return 0;\n}",
+      "expected": "2"
+    },
+    {
+      "title": "Count repeated words",
+      "why": "map creates a zero count for a new key.",
+      "challenge": "Print the most frequent word.",
+      "code": "#include <iostream>\n#include <string>\n#include <map>\nusing namespace std;\n\nint main() {\n    map<string,int> counts;\n    for(string s:{\"tea\",\"rice\",\"tea\"}) ++counts[s];\n    cout<<counts.at(\"tea\")<<endl;\n    return 0;\n}",
+      "expected": "2"
+    },
+    {
+      "title": "Construct a ticket",
+      "why": "An initializer list sets the private value before the constructor body.",
+      "challenge": "Add a validation method.",
+      "code": "#include <iostream>\n#include <string>\nusing namespace std;\n\nclass Ticket {\n    int cost;\npublic:\n    explicit Ticket(int n):cost(n){}\n    int price() const {return cost;}\n};\n\nint main() {\n    Ticket t(40);\n    cout<<t.price()<<endl;\n    return 0;\n}",
+      "expected": "40"
+    },
+    {
+      "title": "Watch scope cleanup",
+      "why": "The destructor runs at the closing brace. RAII couples resource lifetime to scope.",
+      "challenge": "Nest a second guard and predict the destruction order.",
+      "code": "#include <iostream>\n#include <string>\nusing namespace std;\n\nstruct Guard { ~Guard(){cout<<\"close\"<<endl;} };\n\nint main() {\n    { Guard g; cout<<\"work\"<<endl; }\n    cout<<\"done\"<<endl;\n    return 0;\n}",
+      "expected": "work\nclose\ndone"
+    },
+    {
+      "title": "Transfer ownership",
+      "why": "Moving a unique_ptr transfers its resource and clears the source.",
+      "challenge": "Check both pointers before dereferencing.",
+      "code": "#include <iostream>\n#include <string>\n#include <memory>\n#include <utility>\nusing namespace std;\n\nint main() {\n    auto a=make_unique<int>(12);\n    auto b=std::move(a);\n    cout<<(a==nullptr)<<\" \"<<*b<<endl;\n    return 0;\n}",
+      "expected": "1 12"
+    },
+    {
+      "title": "Share a cache",
+      "why": "A weak pointer observes an object without extending its lifetime.",
+      "challenge": "Retain a second owner and predict expired().",
+      "code": "#include <iostream>\n#include <string>\n#include <memory>\nusing namespace std;\n\nint main() {\n    auto item=make_shared<int>(9);\n    weak_ptr<int> view=item;\n    item.reset();\n    cout<<view.expired()<<endl;\n    return 0;\n}",
+      "expected": "1"
+    },
+    {
+      "title": "Write a generic clamp",
+      "why": "Templates let the compiler generate a function for each argument type.",
+      "challenge": "Support a lower bound as well.",
+      "code": "#include <iostream>\n#include <string>\nusing namespace std;\n\ntemplate<class T> T cap(T x,T limit){return x<limit?x:limit;}\n\nint main() {\n    cout<<cap(8,5)<<\" \"<<cap(2.5,3.0)<<endl;\n    return 0;\n}",
+      "expected": "5 2.5"
+    },
+    {
+      "title": "Add money values",
+      "why": "Operator overloading can preserve a unit in the result type.",
+      "challenge": "Add subtraction and compare two totals.",
+      "code": "#include <iostream>\n#include <string>\nusing namespace std;\n\nstruct Money { int cents; };\nMoney operator+(Money a,Money b){return {a.cents+b.cents};}\n\nint main() {\n    Money a{40},b{55};\n    cout<<(a+b).cents<<endl;\n    return 0;\n}",
+      "expected": "95"
+    },
+    {
+      "title": "Dispatch a virtual call",
+      "why": "A pure virtual method requires each concrete class to supply an implementation.",
+      "challenge": "Add a discounted rate subclass.",
+      "code": "#include <iostream>\n#include <string>\nusing namespace std;\n\nstruct Rate { virtual int fee() const=0; virtual ~Rate()=default; };\nstruct Flat:Rate { int fee() const override{return 10;} };\n\nint main() {\n    Flat f;\n    const Rate& rate=f;\n    cout<<rate.fee()<<endl;\n    return 0;\n}",
+      "expected": "10"
+    },
+    {
+      "title": "Search a sorted catalog",
+      "why": "lower_bound returns the insertion point. Check the end iterator before reading.",
+      "challenge": "Distinguish an exact match from the next product.",
+      "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\n\nint main() {\n    vector<int> ids{1,4,8};\n    auto it=lower_bound(ids.begin(),ids.end(),3);\n    if(it!=ids.end()) cout<<*it<<endl;\n    return 0;\n}",
+      "expected": "4"
+    },
+    {
+      "title": "Project · dispatch queue",
+      "why": "Pairs sort by priority then task name in the max heap.",
+      "challenge": "Make ties follow arrival order. Test a queue with no jobs.",
+      "code": "#include <iostream>\n#include <string>\n#include <queue>\n#include <utility>\nusing namespace std;\n\nint main() {\n    priority_queue<pair<int,string>> work;\n    work.push({1,\"log\"});\n    work.push({4,\"repair\"});\n    while(!work.empty()){\n        cout<<work.top().second<<endl;\n        work.pop();\n    }\n    return 0;\n}",
+      "expected": "repair\nlog"
+    },
+    {
+      "title": "Project · route planner",
+      "why": "Queue each unseen neighbor once to compute shortest distances in an unweighted graph.",
+      "challenge": "Move the algorithm into a header and return the full path. Test unreachable stops.",
+      "code": "#include <iostream>\n#include <string>\n#include <vector>\n#include <queue>\nusing namespace std;\n\nint main() {\n    vector<vector<int>> edges{{1,2},{3},{3},{}};\n    vector<int> d(4,-1);\n    queue<int> q;\n    q.push(0); d[0]=0;\n    while(!q.empty()){\n        int u=q.front(); q.pop();\n        for(int v:edges[u]) if(d[v]<0){\n            d[v]=d[u]+1;\n            q.push(v);\n        }\n    }\n    cout<<d[3]<<endl;\n    return 0;\n}",
+      "expected": "2"
+    }
+  ],
+  "java": [
+    {
+      "title": "Parse a ticket",
+      "why": "Scanner consumes tokens from an in-memory receipt.",
+      "challenge": "Check hasNextInt before reading a price.",
+      "code": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        Scanner s = new Scanner(\"Bus 45\");\n        String item = s.next();\n        System.out.println(item + \" \" + s.nextInt());\n    }\n}",
+      "expected": "Bus 45"
+    },
+    {
+      "title": "Build a receipt",
+      "why": "StringBuilder appends to one mutable buffer.",
+      "challenge": "Remove the final separator.",
+      "code": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        StringBuilder b = new StringBuilder();\n        for (String s : List.of(\"tea\",\"rice\")) b.append(s).append(\"|\");\n        System.out.println(b);\n    }\n}",
+      "expected": "tea|rice|"
+    },
+    {
+      "title": "Overload a fare calculator",
+      "why": "The compiler selects the overload by its argument list.",
+      "challenge": "Add a student discount overload.",
+      "code": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    static int fare(int km) { return fare(km, 2); }\n    static int fare(int km, int rate) { return km*rate; }\n    public static void main(String[] args) throws Exception {\n        System.out.println(fare(3) + fare(2, 5));\n    }\n}",
+      "expected": "16"
+    },
+    {
+      "title": "Count attendance",
+      "why": "merge supplies the initial value or combines it with the old one.",
+      "challenge": "Print only repeat attendees.",
+      "code": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        Map<String,Integer> visits = new HashMap<>();\n        for (String n : List.of(\"Ana\",\"Joe\",\"Ana\")) visits.merge(n, 1, Integer::sum);\n        System.out.println(visits.get(\"Ana\"));\n    }\n}",
+      "expected": "2"
+    },
+    {
+      "title": "Order tasks",
+      "why": "A priority queue removes the smallest integer first.",
+      "challenge": "Use a reverse comparator for highest first.",
+      "code": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        var jobs = new PriorityQueue<>(List.of(7,2,4));\n        while (!jobs.isEmpty()) System.out.println(jobs.remove());\n    }\n}",
+      "expected": "2\n4\n7"
+    },
+    {
+      "title": "Batch discounts",
+      "why": "A stream filters before mapping each integer. The terminal sum triggers evaluation.",
+      "challenge": "Keep amounts of 100 or more.",
+      "code": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        var prices = List.of(20,50,100);\n        int total = prices.stream().filter(p -> p >= 50)\n            .mapToInt(p -> p-5).sum();\n        System.out.println(total);\n    }\n}",
+      "expected": "140"
+    },
+    {
+      "title": "Protect stock",
+      "why": "A private field restricts direct edits to the enclosing implementation.",
+      "challenge": "Add a restock method that rejects zero.",
+      "code": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    static class Stock {\n        private int left;\n        Stock(int n){left=n;}\n        boolean take(){if(left<=0)return false; left--; return true;}\n    }\n    public static void main(String[] args) throws Exception {\n        Stock s = new Stock(1);\n        System.out.println(s.take() + \" \" + s.take());\n    }\n}",
+      "expected": "true false"
+    },
+    {
+      "title": "Swap payment policies",
+      "why": "An interface defines a contract. Lambdas provide two implementations.",
+      "challenge": "Implement a minimum fee.",
+      "code": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    interface Fee { int cost(int amount); }\n    public static void main(String[] args) throws Exception {\n        Fee flat = n -> 10;\n        Fee percent = n -> n/20;\n        System.out.println(flat.cost(100) + percent.cost(100));\n    }\n}",
+      "expected": "15"
+    },
+    {
+      "title": "Validate a form",
+      "why": "Catch a specific parsing failure to preserve the next record.",
+      "challenge": "Reject negative ages too.",
+      "code": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        for(String s:List.of(\"21\",\"?\")) {\n            try { System.out.println(Integer.parseInt(s)); }\n            catch(NumberFormatException e){ System.out.println(\"invalid\"); }\n        }\n    }\n}",
+      "expected": "21\ninvalid"
+    },
+    {
+      "title": "Process lines safely",
+      "why": "Try-with-resources closes the reader even after an exception.",
+      "challenge": "Count nonempty lines only.",
+      "code": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        try(var reader = new BufferedReader(new StringReader(\"red\\nblue\"))){\n            System.out.println(reader.lines().count());\n        }\n    }\n}",
+      "expected": "2"
+    },
+    {
+      "title": "Reuse a generic helper",
+      "why": "A type parameter preserves the element type across calls.",
+      "challenge": "Return Optional for empty lists.",
+      "code": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    static <T> T last(List<T> items){return items.get(items.size()-1);}\n    public static void main(String[] args) throws Exception {\n        System.out.println(last(List.of(\"A\",\"B\")));\n        System.out.println(last(List.of(1,2)));\n    }\n}",
+      "expected": "B\n2"
+    },
+    {
+      "title": "Override delivery pricing",
+      "why": "The runtime dispatches the method through the base reference.",
+      "challenge": "Add a premium subclass.",
+      "code": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    static abstract class Delivery { abstract int fee(); }\n    static class Local extends Delivery { @Override int fee(){return 5;} }\n    public static void main(String[] args) throws Exception {\n        Delivery d = new Local();\n        System.out.println(d.fee());\n    }\n}",
+      "expected": "5"
+    },
+    {
+      "title": "Track deadlines",
+      "why": "LocalDate handles leap years when adding calendar days.",
+      "challenge": "Calculate a return date two weeks later.",
+      "code": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        var start = java.time.LocalDate.of(2024,2,28);\n        System.out.println(start.plusDays(1));\n    }\n}",
+      "expected": "2024-02-29"
+    },
+    {
+      "title": "Join background work",
+      "why": "Joining a worker ensures completion before the result is read.",
+      "challenge": "Partition an array between two workers and join both.",
+      "code": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        int[] answer = {0};\n        Thread t = new Thread(() -> answer[0]=6*7);\n        t.start();\n        t.join();\n        System.out.println(answer[0]);\n    }\n}",
+      "expected": "42"
+    },
+    {
+      "title": "Project · invoice ledger",
+      "why": "Construct BigDecimal from text for exact decimal inputs.",
+      "challenge": "Add tax and specify a rounding policy.",
+      "code": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    record Item(String name, String cost) {}\n    public static void main(String[] args) throws Exception {\n        var lines = List.of(new Item(\"tea\",\"2.10\"),new Item(\"bread\",\"3.20\"));\n        var total = lines.stream().map(i -> new java.math.BigDecimal(i.cost()))\n            .reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add);\n        System.out.println(total);\n    }\n}",
+      "expected": "5.30"
+    },
+    {
+      "title": "Project · support desk",
+      "why": "A deque allows urgent requests to jump ahead of normal work.",
+      "challenge": "Add a ticket class, prevent duplicates and test an empty queue.",
+      "code": "import java.util.*;\nimport java.io.*;\n\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        Deque<String> tickets = new ArrayDeque<>();\n        tickets.addLast(\"reset\");\n        tickets.addFirst(\"outage\");\n        if(!\"outage\".equals(tickets.removeFirst())) throw new AssertionError();\n        System.out.println(tickets.peek());\n    }\n}",
+      "expected": "reset"
+    }
+  ]
+}

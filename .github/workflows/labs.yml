@@ -1,0 +1,17 @@
+name: Curriculum output
+on:
+  push:
+    paths: ['src/labs.json','tests/labs.py','.github/workflows/labs.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  examples:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: docker build -t codelens-worker:local server
+      - run: python3 tests/labs.py
