@@ -98,30 +98,30 @@ function Desk({program,step}:{program:Program;step:number}){
   say('Checks are for practice. The teacher records the assessment.')
  }
  return <div className="classroom">
- <p role="status">{notice}</p>
- <fieldset disabled={busy} style={{border:0,padding:0,minWidth:0}}>
- {!room?<><h2>Classroom</h2><p>Start a private class or join one with an invite. Use a nickname. Share the code only with your class.</p>
- <section><h3>Join a class</h3><div className="row">
- <input aria-label="Room code" placeholder="Room code" value={id} onChange={e=>setID(e.target.value.trim())}/>
+ <p className="classNotice" role="status" aria-live="polite">{busy&&!notice?"Working…":notice}</p>
+ <fieldset className="classDesk" disabled={busy} aria-busy={busy}>
+ {!room?<><header className="classHeading"><h2>My classes</h2><p>Join a private class with an invitation, or create a class to teach.</p></header>
+ <section className="classEntry"><h3>Join a class</h3><p>Enter the invitation code from your teacher and choose a display name.</p><div className="row">
+ <input aria-label="Room code" placeholder="32-character room code" autoCapitalize="none" spellCheck={false} value={id} onChange={e=>setID(e.target.value.trim())}/>
  <input aria-label="Display name" maxLength={50} placeholder="Display name" value={alias} onChange={e=>rename(e.target.value)}/>
- <button onClick={()=>act(()=>open(id,true))}>Join class</button></div></section>
- <section><h3>Teach a class</h3><div className="row"><input aria-label="Class name" maxLength={90} placeholder="Class name" value={name} onChange={e=>title(e.target.value)}/>
+ <button className="classPrimary" disabled={!id||!alias.trim()} onClick={()=>act(()=>open(id,true))}>Join class</button></div></section>
+ <section className="classEntry"><h3>Teach a class</h3><p>Create a private space for assignments and shared programs.</p><div className="row"><input aria-label="Class name" maxLength={90} placeholder="Class name" value={name} onChange={e=>title(e.target.value)}/>
  <button disabled={!name.trim()} onClick={()=>act(async()=>{
   const key=crypto.randomUUID().replaceAll('-','')
   await write('rooms/'+key,{title:name.trim(),owner:user},0,true);await open(key)
  })}>Create class</button></div></section>
  {learning.state.rooms.length>0&&<section><h3>Recent rooms</h3>{learning.state.rooms.map(k=><button key={k} onClick={()=>act(()=>open(k))}>Open {k.slice(0,8)}…</button>)}</section>}</>:<>
- <div className="roadTop"><h2>{room.title}</h2><b>{room.alias}</b><button onClick={()=>act(()=>open(id))}>Refresh class</button><button onClick={()=>{setRoom(undefined);publish(undefined);setID('');title('');describe('')}}>All classes</button></div>
- <p>Room code <code data-testid="invite">{id}</code> · Save your workspace in Account to keep the room link.</p>
+ <div className="classHeading"><h2>{room.title}</h2><p>{teacher?"Teaching":"Enrolled"} · {room.alias}</p></div><div className="classToolbar"><button onClick={()=>act(()=>open(id))}>Refresh class</button><button onClick={()=>{setRoom(undefined);publish(undefined);setID('');title('');describe('')}}>All classes</button></div>
+ <div className="classSummary"><div><small>Assignments</small><strong>{tasks.length}</strong></div>{teacher&&<div><small>Students</small><strong>{Object.keys(roster).length}</strong></div>}<div><small>Your role</small><strong>{teacher?"Teacher":"Student"}</strong></div></div><p className="inviteCode">Room code <code data-testid="invite">{id}</code> · Save your workspace in Account to keep the room link.</p>
  <p>Sharing sends the editor, helper files, standard input and selected step to Firebase. Remove secrets first. Opening code never runs it automatically.</p>
- <section><h3>Class board · live revisions</h3>
+ <section className="classSection"><h3>Class board · live revisions</h3>
  <p>Everyone in this class can publish. Load a revision, edit in Syntax in Action, then publish your changes. Check the latest code before replacing it.</p>
  {board&&<><b>Revision {board.version} · {labels[board.code.language]} · step {board.step}</b><pre>{board.code.source}</pre><button onClick={()=>window.lab.draft(board.code,board.step)}>Open shared revision</button></>}
  <button disabled={!program.source} onClick={()=>act(async()=>{
   if(!confirm('Share your current project with the entire class'+(board?' and replace revision '+board.version:'')+'?'))return
   await write(base+'/board/shared',own(),board?.version||0);say('Published to class.')
  })}>Publish editor</button></section>
- {teacher&&<section><h3>New assignment · {Object.keys(roster).length} enrolled</h3>
+ {teacher&&<section className="classSection"><h3>New assignment · {Object.keys(roster).length} enrolled</h3>
  <p>Your current {labels[program.language]} program will be the starter. Students can read all cases. Include newline characters in expected output.</p>
  <label>Assignment title<input maxLength={100} value={name} onChange={e=>title(e.target.value)}/></label>
  <label>Instructions<textarea maxLength={2000} value={description} onChange={e=>describe(e.target.value)}/></label>
@@ -131,15 +131,15 @@ function Desk({program,step}:{program:Program;step:number}){
   await write(base+'/tasks/'+key,{title:name,description,starter:valid(program),cases:parseCases(cases)})
   await open(id);describe('');await loadTask(key)
  })}>Assign to class</button></section>}
- <section><h3>Assignments</h3>
+ <section className="classSection"><h3>Assignments</h3>
  {!tasks.length&&<p>No assignments yet. Refresh after your teacher posts one.</p>}
- <div className="row">{tasks.map(t=><button key={t.id} aria-pressed={active===t.id} onClick={()=>act(()=>loadTask(t.id))}>{t.title}</button>)}</div>
- {task&&<article><h3>{task.title}</h3><p>{task.description}</p>
+ <div className="taskList">{tasks.map(t=><button key={t.id} aria-pressed={active===t.id} onClick={()=>act(()=>loadTask(t.id))}>{t.title}</button>)}</div>
+ {task&&<article className="taskDetail"><h3>{task.title}</h3><p>{task.description}</p>
  <details><summary>{labels[task.starter.language]} starter and {task.cases.length} checks</summary><pre>{task.starter.source}</pre><pre>{JSON.stringify(task.cases,null,2)}</pre></details>
- <div className="row"><button onClick={()=>window.lab.draft(task.starter)}>Open starter</button>
+ <div className="row"><button className="classPrimary" onClick={()=>window.lab.draft(task.starter)}>Open starter</button>
  <button onClick={()=>act(()=>loadTask(active))}>Refresh submissions</button>
  {!teacher&&<><button disabled={task.starter.language!==program.language} onClick={()=>act(()=>check(valid(program)))}>Test editor</button>
- <button disabled={!program.source||task.starter.language!==program.language} onClick={()=>act(async()=>{
+ <button className="classPrimary" disabled={!program.source||task.starter.language!==program.language} onClick={()=>act(async()=>{
   if(!confirm('Send this project to your teacher for review?'))return
   await write(path+'/answers/'+user,own(),answer?.version||0);await loadTask(active);say('Submission saved.')
  })}>Submit editor</button></>}</div>
@@ -170,6 +170,6 @@ function Desk({program,step}:{program:Program;step:number}){
  </div>
 }
 export default function Classroom(props:{program:Program;step:number}){
- if(!uid())return <div className="classroom"><h2>Classroom</h2><p>{configured?'Sign in through Account to create or join a class.':'Classrooms require Firebase Auth and Firestore. This deployment is in guest mode. The roadmap and projects remain available.'}</p></div>
+ if(!uid())return <div className="classroom"><h2>Classes</h2><p>{configured?'Sign in through Account to create or join a class.':'Classrooms require Firebase Auth and Firestore. This deployment is in guest mode. The roadmap and projects remain available.'}</p>{configured&&<button className="classPrimary" onClick={()=> (document.querySelector("#studioTabs button:nth-child(6)") as HTMLButtonElement|null)?.click()}>Open Account</button>}</div>
  return <Desk {...props}/>
 }
