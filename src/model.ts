@@ -2,7 +2,7 @@ export const labels={python:'Python',java:'Java',c:'C',cpp:'C++'}
 export type Lang=keyof typeof labels
 export const languages=Object.keys(labels) as Lang[]
 export type Value=string|number|boolean|null|Value[]|{[key:string]:Value}
-export interface Frame {refs?:Record<string,string>;id:number;name:string;vars:Record<string,Value>}
+export interface Frame {types?:Record<string,string>;refs?:Record<string,string>;id:number;name:string;vars:Record<string,Value>}
 export interface Pass {id:number;line:number;counter?:string;iteration:number;frame:number}
 export interface Step {
  step:number;sourceLine:number;eventType:string;explanation:string;stackFrames:Frame[];stdoutDelta:string;loops:Pass[]

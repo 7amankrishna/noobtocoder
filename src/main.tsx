@@ -12,6 +12,27 @@ import '@fontsource-variable/dm-sans'
 import '@fontsource-variable/jetbrains-mono'
 import './style.css'
 const Editor=lazy(()=>import('./Editor')),Learn=lazy(()=>import('./Learn'))
+const shortestPath=`import heapq
+graph = {
+    'A': [('B', 4), ('C', 2)],
+    'B': [('A', 4), ('C', 1), ('D', 5)],
+    'C': [('A', 2), ('B', 1), ('D', 8)],
+    'D': [('B', 5), ('C', 8)]
+}
+def shortest(start):
+    dist = {v: float('inf') for v in graph}
+    dist[start] = 0
+    heap = [(0, start)]
+    while heap:
+        cost, node = heapq.heappop(heap)
+        if cost > dist[node]:
+            continue
+        for nxt, weight in graph[node]:
+            if cost + weight < dist[nxt]:
+                dist[nxt] = cost + weight
+                heapq.heappush(heap, (dist[nxt], nxt))
+    return dist
+print(shortest('A'))`
 const isLearn=()=>location.hash.startsWith('#/learn')
 function readRoute(){
  const [,mode,l,k]=location.hash.split('/')
@@ -35,7 +56,7 @@ function App(){
  const touch=useRef([0,0]),trial=useRef<Worker|null>(null)
  const key=course?'course:'+l+':'+i:'play:'+l
  const lines=useMemo(()=>p.source.split("\n"),[p.source])
- const baseline=pattern>=0?lesson(l,0,pattern,rows):example(l,sample)
+ const baseline=pattern>=0?lesson(l,0,pattern,rows):sample===98?shortestPath:example(l,sample)
  const save=(x:Program,id=key)=>{learning.write(id,x.source);learning.write(id+':input',x.input)}
  function edit(x:Program){
   t.clear();paused(false);set(x);save(x);info('')
@@ -116,7 +137,7 @@ function App(){
  })
  function setExample(j:number,n=rows){
   const a=j>=100?j-100:-1
-  const x={language:l,source:a>=0?lesson(l,0,a,n):example(l,j),input:''}
+  const x={language:l,source:a>=0?lesson(l,0,a,n):j===98?shortestPath:example(l,j),input:''}
   load(x,a>=0?0:j,a);row(n)
  }
  const previewLabel=preview&&t.s?.eventType==='output'&&!t.playing?'Example paused':''
@@ -132,7 +153,7 @@ function App(){
  <div className="toolsRow">
  <label className="picker"><Code2/><select aria-label="Language" value={l} onChange={e=>navigate(course,e.target.value as Lang)}>{languages.map(v=><option key={v} value={v}>{labels[v]}</option>)}</select><ChevronDown/></label>
  {!course?<><label className="picker examples"><FolderOpen/><select aria-label="Examples" value={p.source===baseline?pattern>=0?pattern+100:sample:-1} onChange={e=>setExample(+e.target.value)}>
- <option value="-1" disabled>My program</option><optgroup label="Programs">{topics.map((x,j)=><option value={j} key={x}>{x}</option>)}</optgroup>
+ <option value="-1" disabled>My program</option><optgroup label="Programs">{real&&l==="python"&&<option value="98">Dijkstra · heapq</option>}{topics.map((x,j)=><option value={j} key={x}>{x}</option>)}</optgroup>
  <optgroup label="Pattern lab">{patterns.map((x,j)=><option value={100+j} key={x}>{x}</option>)}</optgroup></select><ChevronDown/></label>
  {pattern>=0&&<><label>Rows <select aria-label="Rows" value={rows} onChange={e=>setExample(pattern+100,+e.target.value)}>{[1,2,3,4,5,6].map(n=><option key={n}>{n}</option>)}</select></label><button onClick={reverse}>Reverse challenge</button></>}
  </>:<b>{topics[i]}</b>}
@@ -159,7 +180,7 @@ function App(){
  <Stage native={real} activeLine={lines[(t.s?.sourceLine||0)-1]||''} t={t} pattern={pattern>=0} grid={grid} setGrid={tile}/>
  </div>
  <Playback t={t} start={()=>start()}/>
- <footer><button onClick={()=>settings.current?.showModal()}><HelpCircle/>Runtime guide</button><span>{learning.warning||hint||previewLabel}</span><button onClick={()=>openStudio(4)}>Trace tutor</button><button onClick={()=>openStudio(1)}>Practice</button><button onClick={()=>openStudio(3)}>Compare</button></footer>
+ <footer><button onClick={()=>settings.current?.showModal()}><HelpCircle/>Runtime guide</button><span>{learning.warning||hint||previewLabel}</span><button onClick={()=>openStudio(4)}>Trace tutor</button><button onClick={()=>openStudio(1)}>Practice · teaching</button><button onClick={()=>openStudio(3)}>Compare · teaching</button></footer>
  </div></main>
  <dialog ref={settings} className="settings"><button aria-label="Close" onClick={()=>settings.current?.close()}><X/></button><h2>Workspace settings</h2>
  <label>Editor size · {font}px <input aria-label="Editor size" type="range" min="12" max="24" value={font} onChange={e=>scale(+e.target.value)}/></label>

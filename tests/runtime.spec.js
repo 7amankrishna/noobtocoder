@@ -47,3 +47,18 @@ test('real diagnostics and explicit host availability',async({page})=>{
  await page.getByRole('button',{name:'Run',exact:true}).click()
  await expect(page.locator('.problem')).toContainText('OpenJDK needs an execution host')
 })
+
+test('edited Dijkstra graph and Python types',async({page})=>{
+ test.setTimeout(60000)
+ await page.goto(url+'#/syntax/python')
+ await page.getByLabel('Examples',{exact:true}).selectOption('98')
+ await expect(page.locator('.cm-content')).toContainText('import heapq')
+ await fill(page,samples[0][2].replaceAll("'D', 5","'D', 1"))
+ await page.getByRole('button',{name:'Visualize',exact:true}).click()
+ const timeline=page.getByLabel('Execution timeline')
+ await expect(timeline).toHaveAttribute('max',/^[1-9]/,{timeout:40000})
+ await timeline.press('End')
+ await expect(page.getByTestId('output')).toHaveText("{'A': 0, 'B': 3, 'C': 2, 'D': 4}")
+ await page.getByLabel('Previous iteration',{exact:true}).click()
+ await expect(page.locator('[data-variable=dist] small').first()).toHaveText('dict')
+})

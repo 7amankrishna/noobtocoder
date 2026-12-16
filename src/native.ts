@@ -33,7 +33,8 @@ export function nativeResult(r:Result,lineCount:number):Recording{
    const name=String(f[0])
    const id=typeof f[2]==='number'&&Number.isSafeInteger(f[2])?f[2]:previous[j]?.name===name?previous[j].id:++serial
    const refs=f[3]&&typeof f[3]==='object'&&Object.values(f[3]).every(x=>typeof x==='string'&&/^\d+$/.test(x))?f[3] as Record<string,string>:undefined
-   return {name,id,vars,refs}
+   const types=f[4]&&typeof f[4]==='object'&&Object.values(f[4]).every(x=>typeof x==='string'&&x.length<=80)?f[4] as Record<string,string>:undefined
+   return {name,id,vars,refs,types}
   })
   output+=delta
   if(output.length>16384)bad()
@@ -45,7 +46,7 @@ export function nativeResult(r:Result,lineCount:number):Recording{
    const changed=Object.keys(current.vars).filter(k=>JSON.stringify(current.vars[k])!==JSON.stringify(prior.vars[k]))
    if(changed.length){
     const name=changed[0],val=current.vars[name]
-    base.variable={name,type:typeOf(val),currentValue:val,previousValue:prior.vars[name]}
+    base.variable={name,type:current.types?.[name]||typeOf(val),currentValue:val,previousValue:prior.vars[name]}
     if(kind==='line'&&Number.isInteger(meta?.previousLine)&&meta.previousLine>0&&meta.previousLine<=lineCount){
      base.sourceLine=meta.previousLine
      base.eventType=Object.hasOwn(prior.vars,name)?'update':'declare'

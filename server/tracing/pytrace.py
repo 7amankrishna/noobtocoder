@@ -61,13 +61,15 @@ def stack(f):
         if f.f_code.co_filename=="main.py":
             names={}
             refs={}
+            types_seen={}
             for k,v in list(f.f_locals.items())[:40]:
                 if k.startswith("__") or type(v) in (types.ModuleType,types.FunctionType,type):
                     continue
                 names[k]=brief(v)
+                types_seen[k]=type.__getattribute__(type(v),"__name__")[:80]
                 if type(v) in (dict,list,set,tuple):
                     refs[k]=str(id(v))
-            snapshots.insert(0,[f.f_code.co_name,names,frames_seen.get(f,0),refs])
+            snapshots.insert(0,[f.f_code.co_name,names,frames_seen.get(f,0),refs,types_seen])
             chain[0:0]=active.get(f,[])
         f=f.f_back
     return snapshots,chain
@@ -145,6 +147,9 @@ except BaseException as exc:
     if output.tell()>16384:
         output=io.StringIO()
         last=0
+    if isinstance(exc,SystemExit) and exc.code in (None,0):
+        emit("end",line,[],"Program exited successfully")
+        raise SystemExit(0)
     emit("error",line,[],"".join(traceback.format_exception_only(type(exc),exc))[:950])
 else:
     emit("end",max(1,len(source.splitlines())),[],
