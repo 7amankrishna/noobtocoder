@@ -111,10 +111,15 @@ async function invoke(binary,args,input,compiler=false,tracing=false){
  return {output:out.text(),error:status?err.text()||'Program exited with status '+status:'',stderr:err.text(),writes:out.writes,exitCode:status}
 }
 
-async function execute({language,source,input='',trace=false}){
- if(source.length>16000||input.length>4096)throw Error('Source or input limit exceeded')
+async function execute({language,source,input='',trace=false,files={}}){
+ const modules=Object.entries(files)
+ const ext={python:'py',c:'h',cpp:'hpp'}[language]
+ if(modules.length>6||modules.some(([k,v])=>!/^([a-zA-Z][a-zA-Z0-9_]{0,38})\.[a-z]+$/.test(k)||k.split('.')[1]!==ext||/^main\./i.test(k)||typeof v!=='string'))throw Error('Invalid project files')
+ function mount(){for(const [k,v] of modules)root.set(k,new File(encode(v)))}
+ if(encode(source+Object.values(files).join('')).length>16000||input.length>4096)throw Error('Source or input limit exceeded')
  if(language==='python'){
   const binary=await unpack('cpython-31317')
+  mount()
   root.set('main.py',new File(encode(source)))
   root.set('observe.py',new File(encode(observer)))
   postMessage({phase:'running'})
@@ -124,10 +129,11 @@ async function execute({language,source,input='',trace=false}){
  const cpp=language==='cpp',name=cpp?'main.cpp':'main.c'
  const [compiler,linker]=await Promise.all([unpack('clang'),unpack('wasm-ld'),unpack('sysroot')])
  postMessage({phase:'compiling'})
+ mount()
  root.set(name,new File(encode(source)))
  const compile=await invoke(compiler,['clang','-cc1','-triple','wasm32-unknown-wasi','-isysroot','/sys',
   ...(cpp?['-internal-isystem','/sys/include/c++/v1']:[]),'-internal-isystem','/sys/include','-internal-isystem','/sys/lib/clang/8.0.1/include',
-  '-ferror-limit','8','-O1','-emit-obj','-o','/program.o','-x',cpp?'c++':'c',cpp?'-std=c++17':'-std=c11','/'+name],'',true)
+  '-I','/','-ferror-limit','8','-O1','-emit-obj','-o','/program.o','-x',cpp?'c++':'c',cpp?'-std=c++17':'-std=c11','/'+name],'',true)
  if(compile.error)return {...compile,error:'Clang: '+compile.error}
  const extra=['/sys/lib/clang/8.0.1/lib/wasi/libclang_rt.builtins-wasm32.a']
  const link=await invoke(linker,['wasm-ld','--no-threads','-z','stack-size=1048576',

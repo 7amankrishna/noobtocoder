@@ -18,3 +18,5 @@ jobs:
       - run: docker build -t codelens-worker:local server
       - run: python3 tests/debuggers.py
       - run: python3 tests/runtime_v3.py
+
+      - run: python3 tests/projects.py

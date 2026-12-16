@@ -133,6 +133,7 @@ try:
             origins[node.lineno]=node.args[0].id
     sys.stdout=output
     sys.argv=["main.py"]
+    sys.path.insert(0, ".")
     sys.settrace(trace)
     exec(code,{"__name__":"__main__","__file__":"main.py"})
     sys.settrace(None)

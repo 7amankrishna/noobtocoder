@@ -20,7 +20,7 @@ class Adapter:
 JVM = ("java", "-XX:ActiveProcessorCount=1", "-XX:+UseSerialGC", "-Xmx128m")
 JAVA_BUILD = JVM + ("-cp", "/opt/runner", "Compile")
 ADAPTERS = {
-    "python": Adapter("CPython 3.11", "main.py", (), ("python3", "-I", "-B", "main.py"),
+    "python": Adapter("CPython 3.11", "main.py", (), ("python3", "-E", "-s", "-B", "main.py"),
                       "sys.settrace", ("heapq", "math", "collections", "itertools", "statistics", "random", "functools", "bisect")),
     "java": Adapter("OpenJDK 17", "Main.java", JAVA_BUILD, JVM + ("-cp", "/tmp"),
                     "JDI", ("java.util", "java.io", "java.math", "java.time", "java.util.stream")),

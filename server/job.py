@@ -8,9 +8,14 @@ from adapters import ADAPTERS
 
 
 def prepare():
-    language, source, stdin = json.load(sys.stdin)
+    language, source, stdin, *extra = json.load(sys.stdin)
+    files = extra[0] if extra else {}
+    from project import validate
+    validate(language,source,files)
     adapter = ADAPTERS[language]
     os.chdir("/tmp")
+    for name, body in files.items():
+        Path(name).write_text(body, encoding="utf-8")
     Path(adapter.filename).write_text(source, encoding="utf-8")
     Path("input").write_text(stdin, encoding="utf-8")
     if adapter.build:

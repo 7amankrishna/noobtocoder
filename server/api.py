@@ -17,7 +17,7 @@ hits = {}
 from adapters import ADAPTERS
 
 
-def execute(language, source, stdin, trace=False):
+def execute(language, source, stdin, trace=False, files=None):
     name = "lens-" + uuid.uuid4().hex
     args = ["docker", "run", "--rm", "--pull=never", "--name", name,
             "--runtime=runsc", "--network=none", "--read-only",
@@ -28,7 +28,7 @@ def execute(language, source, stdin, trace=False):
             "--tmpfs", "/tmp:rw,exec,nosuid,nodev,size=64m,mode=1777",
             "--log-driver=none", "-i", "codelens-debug:local" if trace else "codelens-worker:local"]
     # A small bounded payload, no interpolation into shell commands.
-    payload = json.dumps([language, source, stdin], ensure_ascii=False).encode()
+    payload = json.dumps([language, source, stdin, files or {}], ensure_ascii=False).encode()
     data, diagnostics = bytearray(), bytearray()
     proc = subprocess.Popen(args, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                             stderr=subprocess.PIPE)
@@ -131,6 +131,9 @@ class Handler(BaseHTTPRequestHandler):
             language, source, stdin = body["language"], body["source"], body.get("input", "")
             if language not in ADAPTERS or not isinstance(source, str) or not isinstance(stdin, str):
                 raise ValueError()
+            files = body.get("files", {})
+            from project import validate
+            validate(language, source, files)
             if not 0 < len(source.encode()) <= 16000 or len(stdin.encode()) > 4096:
                 raise ValueError()
         except (TypeError, ValueError, KeyError, RecursionError):
@@ -139,7 +142,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(429, error="Both workers busy")
         started = time.monotonic()
         try:
-            output, error, stderr, status = execute(language, source, stdin, trace)
+            output, error, stderr, status = execute(language, source, stdin, trace, files)
             self.reply(200, output=output, error=error, stderr=stderr, exitCode=status, runtime=ADAPTERS[language].version)
         except (OSError, subprocess.SubprocessError):
             self.reply(503, error="Sandbox unavailable")

@@ -22,12 +22,13 @@ export function allowSend(trace:boolean){
 export async function submit(p:Program,mode:Operation,engine:Engine,signal:AbortSignal,progress:(s:string)=>void):Promise<Recording>{
  const teaching=engine==='teaching',tracing=mode!=='run',lang=p.language
  const url=teaching?'':endpoint(tracing)||endpoint(false)
+ if(teaching&&Object.keys(p.files||{}).length)return {...blank,error:'Select Runtime to execute a multi-file project.'}
  if(!teaching&&!url&&lang==='java')return {...blank,error:'OpenJDK needs an execution host. This site has not checked your Java syntax. Connect the isolated service using VITE_EXECUTION_ORIGIN, or select Teaching for basic examples.'}
  if(url){
   const detailed=tracing&&!!endpoint(true)
   progress('Starting isolated '+builds[lang].runtime+'…')
   const res=await fetch(url+(detailed?'/trace':'/run'),{method:'POST',headers:{'Content-Type':'application/json'},redirect:'error',credentials:'omit',
-   body:JSON.stringify({language:lang,source:p.source,input:p.input}),signal:AbortSignal.any([signal,AbortSignal.timeout(22000)])})
+   body:JSON.stringify({language:lang,source:p.source,input:p.input,files:p.files}),signal:AbortSignal.any([signal,AbortSignal.timeout(22000)])})
   const r:Result=await res.json()
   if(!res.ok)throw Error(r.error||'Execution service returned '+res.status)
   if(detailed)return nativeResult(r,p.source.split('\n').length)

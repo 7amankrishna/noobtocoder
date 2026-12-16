@@ -10,7 +10,7 @@ export interface Step {
  access?:{name:string;index:number};outcome?:boolean;from?:string;skipped?:number[];result?:Value
  operation?:{a:Value;b:Value;op:string;result?:Value}
 }
-export interface Program{source:string;language:Lang;input:string;name?:string}
+export interface Program{files?:Record<string,string>;source:string;language:Lang;input:string;name?:string}
 export interface Recording{notice?:string;diagnostics?:string;events:Step[];output:string;error:string}
 declare global {
  interface Window {

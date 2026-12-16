@@ -19,9 +19,16 @@ public final class Compile {
         };
         try(var manager=compiler.getStandardFileManager(errors,Locale.ROOT,StandardCharsets.UTF_8)){
             var options=List.of("-proc:none","-encoding","UTF-8","-g","-d","/tmp","-classpath","/tmp");
-            JavacTask task=(JavacTask)compiler.getTask(null,manager,errors,options,null,List.of(file));
+            List<JavaFileObject> sources=new ArrayList<>();
+            sources.add(file);
+            try(var paths=Files.list(Path.of("/tmp"))){
+                var extra=paths.filter(p->p.toString().endsWith(".java")&&!p.endsWith("Main.java")).sorted().toList();
+                manager.getJavaFileObjectsFromPaths(extra).forEach(sources::add);
+            }
+            JavacTask task=(JavacTask)compiler.getTask(null,manager,errors,options,null,sources);
             var targets=new ArrayList<String>();
             for(var unit:task.parse()){
+                if(!unit.getSourceFile().getName().endsWith("/Main.java"))continue;
                 String pkg=unit.getPackageName()==null?"":unit.getPackageName()+".";
                 for(var decl:unit.getTypeDecls()){
                     if(decl instanceof ClassTree type){
