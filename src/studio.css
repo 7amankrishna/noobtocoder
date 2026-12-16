@@ -28,3 +28,27 @@
 #studio #desk>details{margin-top:16px}
 @media(max-width:700px){.syllabus{grid-template-columns:1fr;gap:15px}.units{max-height:245px;overflow:auto}.roadTop h2{font-size:19px}#modern .row button{white-space:normal}#modern pre{font-size:12px}.roadTop select{width:100%}}
 .filename select{background:#273631;color:white;border:none;max-width:40%;min-width:0}.filename button{white-space:nowrap}.filename b{min-width:0}#studio .tools label{display:flex;gap:4px;align-items:center}
+#modern .units summary{justify-content:flex-start}
+#modern .units summary span{margin-left:auto}
+#modern .units summary:after{content:'+';font-size:17px;color:var(--green)}
+#modern .units details[open]>summary:after{content:'−'}
+#modern .units details[open]{border-left:2px solid var(--green);padding-left:9px}
+#modern .units details>small{display:block;margin-bottom:8px}
+#modern .units button svg{flex-shrink:0}
+#modern .roadTop{padding:16px;background:var(--pale);border-radius:10px}
+#modern .checkpoint textarea{height:230px;width:100%;font:13px/1.6 var(--mono);background:#182521;color:#edfff1;tab-size:4;white-space:pre}
+#modern .checkpoint [role=status]{margin:12px 0;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.65 var(--mono)}
+#studio #modern .toUnits{display:none}
+@media(max-width:700px){
+ #studio #modern .toUnits{display:flex;margin-bottom:12px}
+ #studioTabs{flex-wrap:wrap;gap:4px;margin:8px 0}
+ #studioTabs button{padding:6px 8px;font-size:12px}
+ #modern .roadTop{padding:10px;gap:6px;margin:8px 0}
+ #modern .roadTop select{width:auto}
+ #modern .units{max-height:182px}
+ #modern .tools{margin:6px 0;padding:6px 0}
+ #modern .roadTop small{font-size:10px}
+ #modern .row b{font-size:13px}
+ #studio h2{font-size:18px}
+ #modern #labCard{scroll-margin-top:12px}
+}

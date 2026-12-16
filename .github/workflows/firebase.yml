@@ -21,6 +21,7 @@ jobs:
           distribution: temurin
           java-version: 21
       - run: npm ci --no-audit --no-fund
+      - run: npm run assets
       - run: |
           VITE_FIREBASE_EMULATOR=1 npx vite --port 8000 --strictPort &
           npx --yes firebase-tools@14.22.0 emulators:exec --project demo-codelens --only auth,firestore "node tests/firebase.mjs && node tests/classroom.cjs"
