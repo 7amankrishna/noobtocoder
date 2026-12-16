@@ -1,3 +1,13 @@
+# V3 verification
+
+- [Production browser tests](https://github.com/7amankrishna/noobtocoder/actions/runs/49701110002) exercise the deployed Vercel origin. The Python Dijkstra test changes a weight and verifies the new distance and the dictionary during a previous iteration. Browser C/C++ traces assert output-only capability.
+- [End-to-end hosted mode](https://github.com/7amankrishna/noobtocoder/actions/runs/49701110081) connects Chromium to Vite and the loopback gVisor API, with Run and Visualize verified for Python, Java, C and C++. [Native comparison](https://github.com/7amankrishna/noobtocoder/actions/runs/49701110037) verifies 144 stdout cases.
+- [Container observers](https://github.com/7amankrishna/noobtocoder/actions/runs/49701109981) compare eight checked-in examples between ordinary and traced execution, including diagnostic fixtures for all four languages.
+- [gVisor HTTP verification](https://github.com/7amankrishna/noobtocoder/actions/runs/49700858402) exercises five fixture pairs. Use tests/sandbox_api.py against a fresh loopback service with both images installed and ENABLE_NATIVE_TRACE=1. Restart the test service between suites to reset the small local rate bucket.
+- [Build, regression and database checks](https://github.com/7amankrishna/noobtocoder/actions/runs/49701110127) include the legacy interpreter suites. Test the browser locally using npm ci, npm run build, python3 -m http.server 8000 --directory dist --bind 127.0.0.1 and npx playwright test tests/runtime.spec.js. Install Playwright Chromium first. Public site checks use LENS_TEST_URL=https://noobtocoder.vercel.app/ with the same spec.
+
+Do not submit user code to CI. Fixtures check representative functionality and do not establish security certification, universal syntax coverage or production server availability.
+
 # Verification
 
 ## V2 evidence

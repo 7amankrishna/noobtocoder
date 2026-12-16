@@ -1,3 +1,13 @@
+# V3 execution contract
+
+src/runtime.ts accepts a Program {language,source,input}, an operation (run or trace), an engine, a cancellation signal and a progress callback. Browser jobs return {output,stderr,error,exitCode,writes?} after optional phase messages. Workers are terminated after each result or abort. src/native.ts normalizes observations to Recording {events,output,error,diagnostics?,notice?}. A step with sourceLine 0 is an unattributed write. Never highlight a line for it.
+
+GET /health returns alive, trace_enabled and adapters keyed by language. Each adapter describes the image runtime, file, observer, dependency policy, examples and possible capabilities. Health is configuration information only.
+
+POST /run or /trace requires the configured Origin, application/json and {language,source,input?}. Maximum request 32768 bytes, source 16000 UTF-8 bytes and input 4096 bytes. HTTP 200 includes {runtime,output,error,stderr,exitCode}. Check error even on 200. Invalid requests use 400, blocked origins or routes 403, throttling 429 and unavailable infrastructure may return 503.
+
+For /trace, output transports JSON rows as described below. An optional sixth element carries loops, previousLine and from. A frame may append reference IDs and type names after its invocation ID. Python also emits iteration and output events. Metadata and stdout are untrusted. Historical contracts below apply to their respective adapters.
+
 # Protocol v1
 Send {language,source,input,mode} to worker.js. language is python, java, cpp or c. mode is trace or run. Response {events,output,error,capabilities}. Each event contains step (1-based), language, sourceLine (1-based), eventType, explanation, stackFrames (oldest first, each with name and vars), stdoutDelta and optional variable or access metadata. Frames are independent snapshots. Compare adjacent values for changes. Concatenate deltas through the cursor to recover output. Step zero is empty. Abort by terminating the worker. Errors preserve earlier events. Run skips recording.
 

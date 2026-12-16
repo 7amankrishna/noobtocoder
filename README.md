@@ -1,12 +1,12 @@
-# CodeLens V2
+# CodeLens V3
 
 [Open Syntax in Action](https://noobtocoder.vercel.app/#/syntax/python) · [Learn Programming](https://noobtocoder.vercel.app/#/learn/python/0)
 
-Follow your own program through the editor, the values it changes and the text it prints. The opening example is a **paused recording** produced by the local interpreter. Change the code, then choose Visualize to record again or Run for output only.
+Follow your own program through the editor, the values it changes and the text it prints. Choose **Python → Examples → Dijkstra · heapq** and press **Visualize**. Jump to the end for the shortest distances, then use Previous iteration to inspect `dist`. Change the B → D weight from 5 to 1. The distance to D drops from 8 to 4.
 
 ## Try it
 
-Use Node 22.12+ and npm. Install with `npm ci` and start `npm run dev`. Open the URL Vite prints. Build with `npm run build` and preview with `npm run preview`. Alternatively `docker compose up --build web` serves the production build on http://localhost:8000. Serving public/ directly only exposes legacy assets.
+Use Node 22.12+, npm and Python 3.11+ with build-time access to GitHub. Install with `npm ci` and start `npm run dev`. Open the URL Vite prints. Build with `npm run build` and preview with `npm run preview`. Alternatively `docker compose up --build web` serves the production build on http://localhost:8000. Serving public/ directly only exposes legacy assets.
 
 - **Syntax in Action** at `/#/syntax/python` is a free editor. Click a line number to set a breakpoint. Ctrl or Command + Enter visualizes. Outside inputs, Space plays and pauses. Left and right arrows step. The two double-chevron controls jump between recorded passes. The overflow menu includes line, iteration and function navigation.
 - Click a variable for its value history. Click printed text to return to the step that emitted it. Grid marks spaces and newline operations. Try the pattern presets and reverse challenge in Examples.
@@ -16,9 +16,18 @@ Use Node 22.12+ and npm. Install with `npm ci` and start `npm run dev`. Open the
 
 ## Execution boundaries
 
-Run and Visualize use a bounded educational interpreter for selected Python, Java, C++ and C syntax. This is not arbitrary native execution. Full language syntax, typing, object models and actual memory lifetimes are outside its scope. Out-of-subset programs can return diagnostics or differ from native behavior. See Settings for limits.
+Run and Visualize default to real runtimes. Both use the same local toolchain unless a host is configured. There is no automatic fallback to the teaching interpreter.
 
-Optional Native run and Native trace require a separate, secured host. The latter uses CPython tracing, JDI or GDB in an isolated container. It samples source locations, with different semantics from the teaching engine. Native controls stay hidden without configuration. Review [native deployment](NATIVE.md) and [security](SECURITY.md) first.
+| Language | Static site | Configured isolated service |
+| --- | --- | --- |
+| Python | CPython 3.13 WASI, line and frame snapshots, loop passes, text output | CPython 3.11 with the same observer |
+| Java | Requires the execution service | OpenJDK 17, javac and JDI |
+| C | Clang C11 WASI, output writes only | GCC 12 C17 and GDB |
+| C++ | Clang C++17 WASI, output writes only | G++ 12 C++20 and GDB |
+
+WASI targets a 32-bit sandbox. Standard library coverage differs from Linux, particularly OS services, threads, extensions and C++ exceptions. No live package installs. Buffered output may arrive in one write. Each first run downloads its toolchain. Modern WebAssembly and DecompressionStream support are required.
+
+**Teaching · limited** is optional for step-by-step expression models. Classic, practice checks, comparison and reverse-pattern targets use this subset. They cannot validate arbitrary syntax. See the [audit](RUNTIME_AUDIT.md), [deployment](NATIVE.md) and [security boundaries](SECURITY.md).
 
 ## Engineering notes
 

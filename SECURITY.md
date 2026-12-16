@@ -1,5 +1,11 @@
 # Security boundaries
 
+## Browser runtime
+
+Only the trusted worker fetches same-origin runtime packs. WebAssembly guests receive a private WASI filesystem, standard streams and no network import or host filesystem. Guest writes to ordinary files are blocked. Compilation uses an ephemeral writable tree. Each submission gets a new worker. Limits are 16,000 source and 4,096 input UTF-16 units, 45 seconds loading, 18 seconds compiling, 5 seconds running, 128 MiB guest linear memory and 256 MiB per compiler module. Regular output and diagnostics each have a 16 KiB limit. The trace transport allows 450 KiB. Browser memory outside linear memory, including compiler files and decoding buffers, is not hard-limited. Resource-heavy submissions can still exhaust a tab. Browser timers can be throttled. Never treat browser execution as a trusted grader.
+
+## Teaching mode
+
 The browser interpreter treats submitted code as tokens. It has no dynamic JS evaluation, arbitrary host calls or filesystem interface. Each run starts a fresh worker. Limits include 16,000 source characters, 4,096 input characters, 5,000 tokens, 30,000 instruction checks, 2,000 snapshots, 3 million serialized trace characters, 40 frames, 512 cells per array, 8,192 output characters and a three-second watchdog. These are best-effort browser limits. Workers have no hard memory quota. Avoid sensitive code on shared devices. Browser storage is persistent.
 
 ## Native pilot only

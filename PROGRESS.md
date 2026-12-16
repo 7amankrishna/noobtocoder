@@ -1,3 +1,7 @@
+# V3 status
+
+Runtime is now the workspace default. [Public browser checks](https://github.com/7amankrishna/noobtocoder/actions/runs/49701110002) cover Python, C and C++ and confirm an explicit service requirement for Java. [Sandbox checks](https://github.com/7amankrishna/noobtocoder/actions/runs/49700858402) exercise all four languages over HTTP with gVisor on a disposable VM. Java and GDB need a real protected host for public use. Remaining work includes provisioning, operational monitoring, wider library coverage and richer native observers. No public worker or account backend was provisioned by these checks.
+
 # V2 status
 
 The [live frontend](https://noobtocoder.vercel.app/) has separate Learn and Syntax routes. The React migration is the default. The classic workspace remains at /classic.html. Learning studio, cloud adapter, achievements, comparisons and tutoring remain accessible.

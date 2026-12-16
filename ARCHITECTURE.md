@@ -1,3 +1,13 @@
+# Runtime architecture
+
+The editor calls useTrace → submit → either a single-use WASI worker, the configured HTTP host or the explicitly selected teaching worker. Native compilation happens only inside a disposable job. server/adapters.py supplies the toolchain manifest. Python shares server/tracing/pytrace.py between both targets. JDI and GDB are server-only. Browser Clang links against a WASI sysroot with compiler builtins and libc++.
+
+Recordings are immutable during playback. The adapter validates rows and computes changes across adjacent snapshots. An index of output offsets and loop passes supports backward navigation without running code again. Python infers passes from observed header-to-body transitions using AST locations. Single-line loops, generators, concurrent execution, multi-statement lines and direct descriptor writes can lose detail. Complex expressions are not re-evaluated. After 480 observations or a 320,000-character soft budget, Python stops collecting snapshots and attempts to retain final output. References identify objects during one execution only. A summarized value is not a full heap dump.
+
+Build provenance is in scripts/runtime_assets.py. Browser artifacts derive from [CPython WASI](https://github.com/brettcannon/cpython-wasi-build/releases/tag/v3.13.17) and [Runno toolchains](https://github.com/taybenlor/runno/tree/af05728f02d907210d28587b4c32a306e79e312e/langs) with LLVM, libc++ and WASI libraries. The browser uses @bjorn3/browser_wasi_shim. The Python license is emitted alongside the packs.
+
+## Earlier design notes
+
 # CodeLens V2 architecture
 
 The [initial plan](V2_PLAN.md) records the audit. V2 uses hash-based routes inside a static Vite build, with no source code in the URL. The app keeps the Python, C, C++ and Java source and course drafts in separate keys. Profile data is local for guests and kept in memory in authenticated sessions. The V1 learning studio uses a compatibility bridge with explicit editor and navigation callbacks.
