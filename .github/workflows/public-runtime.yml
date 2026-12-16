@@ -18,7 +18,7 @@ jobs:
         with:
           node-version: 22
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Check production Run and Visualize
+      - name: Check production Run, Visualize and edited graphs
         env:
           LENS_TEST_URL: https://noobtocoder.vercel.app/
         run: npx playwright test tests/runtime.spec.js --workers=1 --reporter=list

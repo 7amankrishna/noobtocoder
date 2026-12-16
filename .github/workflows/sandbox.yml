@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/sandbox.yml','tests/sandbox_api.py']
+    paths: ['tests/hosted.cjs','server/**','.github/workflows/sandbox.yml','tests/sandbox_api.py']
 permissions:
   contents: read
 jobs:
@@ -28,6 +28,10 @@ jobs:
           sudo systemctl restart docker
       - run: docker build -t codelens-worker:local server
       - run: docker build -f server/Dockerfile.trace -t codelens-debug:local server
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Test the HTTP boundary and observers
         run: |
           ENABLE_NATIVE_TRACE=1 python3 server/api.py &
@@ -35,3 +39,10 @@ jobs:
           trap 'kill "$pid"' EXIT
           curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:8080/health
           python3 tests/sandbox_api.py
+          kill "$pid"
+          wait "$pid" || true
+          ENABLE_NATIVE_TRACE=1 python3 server/api.py &
+          pid=$!
+          VITE_EXECUTION_ORIGIN=http://localhost:8080 npx vite --port 8000 --strictPort &
+          curl -fsS --retry 6 --retry-connrefused http://localhost:8000/ >/dev/null
+          node tests/hosted.cjs
