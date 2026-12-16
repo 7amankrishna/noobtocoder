@@ -14,8 +14,10 @@ export interface Program{files?:Record<string,string>;source:string;language:Lan
 export interface Recording{notice?:string;diagnostics?:string;events:Step[];output:string;error:string}
 declare global {
  interface Window {
-  catalog:{lesson:(l:Lang,i:number,p?:number,n?:number)=>string;lessons:string[][];patterns:string[];learning:{read:(k:string)=>string|null;write:(k:string,v:string)=>void;dirty:boolean;address:string;warning:string}}
-  lab:{pause:()=>void;open:(p:Program)=>void;learn:(i:number)=>void;reset:()=>void}
+  catalog:{lesson:(l:Lang,i:number,p?:number,n?:number)=>string;lessons:string[][];patterns:string[];learning:{state:{rooms:string[]};commit:()=>void;read:(k:string)=>string|null;write:(k:string,v:string)=>void;dirty:boolean;address:string;warning:string}}
+  firebaseClient:()=>Promise<typeof import('./firebase')>
+  studioView:(id:number,p:Program,step:number)=>void
+  lab:{draft:(p:Program,step?:number)=>void;lessonAt:(l:Lang,i:number)=>void;pause:()=>void;open:(p:Program)=>void;learn:(i:number)=>void;reset:()=>void}
   launchStudio:(data:object,i:number)=>void
   RUN_API?:string;TRACE_API?:string
  }

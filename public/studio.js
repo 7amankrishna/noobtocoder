@@ -4,7 +4,7 @@
  const state=()=>learning.state,notify=s=>$('notice').textContent=s
  const settings=window.LENS_CLOUD
  function status(){
-  $('identity').textContent=(learning.address?learning.address+(learning.dirty?' · Unsynced changes · Save in Account':' · Cloud workspace'):'Guest · This browser')+' · '+state().completed.length+'/11 lessons · '+state().solved.length+'/'+tasks.length+' challenges'
+  $('identity').textContent=(learning.address?learning.address+(learning.dirty?' · Unsynced changes · Save in Account':' · Cloud workspace'):'Guest · This browser')+' · '+state().mastery.length+' programs marked · '+state().solved.length+'/'+tasks.length+' challenges'
   $('save').textContent=learning.warning||(learning.address?(learning.dirty?'Unsynced · My learning → Account':'Session drafts · Save projects before leaving'):'Drafts saved locally')
   $('learningButton').textContent=learning.dirty?'My learning •':'My learning'
  }
@@ -19,12 +19,14 @@
   if(busy)return
   panel=i;notify('');status()
   tabs.forEach((b,j)=>b.classList.toggle('chosen',i===j))
-  ;[path,practice,projects,compare,tutor,account][i]()
+  window.studioView?.(i,window.currentProgram,cursor)
+  if(i===6)desk.replaceChildren();else [path,practice,projects,compare,tutor,account][i]()
   modal.scrollTop=0
  }
  tabs.forEach((b,i)=>b.onclick=()=>{challenge=-1;show(i)})
  $('learningButton').onclick=()=>{pause();modal.showModal();show(panel)}
  $('exitStudio').onclick=()=>modal.close()
+ modal.addEventListener('close',()=>window.studioView?.(-1,window.currentProgram,0))
  modal.oncancel=e=>{if(busy)e.preventDefault()}
  window.addEventListener('beforeunload',e=>{if(learning.dirty){e.preventDefault();e.returnValue=true}})
  function goLesson(i){
@@ -43,6 +45,12 @@
    (finished?'':'<button id="goNext" class="accent">'+(lessonNext?'Open lesson':'Try challenge')+' →</button>')+'</div>'+
    '<h3>Your route</h3><div class="tiles">'+routes[s.goal].map((i,j)=>'<button data-lesson="'+i+'">'+(s.completed.includes(i)?'✓ ':j+1+'. ')+lessons[i][0]+'</button>').join('')+'</div>'+
    '<h3>Achievements · '+earned.filter(a=>a[2]).length+' / '+earned.length+'</h3><div class="tiles">'+earned.map(([title,desc,on])=>'<div class="'+(on?'earned':'')+'"><b>'+(on?'✓ ':'○ ')+title+'</b><br>'+desc+'</div>').join('')+'</div>'
+  if(window.studioView){
+   const details=document.createElement('details')
+   details.innerHTML='<summary>Foundation goals & achievements</summary>'
+   details.append(...desk.querySelectorAll(':scope > .featured,:scope > progress,:scope > h3,:scope > .tiles'))
+   desk.append(details)
+  }
   $('goal').value=s.goal;$('goal').onchange=()=>{s.goal=$('goal').value;update();path()}
   if(!finished)$('goNext').onclick=()=>lessonNext?goLesson(k):start(k)
   desk.querySelectorAll('[data-lesson]').forEach(b=>b.onclick=()=>goLesson(+b.dataset.lesson))
@@ -102,7 +110,7 @@
    let name=$('projectName').value.trim()
    if(!name||!code.value.trim())return notify('Add a name and source code.')
    if(s.projects.length>=20||code.value.length>16000||$('input').value.length>4096)return notify('Limit reached. Keep up to 20 copies, 16,000 code characters and 4,096 input characters.')
-   s.projects.unshift({name,language:lang.value,source:code.value,input:$('input').value,time:Date.now()})
+   s.projects.unshift({name,files:window.currentProgram?.files||{},language:lang.value,source:code.value,input:$('input').value,time:Date.now()})
    projects();notify('Copy added.');update()
   }
   desk.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openSource(s.projects[b.dataset.open]))
@@ -163,7 +171,29 @@
    for(const key of Object.keys(fresh()))s[key]=data[key]
    refreshCompletion();notify('Workspace restored.');update()
   })
-  if(!settings?.url||!settings.key){
+  if(window.firebaseClient && !learning.address){
+   desk.insertAdjacentHTML('beforeend','<div id="authBox">Checking Firebase configuration…</div>')
+   const box=$('authBox')
+   window.firebaseClient().then(f=>{
+    if(!box.isConnected)return
+    if(!f.configured){
+     box.textContent='Guest mode · Firebase is not connected yet. Use Export workspace to back up progress and projects.'
+     return
+    }
+    box.innerHTML='<h3>Firebase account</h3><p>Guest progress stays separate. Export it before signing in to transfer it. Your session lasts until you reload or sign out.</p><div class="row"><input id="mail" aria-label="Email" placeholder="Email" type="email" required autocomplete="email"><input aria-label="Password" placeholder="Password" id="secret" type="password" autocomplete="current-password"><button id="signin">Sign in</button><button id="signup">Create account</button><button id="resetPassword">Reset password</button></div>'
+    for(const action of ['signin','signup','resetPassword'])$(action).onclick=guard(async()=>{
+     const email=$('mail').value.trim()
+     if(!$('mail').reportValidity())return
+     if(action==='resetPassword'){await f.reset(email);notify('Check your email for reset instructions.');return}
+     await f.login(email,$('secret').value,action==='signup')
+     try{learning.enter(email,await f.loadProfile()||fresh())}catch(e){await f.logout();throw e}
+     cloud={load:async()=>await f.loadProfile()||fresh(),save:f.saveProfile,logout:f.logout}
+     switchWorkspace();notify('Signed in. Save progress and project copies here before leaving.')
+    })
+   }).catch(()=>box.textContent='Could not load Firebase. Guest work is still available.')
+   return
+  }
+  if(!window.firebaseClient&&(!settings?.url||!settings.key)){
    desk.insertAdjacentHTML('beforeend','<div class="featured"><b>Cloud sign-in is not configured</b><p>Use export and restore to move work between devices. The site operator can enable email sign-in using the setup in CLOUD.md.</p></div>');return
   }
   if(learning.address){
@@ -198,7 +228,7 @@
   if($('complete'))$('complete').textContent=state().completed.includes(+examples.value)?'✓ Completed':'Mark complete'
  }
  function switchWorkspace(){
-  challenge=-1;active=-1;if(window.lab)window.lab.reset();else section(1);account();status()
+  challenge=-1;active=-1;window.currentProgram={source:'',language:lang.value,input:''};code.value='';$('input').value='';events=[];cursor=0;if(window.lab)window.lab.reset();else section(1);account();status()
  }
  status()
 })()

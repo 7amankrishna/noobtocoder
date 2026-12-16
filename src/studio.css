@@ -1,0 +1,30 @@
+#studio:has(.road),#studio:has(.classroom){width:min(1070px,96vw)}
+#studio #modern{color:var(--ink)}
+#modern .row,.roadTop{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.roadTop{justify-content:space-between;margin:15px 0 10px}
+#modern small{color:var(--green);font:600 12px var(--mono)}
+#modern progress{flex:1;min-width:80px;accent-color:var(--green)}
+#modern .tools{margin:14px 0;border-block:1px solid var(--edge);padding:10px 0}
+#modern input,#modern textarea,#modern select{color:var(--ink);background:var(--paper);border:1px solid var(--edge);border-radius:6px;padding:9px;min-width:0;max-width:100%}
+#modern .tools input[type=text],#modern .tools>input{flex:1;min-width:150px}
+#modern input[type=checkbox]{width:auto}
+#modern button.accent{background:var(--green);color:var(--paper)}
+.syllabus{display:grid;grid-template-columns:minmax(235px,32%) minmax(0,1fr);gap:24px;margin-bottom:14px}
+#modern summary{cursor:pointer;padding:10px 0;font-weight:650;overflow-wrap:anywhere}
+.units summary span{float:right;color:var(--soft);font:12px var(--mono)}
+.units details{border-bottom:1px solid var(--edge);padding:4px 0}
+#studio .units button{display:flex;align-items:center;gap:6px;text-align:left;justify-content:flex-start;border:none;background:none;padding:9px;width:100%;font-size:14px;font-weight:500}
+#studio .units button[aria-current],#studio .units button:hover{color:var(--green);background:var(--pale)}
+#modern pre{padding:16px;border-radius:8px;background:#182521;color:#edfff1;white-space:pre;max-height:310px;overflow:auto;tab-size:4;font:13px/1.65 var(--mono)}
+#modern article,#modern .classroom{min-width:0;overflow-wrap:anywhere}
+#modern article h2{margin-top:6px;font-size:23px}
+#modern article h3{margin-top:14px}
+#modern .classroom label{display:grid;gap:4px;margin:10px 0}
+#modern .classroom textarea{width:100%;min-height:85px;font:14px var(--mono)}
+#modern .classroom section{border-top:1px solid var(--edge);padding:15px 0}
+#modern .classroom output{display:block;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--pale);padding:10px}
+#studioTabs{gap:4px}
+#studioTabs button{padding:8px 12px}
+#studio #desk>details{margin-top:16px}
+@media(max-width:700px){.syllabus{grid-template-columns:1fr;gap:15px}.units{max-height:245px;overflow:auto}.roadTop h2{font-size:19px}#modern .row button{white-space:normal}#modern pre{font-size:12px}.roadTop select{width:100%}}
+.filename select{background:#273631;color:white;border:none;max-width:40%;min-width:0}.filename button{white-space:nowrap}.filename b{min-width:0}#studio .tools label{display:flex;gap:4px;align-items:center}

@@ -11,6 +11,12 @@ import type {EditorHandle} from './Editor'
 import '@fontsource-variable/dm-sans'
 import '@fontsource-variable/jetbrains-mono'
 import './style.css'
+import './studio.css'
+const Roadmap=lazy(()=>import('./Roadmap'))
+const Classroom=lazy(()=>import('./Classroom'))
+window.firebaseClient=()=>import('./firebase')
+const modern=createRoot(document.getElementById('modern')!)
+window.studioView=(id,p,step)=>modern.render(<Suspense fallback={<p>Opening learning tools…</p>}>{id===0?<Roadmap language={p.language}/>:id===6?<Classroom program={p} step={step}/>:null}</Suspense>)
 const Editor=lazy(()=>import('./Editor')),Learn=lazy(()=>import('./Learn'))
 const shortestPath=`import heapq
 graph = {
@@ -42,7 +48,9 @@ function readRoute(){
 }
 function program(language:Lang,course:boolean,i:number){
  const id=course?'course:'+language+':'+i:'play:'+language
- return {language,source:learning.read(id)??example(language,course?i:11),input:learning.read(id+':input')??''}
+ let files={}
+ try{files=JSON.parse(learning.read(id+':files')||'{}')}catch{}
+ return {language,files,source:learning.read(id)??example(language,course?i:11),input:learning.read(id+':input')??''}
 }
 function App(){
  const [route,setRoute]=useState(readRoute),{language:l,i,course}=route
@@ -54,15 +62,25 @@ function App(){
  const [expanded,expand]=useState(false),[input,showInput]=useState(false),[split,resize]=useState(43),[dark,theme]=useState(learning.read('theme')==='night'),[font,scale]=useState(15),[reduced,reduce]=useState(learning.read('motion')==='true')
  const [hint,info]=useState(''),[status,changed]=useState(0),[preview,paused]=useState(false),[target,challenge]=useState<string|null>(null)
  const touch=useRef([0,0]),trial=useRef<Worker|null>(null)
+ const [file,switchFile]=useState('')
+ const [reviewStep,review]=useState(0)
+ function moduleAction(){
+  const ext={python:'py',java:'java',cpp:'hpp',c:'h'}[l]
+  const name=prompt('Name a helper file. Entry-file tracing only.',(l==='java'?'Helper':'helper')+'.'+ext)
+  if(!name)return
+  if(!/^[a-zA-Z][a-zA-Z0-9_]{0,38}\.[a-z]+$/.test(name)||name.split('.')[1]!==ext||/^main\./i.test(name)||name in (p.files||{})||Object.keys(p.files||{}).length>=6)return alert('Use a unique filename ending in .'+ext+' (up to 6 helpers).')
+  edit({...p,files:{...p.files,[name]:''}})
+  switchFile(name)
+ }
  const key=course?'course:'+l+':'+i:'play:'+l
  const lines=useMemo(()=>p.source.split("\n"),[p.source])
  const baseline=pattern>=0?lesson(l,0,pattern,rows):sample===98?shortestPath:example(l,sample)
- const save=(x:Program,id=key)=>{learning.write(id,x.source);learning.write(id+':input',x.input)}
+ const save=(x:Program,id=key)=>{learning.write(id,x.source);learning.write(id+':input',x.input);learning.write(id+':files',JSON.stringify(x.files||{}))}
  function edit(x:Program){
-  t.clear();paused(false);set(x);save(x);info('')
+  review(0);t.clear();paused(false);set(x);save(x);info('')
  }
  function load(x:Program,j:number,pattern=-1,autoplay=false){
-  trial.current?.terminate();challenge(null);t.clear(true);set(x);bump(n=>n+1);pick(j);pat(pattern);tile(pattern>=0);paused(false);showInput(false);info('');choose(autoplay?'stage':'source')
+  switchFile('');review(0);trial.current?.terminate();challenge(null);t.clear(true);set(x);bump(n=>n+1);pick(j);pat(pattern);tile(pattern>=0);paused(false);showInput(false);info('');choose(autoplay?'stage':'source')
   if(autoplay&&(!real||allowSend(true)))t.run(x)
  }
  function navigate(course:boolean,language=l,n=i,x?:Program,autoplay=false){
@@ -73,6 +91,7 @@ function App(){
   load(next,course?n:11,-1,autoplay)
   if(x){const id='play:'+language,old=learning.read(id)
    if(old&&old!==x.source){learning.write('previous:'+language,old);learning.write('previous:'+language+':input',learning.read(id+':input')||'')}
+   if(old&&old!==x.source)learning.write('previous:'+language+':files',learning.read(id+':files')||'{}')
    save(next,id)
   }
   expand(false);window.scrollTo(0,0)
@@ -80,7 +99,8 @@ function App(){
  function start(mode:'run'|'trace'='trace',onFinish?:(r:import('./model').Recording)=>void){
   if(real&&!allowSend(mode==='trace')){onFinish?.({events:[],output:'',error:'Cancelled'});return}
   paused(false);info(real?runtimeLabel(l):'Teaching subset')
-  t.run(p,mode,onFinish);choose('stage')
+  switchFile('')
+  t.run(p,mode,r=>{if(mode==='trace'&&reviewStep&&r.events.length){t.pause();setReviewCursor.current=Math.min(reviewStep,r.events.length);review(0)}onFinish?.(r)});choose('stage')
   if(course)work.current?.scrollIntoView({block:'start'})
  }
  function previewResult(x:Program,action:(s:string)=>void){
@@ -107,7 +127,10 @@ function App(){
   t.pause()
   window.launchStudio({...p,label:labels[l],events:t.events,cursor:t.at,example:Math.min(sample,10),pattern,rows,file:p.name||files[l],baseline},tab)
  }
- window.lab={pause:t.pause,open:x=>navigate(false,x.language,0,x,true),learn:n=>navigate(true,l,n),reset:()=>navigate(false,l,0)}
+ const setReviewCursor=useRef(0)
+ useEffect(()=>{if(setReviewCursor.current){t.jump(setReviewCursor.current);setReviewCursor.current=0}},[t.data])
+ const close=()=> (document.getElementById('studio') as HTMLDialogElement).close()
+ window.lab={draft:(x,n=0)=>{close();engineSet('runtime');learning.write('v3-mode','runtime');navigate(false,x.language,0,x);review(n);if(n)info('Visualize to revisit step '+n)},lessonAt:(language,n)=>{close();navigate(true,language,n)},pause:t.pause,open:x=>navigate(false,x.language,0,x,false),learn:n=>navigate(true,l,n),reset:()=>navigate(false,l,0)}
  useEffect(()=>{
   if(!course&&!real&&p.source===example(l,11)){t.run(p,'preview');paused(true)}
   const pop=()=>{const r=readRoute();navigate(r.course,r.language,r.i)}
@@ -170,8 +193,10 @@ function App(){
   if(Math.abs(dx)>85&&Math.abs(dy)<40)choose(dx<0?'stage':'source')
  }}>
  <section className="sourcePane">
- <div className="filename"><span className="fileDot"/><b>{p.name||files[l]}</b><span className="spacer"/><button title="Reset to example" aria-label="Reset to example" onClick={()=>{if(confirm('Replace this draft with the original example?')){const x={language:l,source:baseline,input:''};load(x,sample,pattern);save(x)}}}><Undo2/></button><button title="New blank program" aria-label="New blank program" onClick={()=>{if(!p.source.trim()||confirm('Clear this editor? Save any work you need in Projects first.')){const x={language:l,source:'',input:''};load(x,11);save(x)}}}><Plus/></button></div>
- <Suspense fallback={<div className="loading">Loading editor…</div>}><Editor ref={editor} key={version} source={p.source} language={l} line={t.s?.sourceLine||0} error={t.s?.eventType==='error'} points={t.points} toggle={t.point} onEdit={source=>edit({...p,source})}/></Suspense>
+ <div className="filename"><span className="fileDot"/>{Object.keys(p.files||{}).length?<select aria-label="Project file" value={file} onChange={e=>switchFile(e.target.value)}><option value="">{files[l]}</option>{Object.keys(p.files||{}).map(k=><option key={k}>{k}</option>)}</select>:<b>{p.name||files[l]}</b>}
+ {!course&&<button title="Add helper file" aria-label="Add helper file" onClick={moduleAction}>+ File</button>}
+ {file&&<button title="Remove helper" aria-label="Remove helper" onClick={()=>{if(confirm('Remove '+file+'?')){const files={...p.files};delete files[file];switchFile('');edit({...p,files})}}}><X/></button>}<span className="spacer"/><button title="Reset to example" aria-label="Reset to example" onClick={()=>{if(confirm('Replace this draft with the original example?')){const x={language:l,source:baseline,input:''};load(x,sample,pattern);save(x)}}}><Undo2/></button><button title="New blank program" aria-label="New blank program" onClick={()=>{if((!p.source.trim()&&!Object.keys(p.files||{}).length)||confirm('Clear this editor? Save any work you need in Projects first.')){const x={language:l,source:'',input:''};load(x,11);save(x)}}}><Plus/></button></div>
+ <Suspense fallback={<div className="loading">Loading editor…</div>}><Editor ref={editor} key={version+':'+file} source={file?p.files?.[file]||'':p.source} language={l} line={file?0:t.s?.sourceLine||0} error={t.s?.eventType==='error'} points={file?[]:t.points} toggle={file?()=>info('Breakpoints are available in the entry file'):t.point} onEdit={source=>edit(file?{...p,files:{...p.files,[file]:source}}:{...p,source})}/></Suspense>
  <div className="symbols">{['    ',':','(',')','{','}','[',']','=',';'].map(x=><button key={x} onClick={()=>editor.current?.insert(x)}>{x.trim()||'Tab'}</button>)}</div>
  {input&&<textarea aria-label="Standard input" placeholder="One value per line" value={p.input} onChange={e=>edit({...p,input:e.target.value})}/>}
  <div className="sourceFoot"><button aria-expanded={input} onClick={()=>showInput(!input)}><TerminalSquare/>Input{p.input?' •':''}<ChevronDown/></button><span>{t.points.length?t.points.length+' breakpoint(s)':'Click line numbers for breakpoints'}</span></div>
@@ -191,7 +216,7 @@ function App(){
  <h3>Teaching · limited</h3><p>This optional interpreter models basic syntax for extra expression animations. Use initialized integers, simple strings, braced or indented conditions, loops, functions, recursion and arrays. Open Examples for supported forms. Memory shows logical values.</p><p>Use input() in Python, scanf("%d", &amp;x) in C or cin &gt;&gt; x in C++ with initialized integers. Java Scanner requires a configured native service.</p>
  <p>Object definitions, imports, arbitrary libraries, native pointers, precise types, floats and block scope are outside this model. Unsupported programs may differ from native behavior. Up to 16,000 source characters, 2,000 events, 40 frames, 512 cells and 8,192 output characters per run. Three-second worker limit.</p>
  <h3>Shortcuts</h3><p>Ctrl / ⌘ Enter visualizes. Outside the editor, Space toggles play and arrows step. Escape leaves focus mode. Click a variable for its history or printed text for its origin.</p>
- {!course&&learning.read('previous:'+l)&&<button style={{float:'none'}} onClick={()=>{const old=learning.read('previous:'+l)!;settings.current?.close();navigate(false,l,0,{language:l,source:old,input:learning.read('previous:'+l+':input')||''})}}>Restore previous playground draft</button>}
+ {!course&&learning.read('previous:'+l)&&<button style={{float:'none'}} onClick={()=>{const old=learning.read('previous:'+l)!;settings.current?.close();navigate(false,l,0,{language:l,source:old,files:JSON.parse(learning.read('previous:'+l+':files')||'{}'),input:learning.read('previous:'+l+':input')||''})}}>Restore previous playground draft</button>}
  <a href="/classic.html">Open classic workspace</a></dialog></div>
 }
 createRoot(document.getElementById('root')!).render(<App/>)
