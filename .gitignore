@@ -5,6 +5,3 @@ test-results/
 .vercel/
 dist/
 playwright-report/
-
-.runtime-cache/
-public/runtimes/

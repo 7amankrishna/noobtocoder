@@ -129,8 +129,7 @@ async function execute({language,source,input='',trace=false}){
   ...(cpp?['-internal-isystem','/sys/include/c++/v1']:[]),'-internal-isystem','/sys/include','-internal-isystem','/sys/lib/clang/8.0.1/include',
   '-ferror-limit','8','-O1','-emit-obj','-o','/program.o','-x',cpp?'c++':'c',cpp?'-std=c++17':'-std=c11','/'+name],'',true)
  if(compile.error)return {...compile,error:'Clang: '+compile.error}
- const names=root.get('sys').contents.get('lib').contents.get('wasm32-wasi').contents
- const extra=[...names.keys()].filter(k=>k.endsWith('.a')&&k.includes('builtins')).map(k=>'/sys/lib/wasm32-wasi/'+k)
+ const extra=['/sys/lib/clang/8.0.1/lib/wasi/libclang_rt.builtins-wasm32.a']
  const link=await invoke(linker,['wasm-ld','--no-threads','-z','stack-size=1048576',
   '-L/sys/lib/wasm32-wasi','/sys/lib/wasm32-wasi/crt1.o','/program.o','-lc',...(cpp?['-lc++','-lc++abi']:[]),...extra,'-o','/program.wasm'],'',true)
  if(link.error)return {...link,error:'Linker: '+link.error}

@@ -2,7 +2,7 @@ name: Native comparison
 on:
   push:
     branches: [main]
-    paths: ['src/course.ts','public/engine.js','public/samples.js','server/job.py','server/Dockerfile','server/api.py','server/Compile.java','server/adapters.py','tests/runtime.cjs','.github/workflows/native.yml']
+    paths: ['src/course.ts','public/engine.js','public/samples.js','server/job.py','server/Dockerfile','server/api.py','tests/runtime.cjs','.github/workflows/native.yml']
   workflow_dispatch:
 permissions:
   contents: read

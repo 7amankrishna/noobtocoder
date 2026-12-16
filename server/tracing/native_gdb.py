@@ -55,7 +55,7 @@ def run():
             raise RuntimeError("Output limit reached")
         data=json.dumps([line,frames,delta.decode(errors="replace"),kind,msg])
         count+=len(data)
-        if count>450000:
+        if count>400000:
             raise RuntimeError("Native trace too large")
         # Protocol uses a dedicated file, separated from debugger diagnostics.
         with open("observations","a") as fd:
@@ -80,7 +80,6 @@ def run():
     signals=[]
     gdb.events.exited.connect(lambda e: exits.append(getattr(e,"exit_code",None)))
     gdb.events.stop.connect(lambda e: signals.append(e.stop_signal) if isinstance(e,gdb.SignalEvent) else None)
-    partial=False
     for _ in range(480):
         if signals or exits:
             break
@@ -95,13 +94,7 @@ def run():
             frame=frame.older()
         if frames:
             emit(frames,"line","Before this instruction. Raw locals can include uninitialized storage.")
-        if count>330000 or _==479:
-            partial=True
-            for bp in gdb.breakpoints() or []:
-                bp.enabled=False
         command("continue")
-        if partial:
-            break
     if signals:
         emit([],"error","Native signal "+signals[-1])
     elif not exits:
@@ -109,7 +102,7 @@ def run():
     elif exits[-1]!=0:
         emit([],"error","Program exited with status "+str(exits[-1]))
     else:
-        emit([],"end","Partial trace · remaining output collected at exit" if partial else "Program finished")
+        emit([],"end","Program finished")
 
 
 try:

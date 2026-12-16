@@ -2,7 +2,7 @@ name: Native observer fixtures
 on:
   push:
     branches: [main]
-    paths: ['server/**','tests/v3_fixtures.json','tests/runtime_v3.py','server/Dockerfile.trace','tests/debuggers.py','.github/workflows/debug.yml']
+    paths: ['server/tracing/**','server/Dockerfile.trace','tests/debuggers.py','.github/workflows/debug.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -15,6 +15,4 @@ jobs:
         with:
           persist-credentials: false
       - run: docker build -f server/Dockerfile.trace -t codelens-debug:local server
-      - run: docker build -t codelens-worker:local server
       - run: python3 tests/debuggers.py
-      - run: python3 tests/runtime_v3.py

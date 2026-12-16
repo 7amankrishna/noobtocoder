@@ -1,2 +1,2 @@
 import {defineConfig} from 'vite'
-export default defineConfig({optimizeDeps:{include:['@bjorn3/browser_wasi_shim']}, build:{target:'es2022',outDir:'dist'},server:{host:'127.0.0.1'}})
+export default defineConfig({build:{target:'es2022',outDir:'dist'},server:{host:'127.0.0.1'}})
