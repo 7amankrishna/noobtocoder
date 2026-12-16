@@ -104,7 +104,7 @@ function Desk({program,step}:{program:Program;step:number}){
  <section className="classEntry"><h3>Join a class</h3><p>Enter the invitation code from your teacher and choose a display name.</p><div className="row">
  <input aria-label="Room code" placeholder="32-character room code" autoCapitalize="none" spellCheck={false} value={id} onChange={e=>setID(e.target.value.trim())}/>
  <input aria-label="Display name" maxLength={50} placeholder="Display name" value={alias} onChange={e=>rename(e.target.value)}/>
- <button className="classPrimary" disabled={!id||!alias.trim()} onClick={()=>act(()=>open(id,true))}>Join class</button></div></section>
+ <button className="classPrimary" disabled={!id} onClick={()=>act(()=>open(id,true))}>Join class</button></div></section>
  <section className="classEntry"><h3>Teach a class</h3><p>Create a private space for assignments and shared programs.</p><div className="row"><input aria-label="Class name" maxLength={90} placeholder="Class name" value={name} onChange={e=>title(e.target.value)}/>
  <button disabled={!name.trim()} onClick={()=>act(async()=>{
   const key=crypto.randomUUID().replaceAll('-','')
