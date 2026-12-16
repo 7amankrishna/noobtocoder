@@ -100,10 +100,10 @@ export function Stage({t,pattern,grid,setGrid,activeLine,native}:{t:Trace;native
  },[at,events])
  const delta=s?.variable
  const count=index.counts[at]??0
- const parts=useMemo(()=>index.prints.slice(0,count).map(p=><span key={p.at} role="button" tabIndex={0} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();t.jump(p.at)}}} data-origin={p.at} title={'Jump to line '+p.line+', step '+p.at} onClick={()=>t.jump(p.at)}>{p.text}</span>),[index,count])
+ const parts=useMemo(()=>index.prints.slice(0,count).map(p=><span key={p.at} role="button" tabIndex={0} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();t.jump(p.at)}}} data-origin={p.at} title={(p.line?'Jump to line '+p.line+', step ':'Jump to output step ')+p.at} onClick={()=>t.jump(p.at)}>{p.text}</span>),[index,count])
  const operation=op?<>{format(op.a)} {op.op} {format(op.b)} <ArrowRight/> <b>{format(op.result)}</b></>:delta?<>{delta.name} ← <b>{format(delta.currentValue)}</b></>:s?.eventType==='output'?<>print <ArrowRight/> <b>{format(s.stdoutDelta)}</b></>:s?.explanation
  return <section className="stage">
- {s&&<code className="mobileLine">{s.sourceLine}  {activeLine.trim()}</code>}
+ {!!s?.sourceLine&&<code className="mobileLine">{s.sourceLine}  {activeLine.trim()}</code>}
  <div className="stageTabs">{['Variables','Call stack','Memory'].map((name,i)=><button key={i} aria-pressed={view===i&&!grid} onClick={()=>{show(i);setGrid(false);inspect(null)}}>{name}</button>)}<button title="Toggle output grid" aria-label="Pattern grid" aria-pressed={grid} onClick={()=>{show(0);setGrid(!grid);inspect(null)}}><Grid2x2/>{pattern?'Pattern':'Grid'}</button></div>
  <div className="canvas">
  <div className="scope"><span><Layers/>{native?"Runtime · ":""}{frame?.name||(native?'Output':'main')}</span>{s?.loops.map(l=><button key={l.id} onClick={()=>t.jump(events.find(e=>e.eventType==='iteration'&&e.loops.at(-1)?.id===l.id&&e.loops.at(-1)?.iteration===l.iteration)?.step||at)}>L{l.line} · Pass {l.iteration}{l.counter&&l.counter in values?' · '+l.counter+' = '+format(values[l.counter]):''}</button>)}</div>
@@ -127,7 +127,7 @@ export function Stage({t,pattern,grid,setGrid,activeLine,native}:{t:Trace;native
  {t.data.notice&&<div className="traceNote">{t.data.notice}</div>}
  {t.data.diagnostics&&t.data.diagnostics!==error&&<details className="traceNote"><summary>Standard error &amp; compiler warnings</summary><pre>{t.data.diagnostics}</pre></details>}
  <section className="console"><div className="consoleBar"><Printer/><b>Output</b>{next&&<button onClick={()=>{t.pause();setPredict(!predict)}}>Predict next print</button>}</div>
- {predict&&next?<form onSubmit={e=>{e.preventDefault();note(guess===next.stdoutDelta.replace(/\n$/,'')?'Correct!':'Actual text at line '+next.sourceLine+' is '+format(next.stdoutDelta))}}><input aria-label="Prediction" placeholder="Text before newline" value={guess} onChange={e=>answer(e.target.value)}/><button>Check</button><span>{feedback}</span></form>:
+ {predict&&next?<form onSubmit={e=>{e.preventDefault();note(guess===next.stdoutDelta.replace(/\n$/,'')?'Correct!':(next.sourceLine?'Actual text at line '+next.sourceLine+' is ':'Actual text is ')+format(next.stdoutDelta))}}><input aria-label="Prediction" placeholder="Text before newline" value={guess} onChange={e=>answer(e.target.value)}/><button>Check</button><span>{feedback}</span></form>:
  <pre ref={tape} data-testid="output">{total?parts:output}</pre>}</section>
  </section>
 }

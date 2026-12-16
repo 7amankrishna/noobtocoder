@@ -13,7 +13,7 @@ export function Playback({t,start}:{t:Trace;start:()=>void}){
  <button title="Next iteration" aria-label="Next iteration" disabled={!index.passes.length||at===total} onClick={()=>t.iteration(1)}><ChevronLast/></button>
  <button aria-label="Stop" disabled={!playing&&!t.busy} title="Stop execution or playback" onClick={()=>t.stop()}><Square/></button>
  </div>
- <div className="rail"><div><b>Step {at} <span>/ {total}</span></b><span>{s?'Line '+s.sourceLine:'Ready'}</span></div>
+ <div className="rail"><div><b>Step {at} <span>/ {total}</span></b><span>{s?s.sourceLine?'Line '+s.sourceLine:'Output':'Ready'}</span></div>
  <input aria-label="Execution timeline" type="range" min="0" max={total} value={at} onChange={e=>t.jump(+e.target.value)} style={{background:'linear-gradient(to right,var(--orange) '+(at/(total||1)*100)+'%,var(--edge) 0)'}}/>
  </div>
  <div className="extras">
@@ -22,9 +22,9 @@ export function Playback({t,start}:{t:Trace;start:()=>void}){
  <div className="menu">
  <button disabled={!total||at===total} onClick={()=>t.stepOver()}><CornerRightDown/>Step over</button>
  <button disabled={!s||s.stackFrames.length<2} onClick={()=>t.stepOver(true)}><CornerRightUp/>Step out</button>
- <button disabled={!total||!t.points.length} onClick={()=>t.nextBreak()}><Flag/>Run to breakpoint</button>
+ <button disabled={!total||!t.points.length||!t.events[0].sourceLine} onClick={()=>t.nextBreak()}><Flag/>Run to breakpoint</button>
  <label>Jump to iteration<select value={pass?.at??''} disabled={!index.passes.length} onChange={e=>t.jump(+e.target.value)}><option value="">Start</option>{index.passes.map(p=><option key={p.at} value={p.at}>{p.label}</option>)}</select></label>
- <label>Jump to line<select value="" disabled={!total} onChange={e=>{const n=+e.target.value;const match=t.events.find(x=>x.step>at&&x.sourceLine===n)||t.events.find(x=>x.sourceLine===n);if(match)t.jump(match.step)}}><option value="">Choose line</option>{[...new Set(t.events.map(e=>e.sourceLine))].sort((a,b)=>a-b).map(n=><option key={n}>{n}</option>)}</select></label>
+ <label>Jump to line<select value="" disabled={!total||!t.events[0].sourceLine} onChange={e=>{const n=+e.target.value;const match=t.events.find(x=>x.step>at&&x.sourceLine===n)||t.events.find(x=>x.sourceLine===n);if(match)t.jump(match.step)}}><option value="">Choose line</option>{[...new Set(t.events.map(e=>e.sourceLine).filter(Boolean))].sort((a,b)=>a-b).map(n=><option key={n}>{n}</option>)}</select></label>
  </div></details></div>
  </section>
 }

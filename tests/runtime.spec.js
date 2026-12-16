@@ -22,7 +22,7 @@ test('real runtime suite',async({page})=>{
   await page.getByRole('button',{name:'Run',exact:true}).click()
   await expect.poll(async()=>await page.getByTestId('output').textContent()||await page.locator('.problem').textContent({timeout:200}).catch(()=>''),{timeout:40000}).toBe(want)
   console.log('RUNTIME VERIFIED',title)
-  if(title==='heapq Dijkstra'||language==='c'){
+  if(title==='heapq Dijkstra'||language==='c'||language==='cpp'){
    await page.getByRole('button',{name:'Visualize',exact:true}).click()
    await expect(page.getByLabel('Execution timeline')).not.toHaveAttribute('max','0',{timeout:30000})
    await page.getByLabel('Execution timeline').focus()

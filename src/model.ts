@@ -30,13 +30,13 @@ export function indexTrace(events:Step[]){
  let output=''
  events.forEach((s,i)=>{
   if(s.stdoutDelta){prints.push({at:i+1,text:s.stdoutDelta,line:s.sourceLine});output+=s.stdoutDelta}
-  if(!s.sourceLine)return s.explanation
- if(s.eventType==='iteration')passes.push({at:i+1,label:'L'+s.sourceLine+' · '+s.loops.map(l=>l.iteration).join(' / ')})
+if(s.eventType==='iteration')passes.push({at:i+1,label:'L'+s.sourceLine+' · '+s.loops.map(l=>l.iteration).join(' / ')})
   ends.push(output.length);counts.push(prints.length)
  })
  return {prints,passes,ends,counts,output}
 }
 export function explain(s:Step,level:number){
+ if(!s.sourceLine)return s.explanation
  const v=s.variable
  if(level===2)return s.eventType+' · '+s.stackFrames.at(-1)?.name+' · '+s.stackFrames.length+' frame(s) · '+s.explanation
  if(level===1)return s.explanation
