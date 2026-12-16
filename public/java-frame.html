@@ -1,0 +1,31 @@
+<!doctype html><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob:; worker-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<script>
+// This page is only used in a sandbox without allow-same-origin. No guest code runs here.
+if (window.parent !== window && self.origin === 'null') addEventListener('message', function start(event){
+ if(event.source!==parent||!event.ports[0])return
+ removeEventListener('message',start)
+ const port=event.ports[0],{bridge,assets,entry,helpers,run}=event.data
+ const init=`
+ const load=self.onmessage;
+ self.onmessage=({data})=>{
+  self.entry=data.entry; self.helpers=data.helpers; self.probes=[];
+  const bytes=data.assets;
+  self.fetch=async url=>{
+   if(!Object.hasOwn(bytes,url))throw Error('External resources disabled')
+   return new Response(bytes[url],{headers:{'Content-Type':'application/wasm'}})
+  };
+  self.onmessage=load;
+  load({data:{cmd:'init',baseUrl:'assets/'}})
+ }`
+ const url=URL.createObjectURL(new Blob([bridge,init],{type:'text/javascript'}))
+ const worker=new Worker(url)
+ worker.onmessage=({data})=>{
+  if(data.type==='initialized')worker.postMessage(run)
+  else port.postMessage(data)
+ }
+ worker.onerror=()=>port.postMessage({type:'init-error',error:'Java worker failed. Check WebAssembly GC support.'})
+ port.onmessage=()=>worker.terminate()
+ worker.postMessage({entry,helpers,assets},Object.values(assets))
+})
+</script>

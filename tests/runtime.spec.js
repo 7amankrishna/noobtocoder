@@ -36,7 +36,7 @@ test('real runtime suite',async({page})=>{
  }
  expect(errors).toEqual([])
 })
-test('real diagnostics and explicit host availability',async({page})=>{
+test('real diagnostics and serverless Java',async({page})=>{
  await page.goto(url)
  await fill(page,'print("before")\nprint(1/0)')
  await page.getByRole('button',{name:'Run',exact:true}).click()
@@ -45,7 +45,7 @@ test('real diagnostics and explicit host availability',async({page})=>{
  await page.getByLabel('Language',{exact:true}).selectOption('java')
  await fill(page,samples[3][2])
  await page.getByRole('button',{name:'Run',exact:true}).click()
- await expect(page.locator('.problem')).toContainText('OpenJDK needs an execution host')
+ await expect(page.getByTestId('output')).toHaveText('[10, 20]',{timeout:45000})
 })
 
 test('edited Dijkstra graph and Python types',async({page})=>{
@@ -62,3 +62,4 @@ test('edited Dijkstra graph and Python types',async({page})=>{
  await page.getByLabel('Previous iteration',{exact:true}).click()
  await expect(page.locator('[data-variable=dist] small').first()).toHaveText('dict')
 })
+

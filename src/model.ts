@@ -5,6 +5,7 @@ export type Value=string|number|boolean|null|Value[]|{[key:string]:Value}
 export interface Frame {types?:Record<string,string>;refs?:Record<string,string>;id:number;name:string;vars:Record<string,Value>}
 export interface Pass {id:number;line:number;counter?:string;iteration:number;frame:number}
 export interface Step {
+ action?:{name:string;key:string;before:Value;after:Value}
  step:number;sourceLine:number;eventType:string;explanation:string;stackFrames:Frame[];stdoutDelta:string;loops:Pass[]
  variable?:{name:string;previousValue?:Value;currentValue:Value;type:string}
  access?:{name:string;index:number};outcome?:boolean;from?:string;skipped?:number[];result?:Value
@@ -58,3 +59,4 @@ export function correction(msg:string){
  if(/input|Supply/.test(msg))return 'Open Input and supply a value before trying again.'
  return 'Check the marked statement and the preceding line. Open the syntax guide for supported forms.'
 }
+

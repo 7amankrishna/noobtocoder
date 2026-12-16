@@ -1,11 +1,11 @@
 import {blank,type Lang,type Program,type Recording} from './model'
 import {nativeResult,outputOnly,type Result} from './native'
 
-export type Engine='runtime'|'teaching'
+export type Engine='runtime'|'teaching'|'model'
 export type Operation='trace'|'run'|'preview'
 export const builds:Record<Lang,{runtime:string;local:string}>={
  python:{runtime:'CPython 3.11',local:'CPython 3.13 · WASI'},
- java:{runtime:'OpenJDK 17',local:'OpenJDK · host needed'},
+ java:{runtime:'OpenJDK 17',local:'Java · TeaVM'},
  c:{runtime:'GCC 12 · C17',local:'Clang · C11 WASI'},
  cpp:{runtime:'G++ 12 · C++20',local:'Clang · C++17 WASI'}
 }
@@ -20,10 +20,10 @@ export function allowSend(trace:boolean){
  return !base||confirm('Execute in a disposable sandbox? This sends your program and input to '+base+'.')
 }
 export async function submit(p:Program,mode:Operation,engine:Engine,signal:AbortSignal,progress:(s:string)=>void):Promise<Recording>{
- const teaching=engine==='teaching',tracing=mode!=='run',lang=p.language
- const url=teaching?'':endpoint(tracing)||endpoint(false)
+ const teaching=engine==='model',tracing=mode!=='run',lang=p.language
+ const url=engine!=='runtime'?'':endpoint(tracing)||endpoint(false)
  if(teaching&&Object.keys(p.files||{}).length)return {...blank,error:'Select Runtime to execute a multi-file project.'}
- if(!teaching&&!url&&lang==='java')return {...blank,error:'OpenJDK needs an execution host. This site has not checked your Java syntax. Connect the isolated service using VITE_EXECUTION_ORIGIN, or select Teaching for basic examples.'}
+ if(!teaching&&!url&&lang==='java')return (await import('./java')).java(p,tracing,signal,progress)
  if(url){
   const detailed=tracing&&!!endpoint(true)
   progress('Starting isolated '+builds[lang].runtime+'…')
@@ -49,7 +49,7 @@ export async function submit(p:Program,mode:Operation,engine:Engine,signal:Abort
    end()
    try{
     if(teaching){
-     if(r.error)r.error='Teaching mode · '+r.error+' Switch to Runtime for language diagnostics.'
+     if(r.error)r.error='Step model · '+r.error+' Switch to Runtime for language diagnostics.'
      resolve(r)
     }else if(tracing&&lang==='python')resolve(nativeResult(r,p.source.split('\n').length))
     else if(tracing)resolve(outputOnly(r,'Partial trace · actual output writes only. Lines and locals require GDB.'))

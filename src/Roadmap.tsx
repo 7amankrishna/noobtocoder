@@ -95,7 +95,7 @@ export default function Roadmap({language}:{language:Lang}){
   {item.expected&&<details><summary>Predict the output, then reveal it</summary><pre>{item.expected}</pre></details>}
   <h3>Try it yourself</h3><p>{item.challenge}</p>
   {n===24||n===40||n===41||n===48?<ol><li>Write a sample input and expected result before editing.</li><li>Move reusable logic into a helper file. Test normal, empty and boundary inputs.</li><li>Explain the time and space costs. Save a project copy for review.</li></ol>:null}
-  {l==='java'&&!endpoint(false)&&<p>Java execution needs an OpenJDK host. You can still read, predict and edit here.</p>}
+  {l==='java'&&!endpoint(false)&&<p>Java runs locally with TeaVM. Some desktop APIs require OpenJDK.</p>}
   <div className="row">
   {n<26&&<button onClick={()=>window.lab.lessonAt(l,n)}>Guided lesson</button>}
   {!item.cases&&<button className="accent" onClick={()=>window.lab.draft({source:item.code,language:l,input:''})}>Try in Syntax in Action</button>}

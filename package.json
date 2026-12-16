@@ -7,7 +7,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "node tests/engine.cjs && node tests/learning.cjs && node tests/trace.cjs",
-    "assets": "python3 scripts/runtime_assets.py",
+    "assets": "node scripts/java-assets.mjs && python3 scripts/runtime_assets.py",
     "prebuild": "npm run assets",
     "predev": "npm run assets"
   },
@@ -24,6 +24,9 @@
     "@codemirror/view": "^6.38.0",
     "@fontsource-variable/dm-sans": "^5.2.5",
     "@fontsource-variable/jetbrains-mono": "^5.2.5",
+    "@lezer/common": "1.5.7",
+    "@lezer/java": "1.2.4",
+    "@live-codes/java-wasm": "0.1.0",
     "firebase": "12.6.0",
     "lucide-react": "0.468.0",
     "react": "19.2.3",

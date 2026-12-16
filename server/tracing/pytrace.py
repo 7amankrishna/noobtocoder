@@ -14,6 +14,9 @@ active = {}
 last_lines = {}
 loops = {}
 origins = {}
+branches = {}
+profile_calls = {}
+heap_args = {}
 partial = False
 
 
@@ -28,10 +31,12 @@ def brief(v, level=0, path=()):
     if id(v) in path:
         return "<cycle>"
     path = path+(id(v),)
-    if t in (tuple, list) and level<2 and len(v)<=32:
+    if t in (tuple, list) and level<3 and len(v)<=32:
         return [brief(x, level+1, path) for x in v]
     if t is dict and level<2 and len(v)<=16:
         return {str(brief(k, 2))[:60]:brief(x,level+1,path) for k,x in v.items()}
+    if t is set and len(v)<=16 and level<2:
+        return [brief(x,level+1,path) for x in v]
     if t in (dict,set,list,tuple):
         return f"<{t.__name__}, {len(v)} entries>"
     return f"<{t.__name__}>"
@@ -75,6 +80,42 @@ def stack(f):
     return snapshots,chain
 
 
+def profile(frame,event,arg):
+    # Observe actual calls without replacing builtins or running a method twice.
+    if partial or event not in ("c_call","c_return","call","return"):
+        return
+    if event.startswith("c_"):
+        caller=frame
+        name=arg.__name__
+        target=arg.__self__ if type(arg.__self__) in (list,dict,set) else None
+        if target is None and arg.__module__!="_heapq":
+            return
+    elif frame.f_globals.get("__name__")=="heapq":
+        caller=frame.f_back
+        name=frame.f_code.co_name
+        target=frame.f_locals.get("heap")
+    else:
+        return
+    if not caller or caller.f_code.co_filename!="main.py" or name not in ("heappush","heappop","heapify","append","extend","pop","insert","remove","reverse","sort","clear","update","add","discard","setdefault"):
+        return
+    line=caller.f_lineno
+    if event in ("call","c_call"):
+        if target is None:
+            candidates=heap_args.get(line,[])
+            if len(candidates)==1:
+                candidate=caller.f_locals.get(candidates[0])
+                if type(candidate) is list:
+                    target=candidate
+        if target is not None:
+            key=next((k for k,v in caller.f_locals.items() if v is target),None)
+            if key:
+                profile_calls[caller]=(key,target,brief(target),line)
+    elif caller in profile_calls:
+        key,target,before,line=profile_calls.pop(caller)
+        frames,chain=stack(caller)
+        emit("library",line,frames,name+" on "+key,dict(loops=chain,action=dict(name=name,key=key,before=before,after=brief(target))))
+
+
 def trace(frame,event,arg):
     global serial
     if frame.f_code.co_filename!="main.py" or event not in ("line","call","return","exception"):
@@ -112,6 +153,10 @@ def trace(frame,event,arg):
     meta={"loops":chain,"previousLine":previous}
     if previous in origins:
         meta["from"]=origins[previous]
+    if event=="line" and previous in branches:
+        first,last_body,expr=branches[previous]
+        taken=first<=line<=last_body
+        emit("condition",previous,snapshots,expr+(" → true" if taken else " → false"),dict(loops=chain,outcome=taken))
     if output.tell()>last:
         emit("output",previous,snapshots,"Output observed after line "+str(previous),meta)
     emit(kind,line,snapshots,label,meta)
@@ -126,6 +171,10 @@ try:
         source=f.read()
     code=compile(source,"main.py","exec")
     for node in ast.walk(ast.parse(source,filename="main.py")):
+        if isinstance(node,ast.If) and node.body[0].lineno>node.lineno and node.test.end_lineno==node.lineno:
+            branches[node.lineno]=(node.body[0].lineno,node.body[-1].end_lineno,ast.unparse(node.test)[:200])
+        if isinstance(node,ast.Call) and node.args and isinstance(node.args[0],ast.Name):
+            heap_args.setdefault(node.lineno,[]).append(node.args[0].id)
         if isinstance(node,(ast.For,ast.While)):
             name=node.target.id if isinstance(node,ast.For) and isinstance(node.target,ast.Name) else None
             loops[node.lineno]=(node.body[0].lineno,node.body[-1].end_lineno,name)
@@ -134,10 +183,13 @@ try:
     sys.stdout=output
     sys.argv=["main.py"]
     sys.path.insert(0, ".")
+    sys.setprofile(profile)
     sys.settrace(trace)
     exec(code,{"__name__":"__main__","__file__":"main.py"})
+    sys.setprofile(None)
     sys.settrace(None)
 except BaseException as exc:
+    sys.setprofile(None)
     sys.settrace(None)
     tb=exc.__traceback__
     line=getattr(exc,"lineno",1) or 1
@@ -155,3 +207,4 @@ except BaseException as exc:
 else:
     emit("end",max(1,len(source.splitlines())),[],
          "Partial trace · snapshot limit reached. Execution continued to completion." if partial else "Program finished")
+

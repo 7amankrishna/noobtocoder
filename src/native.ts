@@ -10,7 +10,7 @@ function passes(value:unknown):Pass[]{
  return value.filter(l=>l&&[l.id,l.line,l.iteration,l.frame].every(Number.isSafeInteger)&&(!l.counter||typeof l.counter==='string'))
 }
 export interface Result {output:string;error:string;stderr?:string;exitCode?:number;writes?:string[]}
-const kinds=new Set(['iteration','output','line','call','return','exception','end','error'])
+const kinds=new Set(['iteration','output','line','call','return','exception','end','error','library','condition'])
 export function nativeResult(r:Result,lineCount:number):Recording{
  let output='',error='',serial=0
  const events:Step[]=[]
@@ -40,6 +40,9 @@ export function nativeResult(r:Result,lineCount:number):Recording{
   if(output.length>16384)bad()
   if(kind==='error')error=detail
   const base:Step={step:events.length+1,sourceLine:line,eventType:kind,stackFrames:frames.length?frames:previous,stdoutDelta:delta,loops:passes(meta?.loops),explanation:detail}
+  if(kind==='condition'&&typeof meta?.outcome==='boolean')base.outcome=meta.outcome
+  const a=meta?.action
+  if(kind==='library'&&a&&typeof a.name==='string'&&typeof a.key==='string'&&valid(a.before)&&valid(a.after))base.action={name:a.name,key:a.key,before:a.before,after:a.after}
   if(kind==='output'&&typeof meta?.from==='string')base.from=meta.from
   const current=frames.at(-1),prior=previous.at(-1)
   if(current&&prior?.id===current.id&&kind!=='error'){

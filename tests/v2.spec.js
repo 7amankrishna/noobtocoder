@@ -1,6 +1,6 @@
 const {test,expect}=require('@playwright/test')
 test.beforeEach(async({page},info)=>{
- if(!info.title.startsWith('native line'))await page.addInitScript(()=>localStorage.setItem('lens:v3-mode','teaching'))
+ if(!info.title.startsWith('native line'))await page.addInitScript(()=>localStorage.setItem('lens:v3-mode','model'))
 })
 const url='http://localhost:8000/'
 async function fill(page,source){
@@ -160,3 +160,4 @@ test('grid follows a custom nested pattern with whitespace and newline',async({p
  await expect(page.locator('.scope button')).toHaveCount(2)
  await expect(page.locator('.paperGrid span')).toHaveCount(2)
 })
+

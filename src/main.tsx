@@ -54,8 +54,8 @@ function program(language:Lang,course:boolean,i:number){
 }
 function App(){
  const [route,setRoute]=useState(readRoute),{language:l,i,course}=route
- const [engine,engineSet]=useState<Engine>(learning.read('v3-mode')==='teaching'?'teaching':'runtime')
- const real=engine==='runtime'
+ const [engine,engineSet]=useState<Engine>(learning.read('v3-mode')==='teaching'?'teaching':learning.read('v3-mode')==='model'?'model':'runtime')
+ const real=engine!=='model'
  const t=useTrace(engine),editor=useRef<EditorHandle>(null),settings=useRef<HTMLDialogElement>(null),work=useRef<HTMLDivElement>(null)
  const [p,set]=useState<Program>(()=>program(l,course,i)),[version,bump]=useState(0),[sample,pick]=useState(course?i:11)
  const [pattern,pat]=useState(-1),[rows,row]=useState(4),[grid,tile]=useState(false),[panel,choose]=useState<'source'|'stage'>('source')
@@ -81,7 +81,7 @@ function App(){
  }
  function load(x:Program,j:number,pattern=-1,autoplay=false){
   switchFile('');review(0);trial.current?.terminate();challenge(null);t.clear(true);set(x);bump(n=>n+1);pick(j);pat(pattern);tile(pattern>=0);paused(false);showInput(false);info('');choose(autoplay?'stage':'source')
-  if(autoplay&&(!real||allowSend(true)))t.run(x)
+  if(autoplay&&(engine!=='runtime'||allowSend(true)))t.run(x)
  }
  function navigate(course:boolean,language=l,n=i,x?:Program,autoplay=false){
   const hash=course?'#/learn/'+language+'/'+n:'#/syntax/'+language
@@ -97,8 +97,8 @@ function App(){
   expand(false);window.scrollTo(0,0)
  }
  function start(mode:'run'|'trace'='trace',onFinish?:(r:import('./model').Recording)=>void){
-  if(real&&!allowSend(mode==='trace')){onFinish?.({events:[],output:'',error:'Cancelled'});return}
-  paused(false);info(real?runtimeLabel(l):'Teaching subset')
+  if(engine==='runtime'&&!allowSend(mode==='trace')){onFinish?.({events:[],output:'',error:'Cancelled'});return}
+  paused(false);info(engine==='teaching'?'Teaching · in browser':real?runtimeLabel(l):'Step model')
   switchFile('')
   t.run(p,mode,r=>{if(mode==='trace'&&reviewStep&&r.events.length){t.pause();setReviewCursor.current=Math.min(reviewStep,r.events.length);review(0)}onFinish?.(r)});choose('stage')
   if(course)work.current?.scrollIntoView({block:'start'})
@@ -130,7 +130,7 @@ function App(){
  const setReviewCursor=useRef(0)
  useEffect(()=>{if(setReviewCursor.current){t.jump(setReviewCursor.current);setReviewCursor.current=0}},[t.data])
  const close=()=> (document.getElementById('studio') as HTMLDialogElement).close()
- window.lab={draft:(x,n=0)=>{close();engineSet('runtime');learning.write('v3-mode','runtime');navigate(false,x.language,0,x);review(n);if(n)info('Visualize to revisit step '+n)},lessonAt:(language,n)=>{close();navigate(true,language,n)},pause:t.pause,open:x=>navigate(false,x.language,0,x,false),learn:n=>navigate(true,l,n),reset:()=>navigate(false,l,0)}
+ window.lab={draft:(x,n=0)=>{close();engineSet('teaching');learning.write('v3-mode','teaching');navigate(false,x.language,0,x);review(n);if(n)info('Visualize to revisit step '+n)},lessonAt:(language,n)=>{close();navigate(true,language,n)},pause:t.pause,open:x=>navigate(false,x.language,0,x,false),learn:n=>navigate(true,l,n),reset:()=>navigate(false,l,0)}
  useEffect(()=>{
   if(!course&&!real&&p.source===example(l,11)){t.run(p,'preview');paused(true)}
   const pop=()=>{const r=readRoute();navigate(r.course,r.language,r.i)}
@@ -181,7 +181,7 @@ function App(){
  {pattern>=0&&<><label>Rows <select aria-label="Rows" value={rows} onChange={e=>setExample(pattern+100,+e.target.value)}>{[1,2,3,4,5,6].map(n=><option key={n}>{n}</option>)}</select></label><button onClick={reverse}>Reverse challenge</button></>}
  </>:<b>{topics[i]}</b>}
  <select className="engineSelect" aria-label="Execution engine" value={engine} onChange={e=>{const value=e.target.value as Engine;t.clear();engineSet(value);info('');paused(false);learning.write('v3-mode',value)}}>
- <option value="runtime">{runtimeLabel(l)}</option><option value="teaching">Teaching · limited</option></select>
+ <option value="runtime">{runtimeLabel(l)}</option><option value="teaching">Teaching · browser</option><option value="model">Step model · basics</option></select>
  <div className="actions"><button title="Projects" aria-label="Projects" onClick={()=>openStudio(2)}><Bookmark/></button>
  <button className="run" onClick={()=>start('run')}><Play/>Run</button><button className="primary" onClick={()=>start()}><ScanLine/>Visualize</button>
  <button aria-label={expanded?'Exit focus':'Focus mode'} onClick={()=>expand(!expanded)}>{expanded?<Minimize2/>:<Maximize2/>}</button></div>
@@ -205,18 +205,19 @@ function App(){
  <Stage native={real} activeLine={lines[(t.s?.sourceLine||0)-1]||''} t={t} pattern={pattern>=0} grid={grid} setGrid={tile}/>
  </div>
  <Playback t={t} start={()=>start()}/>
- <footer><button onClick={()=>settings.current?.showModal()}><HelpCircle/>Runtime guide</button><span>{learning.warning||hint||previewLabel}</span><button onClick={()=>openStudio(4)}>Trace tutor</button><button onClick={()=>openStudio(1)}>Practice · teaching</button><button onClick={()=>openStudio(3)}>Compare · teaching</button></footer>
+ <footer><button onClick={()=>settings.current?.showModal()}><HelpCircle/>Runtime guide</button><span>{learning.warning||hint||previewLabel}</span><button onClick={()=>openStudio(4)}>Trace tutor</button><button onClick={()=>openStudio(1)}>Practice · basics</button><button onClick={()=>openStudio(3)}>Compare · basics</button></footer>
  </div></main>
  <dialog ref={settings} className="settings"><button aria-label="Close" onClick={()=>settings.current?.close()}><X/></button><h2>Workspace settings</h2>
  <label>Editor size · {font}px <input aria-label="Editor size" type="range" min="12" max="24" value={font} onChange={e=>scale(+e.target.value)}/></label>
  <label><input type="checkbox" checked={reduced} onChange={e=>{reduce(e.target.checked);learning.write('motion',String(e.target.checked))}}/> Reduce motion</label>
  <h3>Real runtime</h3>
  <p>Python uses CPython in a disposable WebAssembly worker. C and C++ use Clang and a WASI system library. The first run downloads the toolchain. Browser jobs have no network or host files. Python records frames and output. Browser Clang shows output writes only, which can be buffered.</p>
- <p>{endpoint(false)?'Run uses the configured isolated service.':'Java requires a connected OpenJDK service.'} {endpoint(true)?'Debugger service configured.':'Detailed C, C++ and Java tracing needs the debugger service.'} No third-party packages are fetched at execution time.</p>
- <h3>Teaching · limited</h3><p>This optional interpreter models basic syntax for extra expression animations. Use initialized integers, simple strings, braced or indented conditions, loops, functions, recursion and arrays. Open Examples for supported forms. Memory shows logical values.</p><p>Use input() in Python, scanf("%d", &amp;x) in C or cin &gt;&gt; x in C++ with initialized integers. Java Scanner requires a configured native service.</p>
+ <p>{endpoint(false)?'Run uses the configured isolated service.':'Java uses javac and TeaVM in your browser.'} {endpoint(true)?'Debugger service configured.':'Detailed C, C++ and Java tracing needs the debugger service.'} No third-party packages are fetched at execution time.</p>
+ <h3>Teaching · browser</h3><p>All four languages run locally. Java needs WebAssembly GC. Its standard library is partial. Large downloads happen on first use. Python data science packages are unavailable in this build.</p><h3>Step model · basics</h3><p>This optional interpreter models basic syntax for extra expression animations. Use initialized integers, simple strings, braced or indented conditions, loops, functions, recursion and arrays. Open Examples for supported forms. Memory shows logical values.</p><p>Use input() in Python, scanf("%d", &amp;x) in C or cin &gt;&gt; x in C++ with initialized integers. Choose Teaching for Java Scanner.</p>
  <p>Object definitions, imports, arbitrary libraries, native pointers, precise types, floats and block scope are outside this model. Unsupported programs may differ from native behavior. Up to 16,000 source characters, 2,000 events, 40 frames, 512 cells and 8,192 output characters per run. Three-second worker limit.</p>
  <h3>Shortcuts</h3><p>Ctrl / ⌘ Enter visualizes. Outside the editor, Space toggles play and arrows step. Escape leaves focus mode. Click a variable for its history or printed text for its origin.</p>
  {!course&&learning.read('previous:'+l)&&<button style={{float:'none'}} onClick={()=>{const old=learning.read('previous:'+l)!;settings.current?.close();navigate(false,l,0,{language:l,source:old,files:JSON.parse(learning.read('previous:'+l+':files')||'{}'),input:learning.read('previous:'+l+':input')||''})}}>Restore previous playground draft</button>}
  <a href="/classic.html">Open classic workspace</a></dialog></div>
 }
 createRoot(document.getElementById('root')!).render(<App/>)
+
