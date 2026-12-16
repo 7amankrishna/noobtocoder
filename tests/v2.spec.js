@@ -1,4 +1,7 @@
 const {test,expect}=require('@playwright/test')
+test.beforeEach(async({page},info)=>{
+ if(!info.title.startsWith('native line'))await page.addInitScript(()=>localStorage.setItem('lens:v3-mode','teaching'))
+})
 const url='http://localhost:8000/'
 async function fill(page,source){
  const cm=page.locator('.cm-content')
@@ -108,11 +111,11 @@ test('native line observations and invalid response handling',async({page})=>{
  await page.goto(url)
  page.on('dialog',d=>d.accept())
  await page.getByLabel('Speed',{exact:true}).selectOption('16')
- await page.getByText('Native trace',{exact:true}).click()
+ await page.getByText('Visualize',{exact:true}).click()
  await expect(page.getByTestId('output')).toHaveText('9')
  await expect(page.locator('[data-variable=x]')).toBeVisible()
  invalid=true
- await page.getByText('Native trace',{exact:true}).click()
+ await page.getByText('Visualize',{exact:true}).click()
  await expect(page.locator('.problem')).toContainText('Invalid')
 })
 

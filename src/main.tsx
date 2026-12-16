@@ -2,6 +2,7 @@ import {useMemo,useEffect,useState,useRef,lazy,Suspense,type CSSProperties} from
 import {createRoot} from 'react-dom/client'
 import {BookOpen,Braces,Play,ScanLine,Sun,Moon,Maximize2,Minimize2,SlidersHorizontal,Undo2,TerminalSquare,FolderOpen,ChevronDown,Code2,PanelTop,GraduationCap,HelpCircle,X,Bookmark,Plus} from 'lucide-react'
 import {useTrace} from './useTrace'
+import {allowSend,runtimeLabel,endpoint,type Engine} from './runtime'
 import {labels,languages,learning,lesson,patterns,files,type Lang,type Program} from './model'
 import {topics,example} from './course'
 import {Playback} from './Playback'
@@ -24,7 +25,9 @@ function program(language:Lang,course:boolean,i:number){
 }
 function App(){
  const [route,setRoute]=useState(readRoute),{language:l,i,course}=route
- const t=useTrace(),editor=useRef<EditorHandle>(null),settings=useRef<HTMLDialogElement>(null),work=useRef<HTMLDivElement>(null)
+ const [engine,engineSet]=useState<Engine>(learning.read('v3-mode')==='teaching'?'teaching':'runtime')
+ const real=engine==='runtime'
+ const t=useTrace(engine),editor=useRef<EditorHandle>(null),settings=useRef<HTMLDialogElement>(null),work=useRef<HTMLDivElement>(null)
  const [p,set]=useState<Program>(()=>program(l,course,i)),[version,bump]=useState(0),[sample,pick]=useState(course?i:11)
  const [pattern,pat]=useState(-1),[rows,row]=useState(4),[grid,tile]=useState(false),[panel,choose]=useState<'source'|'stage'>('source')
  const [expanded,expand]=useState(false),[input,showInput]=useState(false),[split,resize]=useState(43),[dark,theme]=useState(learning.read('theme')==='night'),[font,scale]=useState(15),[reduced,reduce]=useState(learning.read('motion')==='true')
@@ -39,7 +42,7 @@ function App(){
  }
  function load(x:Program,j:number,pattern=-1,autoplay=false){
   trial.current?.terminate();challenge(null);t.clear(true);set(x);bump(n=>n+1);pick(j);pat(pattern);tile(pattern>=0);paused(false);showInput(false);info('');choose(autoplay?'stage':'source')
-  if(autoplay)t.run(x)
+  if(autoplay&&(!real||allowSend(true)))t.run(x)
  }
  function navigate(course:boolean,language=l,n=i,x?:Program,autoplay=false){
   const hash=course?'#/learn/'+language+'/'+n:'#/syntax/'+language
@@ -53,10 +56,10 @@ function App(){
   }
   expand(false);window.scrollTo(0,0)
  }
- function start(mode:'run'|'trace'|'native'|'observe'='trace'){
-  if((mode==='native'||mode==='observe')&&!confirm('Send source and input to '+(mode==='native'?window.RUN_API:window.TRACE_API)+'?'))return
-  paused(false);info(mode==='observe'?'Debugger · output shown at next stop':mode==='native'?'Native output':mode==='run'?'Run output':'')
-  t.run(p,mode);choose('stage')
+ function start(mode:'run'|'trace'='trace',onFinish?:(r:import('./model').Recording)=>void){
+  if(real&&!allowSend(mode==='trace')){onFinish?.({events:[],output:'',error:'Cancelled'});return}
+  paused(false);info(real?runtimeLabel(l):'Teaching subset')
+  t.run(p,mode,onFinish);choose('stage')
   if(course)work.current?.scrollIntoView({block:'start'})
  }
  function previewResult(x:Program,action:(s:string)=>void){
@@ -69,9 +72,9 @@ function App(){
   w.postMessage({...x,mode:'run'})
  }
  function predict(guess:string){
-  return new Promise<string>(resolve=>previewResult(p,out=>{
-   const first=out.split('\n')[0];resolve(guess===first?'Correct. Follow the first print.':'The first line is '+JSON.stringify(first)+'. Inspect the reads before it.')
-   start()
+  return new Promise<string>(resolve=>start('trace',result=>{
+   if(result.error){resolve(result.error);return}
+   const first=result.output.split('\n')[0];resolve(guess===first?'Correct. Follow the first print.':'The first line is '+JSON.stringify(first)+'. Inspect the reads before it.')
   }))
  }
  function reverse(){
@@ -85,7 +88,7 @@ function App(){
  }
  window.lab={pause:t.pause,open:x=>navigate(false,x.language,0,x,true),learn:n=>navigate(true,l,n),reset:()=>navigate(false,l,0)}
  useEffect(()=>{
-  if(!course&&p.source===example(l,11)){t.run(p,'preview');paused(true)}
+  if(!course&&!real&&p.source===example(l,11)){t.run(p,'preview');paused(true)}
   const pop=()=>{const r=readRoute();navigate(r.course,r.language,r.i)}
   const refresh=()=>changed(n=>n+1)
   const studio=document.getElementById('studio')!
@@ -133,9 +136,9 @@ function App(){
  <optgroup label="Pattern lab">{patterns.map((x,j)=><option value={100+j} key={x}>{x}</option>)}</optgroup></select><ChevronDown/></label>
  {pattern>=0&&<><label>Rows <select aria-label="Rows" value={rows} onChange={e=>setExample(pattern+100,+e.target.value)}>{[1,2,3,4,5,6].map(n=><option key={n}>{n}</option>)}</select></label><button onClick={reverse}>Reverse challenge</button></>}
  </>:<b>{topics[i]}</b>}
+ <select className="engineSelect" aria-label="Execution engine" value={engine} onChange={e=>{const value=e.target.value as Engine;t.clear();engineSet(value);info('');paused(false);learning.write('v3-mode',value)}}>
+ <option value="runtime">{runtimeLabel(l)}</option><option value="teaching">Teaching · limited</option></select>
  <div className="actions"><button title="Projects" aria-label="Projects" onClick={()=>openStudio(2)}><Bookmark/></button>
- {window.TRACE_API&&<button title="Line snapshots from the native debugger" onClick={()=>start('observe')}>Native trace</button>}
- {window.RUN_API&&<button onClick={()=>start('native')}>Native run</button>}
  <button className="run" onClick={()=>start('run')}><Play/>Run</button><button className="primary" onClick={()=>start()}><ScanLine/>Visualize</button>
  <button aria-label={expanded?'Exit focus':'Focus mode'} onClick={()=>expand(!expanded)}>{expanded?<Minimize2/>:<Maximize2/>}</button></div>
  </div>
@@ -153,15 +156,18 @@ function App(){
  <div className="sourceFoot"><button aria-expanded={input} onClick={()=>showInput(!input)}><TerminalSquare/>Input{p.input?' •':''}<ChevronDown/></button><span>{t.points.length?t.points.length+' breakpoint(s)':'Click line numbers for breakpoints'}</span></div>
  </section>
  <div className="divider" role="separator" aria-label="Resize panes" aria-valuenow={Math.round(split)} aria-orientation="vertical" tabIndex={0} onKeyDown={e=>{if(e.key.startsWith('Arrow')){e.stopPropagation();resize(Math.min(65,Math.max(26,split+(e.key==='ArrowLeft'?-2:2))))}}} onPointerDown={e=>e.currentTarget.setPointerCapture(e.pointerId)} onPointerMove={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId)){const r=e.currentTarget.parentElement!.getBoundingClientRect();resize(Math.max(26,Math.min(65,(e.clientX-r.left)/r.width*100)))}}}/>
- <Stage native={hint.startsWith('Debugger')} activeLine={lines[(t.s?.sourceLine||0)-1]||''} t={t} pattern={pattern>=0} grid={grid} setGrid={tile}/>
+ <Stage native={real} activeLine={lines[(t.s?.sourceLine||0)-1]||''} t={t} pattern={pattern>=0} grid={grid} setGrid={tile}/>
  </div>
  <Playback t={t} start={()=>start()}/>
- <footer><button onClick={()=>settings.current?.showModal()}><HelpCircle/>Teaching interpreter · syntax limits</button><span>{learning.warning||hint||previewLabel}</span><button onClick={()=>openStudio(4)}>Trace tutor</button><button onClick={()=>openStudio(1)}>Practice</button><button onClick={()=>openStudio(3)}>Compare</button></footer>
+ <footer><button onClick={()=>settings.current?.showModal()}><HelpCircle/>Runtime guide</button><span>{learning.warning||hint||previewLabel}</span><button onClick={()=>openStudio(4)}>Trace tutor</button><button onClick={()=>openStudio(1)}>Practice</button><button onClick={()=>openStudio(3)}>Compare</button></footer>
  </div></main>
  <dialog ref={settings} className="settings"><button aria-label="Close" onClick={()=>settings.current?.close()}><X/></button><h2>Workspace settings</h2>
  <label>Editor size · {font}px <input aria-label="Editor size" type="range" min="12" max="24" value={font} onChange={e=>scale(+e.target.value)}/></label>
  <label><input type="checkbox" checked={reduced} onChange={e=>{reduce(e.target.checked);learning.write('motion',String(e.target.checked))}}/> Reduce motion</label>
- <h3>Teaching interpreter</h3><p>Run and Visualize interpret a subset locally. Use initialized integers, simple strings, braced or indented conditions, loops, functions, recursion and arrays. Open Examples for supported forms. Memory shows logical values.</p><p>Use input() in Python, scanf("%d", &amp;x) in C or cin &gt;&gt; x in C++ with initialized integers. Java Scanner requires a configured native service.</p>
+ <h3>Real runtime</h3>
+ <p>Python uses CPython in a disposable WebAssembly worker. C and C++ use Clang and a WASI system library. The first run downloads the toolchain. Browser jobs have no network or host files. Python records frames and output. Browser Clang shows output writes only, which can be buffered.</p>
+ <p>{endpoint(false)?'Run uses the configured isolated service.':'Java requires a connected OpenJDK service.'} {endpoint(true)?'Debugger service configured.':'Detailed C, C++ and Java tracing needs the debugger service.'} No third-party packages are fetched at execution time.</p>
+ <h3>Teaching · limited</h3><p>This optional interpreter models basic syntax for extra expression animations. Use initialized integers, simple strings, braced or indented conditions, loops, functions, recursion and arrays. Open Examples for supported forms. Memory shows logical values.</p><p>Use input() in Python, scanf("%d", &amp;x) in C or cin &gt;&gt; x in C++ with initialized integers. Java Scanner requires a configured native service.</p>
  <p>Object definitions, imports, arbitrary libraries, native pointers, precise types, floats and block scope are outside this model. Unsupported programs may differ from native behavior. Up to 16,000 source characters, 2,000 events, 40 frames, 512 cells and 8,192 output characters per run. Three-second worker limit.</p>
  <h3>Shortcuts</h3><p>Ctrl / ⌘ Enter visualizes. Outside the editor, Space toggles play and arrows step. Escape leaves focus mode. Click a variable for its history or printed text for its origin.</p>
  {!course&&learning.read('previous:'+l)&&<button style={{float:'none'}} onClick={()=>{const old=learning.read('previous:'+l)!;settings.current?.close();navigate(false,l,0,{language:l,source:old,input:learning.read('previous:'+l+':input')||''})}}>Restore previous playground draft</button>}

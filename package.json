@@ -7,7 +7,9 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "node tests/engine.cjs && node tests/learning.cjs && node tests/trace.cjs",
-    "assets": "python3 scripts/runtime_assets.py"
+    "assets": "python3 scripts/runtime_assets.py",
+    "prebuild": "npm run assets",
+    "predev": "npm run assets"
   },
   "dependencies": {
     "react": "19.2.3",

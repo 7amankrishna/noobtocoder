@@ -106,24 +106,26 @@ export function Stage({t,pattern,grid,setGrid,activeLine,native}:{t:Trace;native
  {s&&<code className="mobileLine">{s.sourceLine}  {activeLine.trim()}</code>}
  <div className="stageTabs">{['Variables','Call stack','Memory'].map((name,i)=><button key={i} aria-pressed={view===i&&!grid} onClick={()=>{show(i);setGrid(false);inspect(null)}}>{name}</button>)}<button title="Toggle output grid" aria-label="Pattern grid" aria-pressed={grid} onClick={()=>{show(0);setGrid(!grid);inspect(null)}}><Grid2x2/>{pattern?'Pattern':'Grid'}</button></div>
  <div className="canvas">
- <div className="scope"><span><Layers/>{native?"Native · ":""}{frame?.name||'main'}</span>{s?.loops.map(l=><button key={l.id} onClick={()=>t.jump(events.find(e=>e.eventType==='iteration'&&e.loops.at(-1)?.id===l.id&&e.loops.at(-1)?.iteration===l.iteration)?.step||at)}>L{l.line} · Pass {l.iteration}{l.counter&&l.counter in values?' · '+l.counter+' = '+format(values[l.counter]):''}</button>)}</div>
+ <div className="scope"><span><Layers/>{native?"Runtime · ":""}{frame?.name||(native?'Output':'main')}</span>{s?.loops.map(l=><button key={l.id} onClick={()=>t.jump(events.find(e=>e.eventType==='iteration'&&e.loops.at(-1)?.id===l.id&&e.loops.at(-1)?.iteration===l.iteration)?.step||at)}>L{l.line} · Pass {l.iteration}{l.counter&&l.counter in values?' · '+l.counter+' = '+format(values[l.counter]):''}</button>)}</div>
  <div className="inventory">
- {grid?<Grid t={t}/>:view===1?<div className="frames">{s?[...s.stackFrames].reverse().map(f=><div key={f.id}><b>#{f.id} {f.name}</b><code>{JSON.stringify(f.vars)}</code></div>):'No active calls'}</div>:view===2?<div className="frames"><small>{native?'Debugger samples · & labels show addresses when available':'Logical values by scope · no physical addresses'}</small>{s?.stackFrames.map(f=><div key={f.id}><b>{f.name}</b>{Object.entries(f.vars).map(([k,v])=><button key={k} onClick={()=>inspect({name:k,id:f.id})}>{k} · {typeOf(v)} <ChevronRight/> {format(v)}</button>)}</div>)}</div>:<>
+ {grid?<Grid t={t}/>:view===1?<div className="frames">{s?[...s.stackFrames].reverse().map(f=><div key={f.id}><b>#{f.id} {f.name}</b><code>{JSON.stringify(f.vars)}</code></div>):'No active calls'}</div>:view===2?<div className="frames"><small>{native?'Debugger samples · & labels show addresses when available':'Logical values by scope · no physical addresses'}</small>{s?.stackFrames.map(f=><div key={f.id}><b>{f.name}</b>{Object.entries(f.vars).map(([k,v])=><button key={k} onClick={()=>inspect({name:k,id:f.id})}>{k} · {typeOf(v)} {f.refs?.[k]?'· ref '+f.refs[k]:''} <ChevronRight/> {format(v)}</button>)}</div>)}</div>:<>
  <Structure vars={values}/><Links vars={values}/>
  <div className="blocks">{Object.entries(values).map(([name,v])=><button className={'slot '+(hot===name||s?.access?.name===name?'hot':'')} data-variable={name} key={frame?.id+':'+name} title={'Inspect '+name+' history'} onClick={()=>{t.pause();inspect({name,id:frame!.id})}}>
  <span className="varhead">{name}<small>{typeOf(v)}</small></span>
  <span className="bigValue" key={format(v)}>{Array.isArray(v)?<Cells value={v} index={s?.access?.name===name?s.access.index:undefined}/>:format(v)}</span>
  {delta?.name===name&&delta?.previousValue!==undefined&&<small className="old">was {format(delta.previousValue)}</small>}
  </button>)}</div>
- {!Object.keys(values).length&&!s&&<div className="ready"><img src="/mark.svg" width="36" alt=""/><b>{t.busy?'Recording steps…':total?'Ready for the first step':'See your code in motion'}</b><span>{total?'Press play or step forward.':'Choose Visualize to follow each operation.'}</span></div>}
+ {!Object.keys(values).length&&!s&&!error&&!output&&<div className="ready"><img src="/mark.svg" width="36" alt=""/><b>{t.busy?t.phase:total?'Ready for the first step':'See your code in motion'}</b><span>{total?'Press play or step forward.':'Choose Visualize to follow each operation.'}</span></div>}
  {s&&<div key={at} className="operation">{operation}</div>}</>}
  </div>
  {history&&<aside className="history"><div><History/><b>{history.name} · changes</b><button onClick={()=>inspect(null)} aria-label="Close history"><X/></button></div>{typeof values[history.name]==='string'&&<Cells value={[...String(values[history.name])]}/>}<HistoryList t={t} {...history}/></aside>}
  </div>
  <div className={'explanation '+(error?'problem':'')}>
  <div><Lightbulb/><strong>What’s happening?</strong><select aria-label="Explanation level" value={level} onChange={e=>setLevel(+e.target.value)}>{['Beginner','Intermediate','Advanced'].map((x,i)=><option key={x} value={i}>{x}</option>)}</select></div>
- <p>{error?<>{error} {correction(error)}</>:s?<>{s.eventType==='update'&&previous?.operation&&level===0?previous.explanation+'. ':''}{explain(s,level)}</>:t.busy?'Recording the program in a separate worker.':total?'Start the trace to see the first instruction.':'Edit the code, then run it for output or visualize each step.'}</p>
+ <p>{error?<><span className="diagnostic">{error}</span> {!native&&correction(error)}</>:s?<>{s.eventType==='update'&&previous?.operation&&level===0?previous.explanation+'. ':''}{explain(s,level)}</>:t.busy?t.phase:total?'Start the trace to see the first instruction.':'Edit the code, then run it for output or visualize each step.'}</p>
  </div>
+ {t.data.notice&&<div className="traceNote">{t.data.notice}</div>}
+ {t.data.diagnostics&&t.data.diagnostics!==error&&<details className="traceNote"><summary>Standard error &amp; compiler warnings</summary><pre>{t.data.diagnostics}</pre></details>}
  <section className="console"><div className="consoleBar"><Printer/><b>Output</b>{next&&<button onClick={()=>{t.pause();setPredict(!predict)}}>Predict next print</button>}</div>
  {predict&&next?<form onSubmit={e=>{e.preventDefault();note(guess===next.stdoutDelta.replace(/\n$/,'')?'Correct!':'Actual text at line '+next.sourceLine+' is '+format(next.stdoutDelta))}}><input aria-label="Prediction" placeholder="Text before newline" value={guess} onChange={e=>answer(e.target.value)}/><button>Check</button><span>{feedback}</span></form>:
  <pre ref={tape} data-testid="output">{total?parts:output}</pre>}</section>

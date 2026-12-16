@@ -297,3 +297,8 @@ dialog::backdrop{background:#0d1612a6}
 .comparisons pre.answer{background:var(--pale);color:var(--green);max-height:6em;padding:8px 14px}
 
 .paperGrid span{animation-fill-mode:backwards}
+
+.engineSelect{border:1px solid var(--edge);max-width:220px;font-size:13px;padding:10px;color:var(--green)}
+.traceNote{padding:5px 16px;background:var(--pale);color:var(--green);font-size:12px;max-height:92px;overflow:auto}
+.traceNote pre,.diagnostic{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 var(--mono)}
+@media(max-width:800px){.engineSelect{max-width:100%;padding:6px 8px;font-size:12px}.panes{height:clamp(370px,calc(100dvh - 427px),750px)}}

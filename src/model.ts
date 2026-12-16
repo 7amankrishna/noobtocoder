@@ -1,8 +1,8 @@
 export const labels={python:'Python',java:'Java',c:'C',cpp:'C++'}
 export type Lang=keyof typeof labels
 export const languages=Object.keys(labels) as Lang[]
-export type Value=string|number|boolean|null|Value[]
-export interface Frame {id:number;name:string;vars:Record<string,Value>}
+export type Value=string|number|boolean|null|Value[]|{[key:string]:Value}
+export interface Frame {refs?:Record<string,string>;id:number;name:string;vars:Record<string,Value>}
 export interface Pass {id:number;line:number;counter?:string;iteration:number;frame:number}
 export interface Step {
  step:number;sourceLine:number;eventType:string;explanation:string;stackFrames:Frame[];stdoutDelta:string;loops:Pass[]
@@ -11,7 +11,7 @@ export interface Step {
  operation?:{a:Value;b:Value;op:string;result?:Value}
 }
 export interface Program{source:string;language:Lang;input:string;name?:string}
-export interface Recording{events:Step[];output:string;error:string}
+export interface Recording{notice?:string;diagnostics?:string;events:Step[];output:string;error:string}
 declare global {
  interface Window {
   catalog:{lesson:(l:Lang,i:number,p?:number,n?:number)=>string;lessons:string[][];patterns:string[];learning:{read:(k:string)=>string|null;write:(k:string,v:string)=>void;dirty:boolean;address:string;warning:string}}
@@ -22,7 +22,7 @@ declare global {
 }
 export const {lesson,lessons,patterns,learning}=window.catalog
 export const files={python:'main.py',java:'Main.java',cpp:'main.cpp',c:'main.c'}
-export function format(x:Value|undefined){return x===undefined?'—':typeof x==='string'?JSON.stringify(x):String(Array.isArray(x)?JSON.stringify(x):x)}
+export function format(x:Value|undefined){return x===undefined?'—':typeof x==='string'?JSON.stringify(x):String(typeof x==='object'?JSON.stringify(x):x)}
 export function typeOf(x:Value){return Array.isArray(x)?(x.some(Array.isArray)?'matrix':'array'):Number.isInteger(x)?'int':x===null?'null':typeof x}
 export const blank:Recording={events:[],output:'',error:''}
 export function indexTrace(events:Step[]){
@@ -30,7 +30,8 @@ export function indexTrace(events:Step[]){
  let output=''
  events.forEach((s,i)=>{
   if(s.stdoutDelta){prints.push({at:i+1,text:s.stdoutDelta,line:s.sourceLine});output+=s.stdoutDelta}
-  if(s.eventType==='iteration')passes.push({at:i+1,label:'L'+s.sourceLine+' · '+s.loops.map(l=>l.iteration).join(' / ')})
+  if(!s.sourceLine)return s.explanation
+ if(s.eventType==='iteration')passes.push({at:i+1,label:'L'+s.sourceLine+' · '+s.loops.map(l=>l.iteration).join(' / ')})
   ends.push(output.length);counts.push(prints.length)
  })
  return {prints,passes,ends,counts,output}
