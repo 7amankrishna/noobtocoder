@@ -15,6 +15,6 @@ Read SECURITY.md first. On a dedicated test host with Python 3.11+, Docker Compo
 
 For full tracing build the debugger image, enable ENABLE_NATIVE_TRACE=1 and set VITE_EXECUTION_ORIGIN as described in NATIVE.md. The optional native service has not been deployed or verified on a production host. See [native observer setup](NATIVE.md).
 
-## Phase 2
+## Firebase
 
-The guest studio is part of the static output. Optional cloud features require [CLOUD.md](CLOUD.md). Deploying the website does not provision Supabase. Serve over HTTPS for supported browser AI features.
+The guest studio is part of the static output. Optional cloud features require [CLOUD.md](CLOUD.md). Deploying the website does not provision Firebase or publish its Firestore rules. Serve over HTTPS for supported browser AI features.

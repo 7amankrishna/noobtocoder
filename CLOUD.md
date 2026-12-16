@@ -1,30 +1,40 @@
-# Enable email accounts and cloud saves
+# Firebase setup for CodeLens
 
-The default site works as a guest. Accounts are optional. Use a dedicated Supabase project you control. No application server or paid AI key is required for Phase 2.
+My learning uses Firebase Authentication and Cloud Firestore. Guest accounts need neither. The OpenJDK host is a separate service. Never put an admin key or a service account JSON file in this repository or the Vite environment.
 
-1. Apply [supabase/learning_spaces.sql](supabase/learning_spaces.sql) once in the project's SQL editor. The migration creates one private JSON workspace per user. Review the grants and row policies. Enable Data API access to the public schema. Never apply tests/permissions.sql to a real project.
-2. Enable email sign-in and new user signups in Authentication. In the Magic Link email template include the one-time code variable `{{ .Token }}` instead of a sign-in link. Configure delivery and abuse limits for your audience.
-3. Set window.LENS_CLOUD in [public/config.js](public/config.js) to your own HTTPS project URL with no trailing slash and the project publishable key, then redeploy the static site.
+## Production configuration
 
-```js
-window.LENS_CLOUD = {
-  url: 'https://YOURPROJECT.supabase.co',
-  key: 'sb_publishable_YOURKEY'
-}
+1. In [Firebase Console](https://console.firebase.google.com/) create or select a dedicated project. Register a Web app in Project settings. Keep the public apiKey, appId and projectId together.
+2. In Authentication enable Email/Password. Add the exact web domain to Authorized domains for password reset links. Choose a region for the default Firestore database and start with production rules.
+3. Deploy [firestore.rules](firestore.rules) to that database before enabling the frontend. In the console use Firestore Database → Rules → paste the file → Publish. Alternatively run `npx firebase-tools login` followed by `npx firebase-tools deploy --only firestore:rules --project YOUR_PROJECT_ID`. This replaces the rules for the selected database. Merge rules first if the database is shared.
+4. In Vercel project settings add VITE_FIREBASE_API_KEY, VITE_FIREBASE_APP_ID and VITE_FIREBASE_PROJECT_ID from that web app. Leave VITE_FIREBASE_EMULATOR unset. Rebuild the site. Firebase Hosting is unnecessary.
+5. Create two test accounts in separate browser profiles. In My learning → Account save a project and progress, reload the page, sign in again and verify both. Have the second account join the first account's test classroom. Test an assignment, submission, score, class board and password reset. Delete test data through the Firebase console when done.
+6. Monitor database operations, quotas and signups. Before opening enrollment to a real school, implement institution-specific access, deletion, abuse controls and consent. Use aliases and synthetic examples during evaluation.
+
+## Local development without a Firebase project
+
+Install Node 22, Java 21 for the Firestore emulator, and the regular build dependencies. In one terminal run
+```sh
+npx firebase-tools@14.22.0 emulators:start --project demo-codelens --only auth,firestore
+```
+In another terminal run
+```sh
+VITE_FIREBASE_EMULATOR=1 npm run dev -- --port 8000
+```
+Visit http://localhost:8000. Test mode requires a development build on localhost. It uses the demo project and loopback endpoints only. See the [Firebase CI job](.github/workflows/firebase.yml) for automated verification.
+
+## Saving and privacy
+
+The main app keeps sign-in in memory. A reload signs you out. Use Account → Save to cloud for progress, saved project copies, room links and practice history. Editor drafts and checkpoint edits are excluded. Reload cloud copy discards session changes. A transaction rejects stale saves. Save a local export before replacing work. To transfer guest or legacy progress, export first, sign in, restore the file and save. Existing Supabase accounts do not migrate automatically. The old integration is retained only for classic.html.
+
+Assignments, submissions, reviews and shared revisions save directly to Firestore. Each class owner is the teacher for that class. A random 32-character room code acts as a bearer invitation. Anyone with the code and an account can join. Keep it private. Classroom progress is separate from self-reported personal completion. The board is a live view of the latest explicitly published revision, without keystroke merging. It includes source, helpers, input and a step number. Visual review reruns code on explicit request. With nondeterministic programs a step can differ between runs.
+
+## First assignment
+
+In Python write `print(int(input()) * 2)`. In Classroom create a class, name the assignment and explain the task. Replace the sample cases with
+
+```json
+[{"input":"0\n","output":"0\n"},{"input":"-3\n","output":"-6\n"},{"input":"7\n","output":"14\n"}]
 ```
 
-Only the publishable key belongs here. Never add a service role, database password, secret API key or JWT signing key to this repository.
-
-4. In My learning → Account request a code, enter it and verify. Save a project copy in Projects, mark a lesson complete, then use Save to cloud in Account. Sign in again in a separate browser and verify both. Repeat with another account and confirm the first workspace is inaccessible. Test stale revisions in two tabs.
-5. Before public rollout, review the project's email policies, request quotas, data retention, backups, deletion procedure and allowed web origins. The pilot does not manage account deletion. Deleting the auth user through administration cascades to their workspace.
-
-## Data lifecycle
-
-Guest work is stored locally. Signed-in drafts and credentials stay in tab memory and expire on reload. Saved copies include source and standard input, so avoid secrets. Explicit cloud saves include up to 20 saved copies, learning goal, progress and attempts. The server rejects payloads over 1.5 MB. Progress is self-reported and unsuitable for grading. The client loads a revision, then uses a conditional write. If another tab saves first, export local changes before reloading. Import replaces the selected workspace after confirmation. There is no automatic merge. Sign in again on expiry. Export before closing a session with unsaved work.
-
-## References
-
-- [Email OTP](https://supabase.com/docs/guides/auth/auth-email-passwordless)
-- [Data API](https://supabase.com/docs/guides/api)
-- [Row-level security](https://supabase.com/docs/guides/database/postgres/row-level-security)
-- [Browser Prompt API](https://developer.chrome.com/docs/ai/prompt-api)
+Students open the starter, edit it and return to Classroom → Recent rooms to test and submit. Teachers refresh the class and select the assignment to retest submissions, inspect each program and record scores. Cases are visible. The score is teacher-entered, and a new submission invalidates the previous revision for aggregate scoring.

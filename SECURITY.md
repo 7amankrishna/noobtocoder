@@ -1,3 +1,9 @@
+# Phase 3 boundaries
+
+Read [Firebase setup](CLOUD.md). The classroom is designed for small invited groups, with self-service room creation and no institution-level teacher verification. Codes are private invitations. No automatic program execution on opening a shared file. Shared code and checks are untrusted. Students cannot write reviews. Test outputs and self-marked progress are not credentials. Limit sharing to nonsensitive programs. The rules do not include automatic deletion, revocation workflows, quota protection or school identity checks.
+
+Helpers are limited to six flat filenames with language-specific extensions. The total source budget remains 16,000 bytes and HTTP jobs also have the request envelope limit. Modules run inside the same disposable environment as the entry point. The browser exposes no host directory. Use only controlled fixtures in CI.
+
 # Security boundaries
 
 ## Browser runtime

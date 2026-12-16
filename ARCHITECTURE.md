@@ -1,3 +1,9 @@
+# Phase 3 application
+
+The Vite app mounts the roadmap and classroom in a separate React root inside My learning. Both are lazy chunks. The roadmap combines course.ts with labs.json and stores stable IDs independent of visual ordering. The editor and grading flows call the same runtime selector. A room owner authors visible tests. Student-side results are advisory. A teacher can rerun the submitted source before scoring. The board subscribes to the latest published revision while open. Switches between rooms or tabs release the listener.
+
+Firebase Auth uses an in-memory session. Firestore stores profiles/{uid}, rooms/{id}, rooms/{id}/members/{uid}, rooms/{id}/tasks/{task}, its answers/{uid} and reviews/{uid}, and rooms/{id}/board/shared. Versioned documents use JSON body strings with integer revisions. Transactions check the expected version. Queries are scoped to a known room and the teacher alone can enumerate answers or the roster. Read [CLOUD.md](CLOUD.md) before use.
+
 # Runtime architecture
 
 The editor calls useTrace → submit → either a single-use WASI worker, the configured HTTP host or the explicitly selected teaching worker. Native compilation happens only inside a disposable job. server/adapters.py supplies the toolchain manifest. Python shares server/tracing/pytrace.py between both targets. JDI and GDB are server-only. Browser Clang links against a WASI sysroot with compiler builtins and libc++.

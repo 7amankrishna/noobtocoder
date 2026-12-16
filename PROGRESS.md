@@ -1,3 +1,7 @@
+# Phase 3 status
+
+My learning offers 196 program entries across four languages. The 92 added programs have 148 native output checks. Firebase Auth and Firestore run against the demo emulators in CI. The production app remains in guest mode until configured. The independent OpenJDK host remains deferred.
+
 # V3 status
 
 Runtime is now the workspace default. [Public browser checks](https://github.com/7amankrishna/noobtocoder/actions/runs/49701110002) cover Python, C and C++ and confirm an explicit service requirement for Java. [Sandbox checks](https://github.com/7amankrishna/noobtocoder/actions/runs/49700858402) exercise all four languages over HTTP with gVisor on a disposable VM. Java and GDB need a real protected host for public use. Remaining work includes provisioning, operational monitoring, wider library coverage and richer native observers. No public worker or account backend was provisioned by these checks.

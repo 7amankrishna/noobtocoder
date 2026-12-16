@@ -12,7 +12,7 @@ Use Node 22.12+, npm and Python 3.11+ with build-time access to GitHub. Install 
 - Click a variable for its value history. Click printed text to return to the step that emitted it. Grid marks spaces and newline operations. Try the pattern presets and reverse challenge in Examples.
 - **Learn Programming** at `/#/learn/python/0` provides 26 labs per language with prediction, replay, edits, assignments and transfer. Compare languages runs the original examples in separate workers. See [coverage](COVERAGE.md) for unfinished topics.
 - Mobile layouts switch between code and trace by tab or horizontal swipe. The current line appears above the trace. Settings include editor size and reduced motion. The diagonal arrows toggle focus mode.
-- **My learning** provides paths, 12 practice tasks, projects, comparisons, achievements, trace guidance, optional local AI, export and cloud accounts. Guest work stays on this device. Explicit cloud sync requires [Supabase configuration](CLOUD.md). Classic drafts are still available at /classic.html.
+- **My learning** provides paths, 12 practice tasks, projects, comparisons, achievements, trace guidance, optional local AI, export and cloud accounts. Guest work stays on this device. Choose Path for 49 programs per language in seven stages, including 16 specialist examples and seven editable function checkpoints with three cases each. Use + File in Syntax in Action for Python modules, Java helper classes, C headers and C++ headers. [Firebase setup](CLOUD.md) enables account sync and Classroom. Classic drafts are still available at /classic.html.
 
 ## Execution boundaries
 
@@ -25,7 +25,7 @@ Run and Visualize default to real runtimes. Both use the same local toolchain un
 | C | Clang C11 WASI, output writes only | GCC 12 C17 and GDB |
 | C++ | Clang C++17 WASI, output writes only | G++ 12 C++20 and GDB |
 
-WASI targets a 32-bit sandbox. Standard library coverage differs from Linux, particularly OS services, threads, extensions and C++ exceptions. No live package installs. Buffered output may arrive in one write. Each first run downloads its toolchain. Modern WebAssembly and DecompressionStream support are required.
+WASI targets a 32-bit sandbox. Standard library coverage differs from Linux, particularly OS services, threads, extensions and C++ exceptions. No live package installs. Buffered output may arrive in one write. Each first run downloads its toolchain. Tracing focuses on the entry file. Modern WebAssembly and DecompressionStream support are required.
 
 **Teaching · limited** is optional for step-by-step expression models. Classic, practice checks, comparison and reverse-pattern targets use this subset. They cannot validate arbitrary syntax. See the [audit](RUNTIME_AUDIT.md), [deployment](NATIVE.md) and [security boundaries](SECURITY.md).
 

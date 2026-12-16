@@ -1,3 +1,10 @@
+# Phase 3 verification
+
+- [Curriculum output](https://github.com/7amankrishna/noobtocoder/actions/runs/49706873913) validates the 64 specialist examples and 84 input cases for 28 function exercises in Linux containers. No claims of full library parity across WASI and Linux.
+- [Multi-file examples](https://github.com/7amankrishna/noobtocoder/actions/runs/49705393688) verify execution and tracing with a helper file in each language.
+- [Classroom integration](https://github.com/7amankrishna/noobtocoder/actions/runs/49706474639) uses the Auth and Firestore emulators. It checks ownership and cross-student access, teacher review, board updates, revision conflicts and cloud save/reload using isolated browser sessions.
+- Run tests/roadmap.spec.js in Playwright for 390px and 1366px layouts, progress restoration, checkpoint mismatches and browser helper imports. See .github/workflows/public-runtime.yml for the production smoke command.
+
 # V3 verification
 
 - [Production browser tests](https://github.com/7amankrishna/noobtocoder/actions/runs/49701110002) exercise the deployed Vercel origin. The Python Dijkstra test changes a weight and verifies the new distance and the dictionary during a previous iteration. Browser C/C++ traces assert output-only capability.

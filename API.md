@@ -1,3 +1,9 @@
+# Phase 3 additions
+
+The program payload accepts an optional files map, for example `{"language":"python","source":"from calc import answer\\nprint(answer())","input":"","files":{"calc.py":"def answer(): return 42"}}`. Up to six helper files, with ASCII names beginning with a letter, a stem of 39 characters or fewer, no directories and no main.*. Use .py, .java, .h or .hpp for Python, Java, C or C++ respectively. C and C++ support header inclusion, not separate translation units. Only the entry file offers reliable line navigation. Use Runtime mode. A previously deployed worker must be upgraded before sending multi-file requests.
+
+Profiles now include room IDs and saved projects can carry the same files map. See ARCHITECTURE.md for Firestore paths. Assignment cases consist of one to six objects with input and output strings. They compare stdout exactly including final newlines.
+
 # V3 execution contract
 
 src/runtime.ts accepts a Program {language,source,input}, an operation (run or trace), an engine, a cancellation signal and a progress callback. Browser jobs return {output,stderr,error,exitCode,writes?} after optional phase messages. Workers are terminated after each result or abort. src/native.ts normalizes observations to Recording {events,output,error,diagnostics?,notice?}. A step with sourceLine 0 is an unattributed write. Never highlight a line for it.
