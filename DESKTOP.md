@@ -18,3 +18,11 @@ Teachers start with code in the lab, then create or open a class, post a resourc
 ## Browser checks
 
 Serve the production build at localhost port 8000. Run `npx playwright test tests/desktop.spec.js` to check 820, 1024, 1440 and 1920 pixel widths. The separate Firebase test in [MOBILE.md](MOBILE.md) exercises both phone and desktop sizes. Emulator-only tests require the local development server.
+
+## Desktop controls
+
+Click the logo inside the navigation rail to expand or collapse it. Ctrl or Command + K searches commands and lessons. Ctrl or Command + S saves the active draft. The Projects tool saves named copies. Use Function Explorer to change integer arguments or text, run locally and open generated source in the lab.
+
+Data structures starts empty. Insert distinct integers to build a linked list, stack, queue, binary search tree, hash table or undirected graph. In Graph, enter two existing keys to toggle their edge. BFS traverses the selected component. Previous and Next replay operation history. A new operation after rewinding replaces later history. Switching structures resets this exercise.
+
+The packaged build contains the Java and WASI assets in dist. Source builds recreate them in public. The included classroom tests use Firebase emulators. Production browser checks in tests/atelier.spec.js, tests/functions.spec.js, tests/structures.spec.js and tests/desktop.spec.js expect the app on localhost port 8000 and a Playwright Chromium installation.

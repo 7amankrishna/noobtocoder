@@ -106,7 +106,7 @@
  function projects(){
   const s=state()
   desk.innerHTML='<h3>Save the current editor</h3><p>Each save creates a separate copy with its input. '+(learning.address?'Use Account → Save to cloud to sync.':'Guest copies stay on this device.')+'</p><label for="projectName">Project name</label><input id="projectName" maxlength="60"><button class="accent" id="addProject">Save copy</button><p>'+s.projects.length+' / 20 saved</p>'+
-   s.projects.map((p,i)=>'<div class="row listrow"><b>'+esc(p.name)+'</b><small>'+p.language+' · '+new Date(p.time).toLocaleDateString()+'</small><span class="fill"></span><button data-open="'+i+'">Open</button><button data-diff="'+i+'">Compare</button><button data-delete="'+i+'">Delete</button></div>').join('')
+   s.projects.map((p,i)=>'<div class="row listrow"><b>'+esc(p.name)+'</b><small>'+p.language+' · '+(1+Object.keys(p.files||{}).length)+' file(s) · '+new Date(p.time).toLocaleDateString()+'</small><span class="fill"></span><button data-open="'+i+'">Open</button><button data-rename="'+i+'">Rename</button><button data-diff="'+i+'">Compare</button><button data-delete="'+i+'">Delete</button></div>').join('')
   if(s.projects.length){
    const search=document.createElement('input')
    search.type='search';search.placeholder='Search projects or languages';search.setAttribute('aria-label',search.placeholder)
@@ -123,6 +123,12 @@
    s.projects.unshift({name,files:window.currentProgram?.files||{},language:lang.value,source:code.value,input:$('input').value,time:Date.now()})
    projects();notify('Copy added.');update()
   }
+  desk.querySelectorAll('[data-rename]').forEach(b=>b.onclick=()=>{
+   const p=s.projects[b.dataset.rename],name=prompt('Project name',p.name)?.trim()
+   if(!name)return
+   if(name.length>60)return notify('Use up to 60 characters.')
+   p.name=name;update();projects()
+  })
   desk.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openSource(s.projects[b.dataset.open]))
   desk.querySelectorAll('[data-diff]').forEach(b=>b.onclick=()=>{show(3);$('baseline').value=b.dataset.diff;$('baseline').onchange()})
   desk.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>{if(confirm('Delete this saved copy?')){s.projects.splice(+b.dataset.delete,1);update();projects()}})

@@ -1,5 +1,7 @@
 # CodeLens V3
 
+[Desktop guide](DESKTOP.md) · [Classroom setup](MOBILE.md)
+
 [Open Syntax in Action](https://noobtocoder.vercel.app/#/syntax/python) · [Learn Programming](https://noobtocoder.vercel.app/#/learn/python/0)
 
 Follow your own program through the editor, the values it changes and the text it prints. Choose **Python → Examples → Dijkstra · heapq** and press **Visualize**. Jump to the end for the shortest distances, then use Previous iteration to inspect `dist`. Change the B → D weight from 5 to 1. The distance to D drops from 8 to 4.
@@ -21,7 +23,7 @@ Run and Visualize default to real runtimes. Both use the same local toolchain un
 | Language | Static site | Configured isolated service |
 | --- | --- | --- |
 | Python | CPython 3.13 WASI, line and frame snapshots, loop passes, text output | CPython 3.11 with the same observer |
-| Java | Requires the execution service | OpenJDK 17, javac and JDI |
+| Java | Browser javac and TeaVM with WebAssembly GC | OpenJDK 17, javac and JDI |
 | C | Clang C11 WASI, output writes only | GCC 12 C17 and GDB |
 | C++ | Clang C++17 WASI, output writes only | G++ 12 C++20 and GDB |
 

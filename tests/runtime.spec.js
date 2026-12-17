@@ -17,7 +17,7 @@ test('real runtime suite',async({page})=>{
   await page.getByLabel('Language',{exact:true}).selectOption(language)
   await fill(page,source)
   const input=page.getByLabel('Standard input')
-  if(!await input.isVisible())await page.locator('.sourceFoot button').click()
+  if(!await input.isVisible())await page.locator('.sourceFoot button[aria-expanded]').click()
   await input.fill(stdin)
   await page.getByRole('button',{name:'Run',exact:true}).click()
   await expect.poll(async()=>await page.getByTestId('output').textContent()||await page.locator('.problem').textContent({timeout:200}).catch(()=>''),{timeout:40000}).toBe(want)

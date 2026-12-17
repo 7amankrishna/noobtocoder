@@ -81,7 +81,7 @@ function flow(s:Step,speed:number){
  anim.onfinish=()=>chip.remove()
  return ()=>{anim.cancel();arrival?.cancel();chip.remove()}
 }
-export function Stage({t,pattern,grid,setGrid,activeLine,native}:{t:Trace;native:boolean;activeLine:string;pattern:boolean;grid:boolean;setGrid:(b:boolean)=>void}){
+export function Stage({source,walk,t,pattern,grid,setGrid,activeLine,native}:{source:string;walk:()=>void;t:Trace;native:boolean;activeLine:string;pattern:boolean;grid:boolean;setGrid:(b:boolean)=>void}){
  const {s,at,events,total,index,output}=t
  const [view,show]=useState(0),[level,setLevel]=useState(0),[history,inspect]=useState<{id:number;name:string}|null>(null)
  const frame=s?.stackFrames.at(-1),values=frame?.vars||{},op=s?.operation,hot=s?.variable?.name||s?.access?.name||s?.from
@@ -99,30 +99,37 @@ export function Stage({t,pattern,grid,setGrid,activeLine,native}:{t:Trace;native
   if(forward&&s)return flow(s,t.speed)
  },[at,events])
  const delta=s?.variable
+ const pass=s?.loops.at(-1)
+ const match=pass&&source.split('\n')[pass.line-1]?.match(/^\s*for\s+(\w+)\s+in\s+(\w+)\s*:/)
+ const list=match&&values[match[2]]
+ const position=pass&&match&&Array.isArray(list)&&list[pass.iteration-1]===values[match[1]]?pass.iteration-1:undefined
+ const plus=activeLine.trim().match(/^(\w+)\s*\+=\s*(\w+)$/)
+ const before=delta?.previousValue,term=plus&&values[plus[2]]
+ const sum=plus&&delta?.name===plus[1]&&typeof before==='number'&&typeof term==='number'&&before+term===delta.currentValue
  const count=index.counts[at]??0
  const parts=useMemo(()=>index.prints.slice(0,count).map(p=><span key={p.at} role="button" tabIndex={0} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();t.jump(p.at)}}} data-origin={p.at} title={(p.line?'Jump to line '+p.line+', step ':'Jump to output step ')+p.at} onClick={()=>t.jump(p.at)}>{p.text}</span>),[index,count])
- const operation=op?<>{format(op.a)} {op.op} {format(op.b)} <ArrowRight/> <b>{format(op.result)}</b></>:delta?<>{delta.name} ← <b>{format(delta.currentValue)}</b></>:s?.eventType==='output'?<>print <ArrowRight/> <b>{format(s.stdoutDelta)}</b></>:s?.explanation
+ const operation=sum?<>{before} + {term} <ArrowRight/> <b>{format(delta?.currentValue)}</b></>:op?<>{format(op.a)} {op.op} {format(op.b)} <ArrowRight/> <b>{format(op.result)}</b></>:delta?<>{delta.name} ← <b>{format(delta.currentValue)}</b></>:s?.eventType==='output'?<>print <ArrowRight/> <b>{format(s.stdoutDelta)}</b></>:s?.explanation
  return <section className="stage">
  {!!s?.sourceLine&&<code className="mobileLine">{s.sourceLine}  {activeLine.trim()}</code>}
  <div className="stageTabs">{['Variables','Call stack','Memory'].map((name,i)=><button key={i} aria-pressed={view===i&&!grid} onClick={()=>{show(i);setGrid(false);inspect(null)}}>{name}</button>)}<button title="Toggle output grid" aria-label="Pattern grid" aria-pressed={grid} onClick={()=>{show(0);setGrid(!grid);inspect(null)}}><Grid2x2/>{pattern?'Pattern':'Grid'}</button></div>
  <div className="canvas">
  <div className="scope"><span><Layers/>{native?"Runtime · ":""}{frame?.name||(native?'Output':'main')}</span>{s?.loops.map(l=><button key={l.id} onClick={()=>t.jump(events.find(e=>e.eventType==='iteration'&&e.loops.at(-1)?.id===l.id&&e.loops.at(-1)?.iteration===l.iteration)?.step||at)}>L{l.line} · Pass {l.iteration}{l.counter&&l.counter in values?' · '+l.counter+' = '+format(values[l.counter]):''}</button>)}</div>
  <div className="inventory">
- {grid?<Grid t={t}/>:view===1?<div className="frames">{s?[...s.stackFrames].reverse().map(f=><div key={f.id}><b>#{f.id} {f.name}</b><code>{JSON.stringify(f.vars)}</code></div>):'No active calls'}</div>:view===2?<div className="frames"><small>{native?'Debugger samples · & labels show addresses when available':'Logical values by scope · no physical addresses'}</small>{s?.stackFrames.map(f=><div key={f.id}><b>{f.name}</b>{Object.entries(f.vars).map(([k,v])=><button key={k} onClick={()=>inspect({name:k,id:f.id})}>{k} · {f.types?.[k]||typeOf(v)} {f.refs?.[k]?'· ref '+f.refs[k]:''} <ChevronRight/> {format(v)}</button>)}</div>)}</div>:<>
- <Structure vars={values}/><Links vars={values}/>
+ {grid?<Grid t={t}/>:view===1?<div className="frames">{s?[...s.stackFrames].reverse().map(f=><div key={f.id}><b>#{f.id} {f.name}</b><code>{JSON.stringify(f.vars)}</code></div>):'No active calls'}</div>:view===2?<Memory frames={s?.stackFrames||[]} native={native} inspect={(name,id)=>{t.pause();inspect({name,id})}}/>:<>
+ <Weighted frames={s?.stackFrames||[]}/><Structure vars={values}/><Links vars={values}/>
  <div className="blocks">{Object.entries(values).map(([name,v])=><button className={'slot '+(hot===name||s?.access?.name===name?'hot':'')} data-variable={name} key={frame?.id+':'+name} title={'Inspect '+name+' history'} onClick={()=>{t.pause();inspect({name,id:frame!.id})}}>
  <span className="varhead">{name}<small>{frame?.types?.[name]||typeOf(v)}</small></span>
- <span className="bigValue" key={format(v)}>{Array.isArray(v)?<Cells value={v} index={s?.access?.name===name?s.access.index:undefined}/>:format(v)}</span>
+ <span className="bigValue" key={format(v)}>{Array.isArray(v)?<Cells value={v} index={s?.access?.name===name?s.access.index:match?.[2]===name?position:undefined}/>:format(v)}</span>
  {delta?.name===name&&delta?.previousValue!==undefined&&<small className="old">was {format(delta.previousValue)}</small>}
  </button>)}</div>
- {!Object.keys(values).length&&!s&&!error&&!output&&<div className="ready"><img src="/mark.svg" width="36" alt=""/><b>{t.busy?t.phase:total?'Ready for the first step':'See your code in motion'}</b><span>{total?'Press play or step forward.':'Choose Visualize to follow each operation.'}</span></div>}
- {s&&<div key={at} className="operation">{operation}</div>}</>}
+ {!Object.keys(values).length&&!s&&!error&&!output&&<div className="ready"><img src="/mark.svg" width="36" alt=""/><b>{t.busy?t.phase:total?'Ready for the first step':'See your code in motion'}</b><span>{total?'Press play or step forward.':'Choose Visualize to follow each operation.'}</span>{!total&&!t.busy&&<button className="tryLoop" onClick={walk}>Explore a Python loop <ArrowRight/></button>}</div>}
+ {s&&<div key={at} className="operation">{operation}{sum&&<small>Store the result in {delta?.name}</small>}</div>}</>}
  </div>
  {history&&<aside className="history"><div><History/><b>{history.name} · changes</b><button onClick={()=>inspect(null)} aria-label="Close history"><X/></button></div>{typeof values[history.name]==='string'&&<Cells value={[...String(values[history.name])]}/>}<HistoryList t={t} {...history}/></aside>}
  </div>
  <div className={'explanation '+(error?'problem':'')}>
  <div><Lightbulb/><strong>What’s happening?</strong><select aria-label="Explanation level" value={level} onChange={e=>setLevel(+e.target.value)}>{['Beginner','Intermediate','Advanced'].map((x,i)=><option key={x} value={i}>{x}</option>)}</select></div>
- <p>{error?<><span className="diagnostic">{error}</span> {!native&&correction(error)}</>:s?<>{s.eventType==='update'&&previous?.operation&&level===0?previous.explanation+'. ':''}{explain(s,level)}</>:t.busy?t.phase:total?'Start the trace to see the first instruction.':'Edit the code, then run it for output or visualize each step.'}</p>
+ <p>{error?<><span className="diagnostic">{error}</span> {correction(error)}</>:s?<>{s.eventType==='update'&&previous?.operation&&level===0?previous.explanation+'. ':''}{explain(s,level)}</>:t.busy?t.phase:total?'Start the trace to see the first instruction.':'Edit the code, then run it for output or visualize each step.'}</p>
  </div>
  {t.data.notice&&<div className="traceNote">{t.data.notice}</div>}
  {t.data.diagnostics&&t.data.diagnostics!==error&&<details className="traceNote"><summary>Standard error &amp; compiler warnings</summary><pre>{t.data.diagnostics}</pre></details>}
@@ -130,4 +137,44 @@ export function Stage({t,pattern,grid,setGrid,activeLine,native}:{t:Trace;native
  {predict&&next?<form onSubmit={e=>{e.preventDefault();note(guess===next.stdoutDelta.replace(/\n$/,'')?'Correct!':(next.sourceLine?'Actual text at line '+next.sourceLine+' is ':'Actual text is ')+format(next.stdoutDelta))}}><input aria-label="Prediction" placeholder="Text before newline" value={guess} onChange={e=>answer(e.target.value)}/><button>Check</button><span>{feedback}</span></form>:
  <pre ref={tape} data-testid="output">{total?parts:output}</pre>}</section>
  </section>
+}
+
+
+function Weighted({frames}:{frames:Frame[]}){
+ const {graph,dist,node,heap}=Object.assign(Object.create(null),...frames.map(f=>f.vars))
+ if(!graph||!dist||typeof graph!=='object'||typeof dist!=='object'||Array.isArray(graph))return null
+ const names=Object.keys(graph)
+ if(names.length<2||names.length>7||names.some(k=>k.length>3||!Array.isArray(graph[k])||!(k in dist)))return null
+ const points=names.map((_,i)=>[158-123*Math.cos(i*2*Math.PI/names.length),90-66*Math.sin(i*2*Math.PI/names.length)])
+ const edges:[number,number,number][]=[]
+ for(const [i,k] of names.entries()){
+  for(const pair of graph[k]){
+   if(!Array.isArray(pair)||typeof pair[1]!=='number')return null
+   const j=names.indexOf(pair[0])
+   if(j<0||!graph[pair[0]].some((v:Value)=>Array.isArray(v)&&v[0]===k&&v[1]===pair[1]))return null
+   if(j>i)edges.push([i,j,pair[1]])
+  }
+ }
+ return <div className="weighted"><svg viewBox="0 0 316 180" aria-label="Weighted graph">{edges.map(([i,j,w],k)=>{
+  const [x,y]=points[i],[a,b]=points[j]
+  return <g key={k}><path d={'M'+x+' '+y+'L'+a+' '+b} stroke="currentColor"/><text x={(x+a)/2} y={(y+b)/2+4}>{w}</text></g>
+ })}{points.map(([x,y],i)=><g key={i}><circle cx={x} cy={y} r={18} stroke="currentColor" fill={names[i]===node?'#B49A65':'var(--pale)'}/><text x={x} y={y+5}>{names[i]}</text></g>)}</svg><div><b>Distance</b>{names.map(k=><code key={k}>{k} → {format(dist[k])}</code>)}<small>Heap · {format(heap)}</small></div></div>
+}
+
+function Memory({frames,native,inspect}:{frames:Frame[];native:boolean;inspect:(name:string,id:number)=>void}){
+ const objects=new Map<string,{value:Value;names:string[]}>()
+ for(const f of frames)for(const [name,value] of Object.entries(f.vars)){
+  const ref=f.refs?.[name]
+  if(!ref)continue
+  if(!objects.has(ref))objects.set(ref,{value,names:[]})
+  objects.get(ref)!.names.push(name)
+ }
+ return <div className="frames memoryMap">
+ <small>{native?'Debugger samples · reference IDs identify objects in this run. Only & labels denote observed addresses.':'Logical values by scope · no physical addresses'}</small>
+ {!frames.length&&<p>Visualize a program to inspect recorded frames.</p>}
+ {frames.slice().reverse().map(f=><div key={f.id}><strong>Frame {f.id} · {f.name}</strong>
+ {Object.entries(f.vars).map(([name,v])=><button key={name} onClick={()=>inspect(name,f.id)}><code>{name}</code><small>{f.types?.[name]||typeOf(v)}</small><ArrowRight/><code>{f.refs?.[name]?'ref '+f.refs[name]:format(v)}</code></button>)}</div>)}
+ {objects.size>0&&<strong>Referenced objects</strong>}
+ {[...objects].map(([ref,o])=><div key={ref}><small>ref {ref} · {o.names.join(', ')}</small>{Array.isArray(o.value)?<Cells value={o.value}/>:<code>{format(o.value)}</code>}</div>)}
+ </div>
 }

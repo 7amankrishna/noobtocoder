@@ -1,9 +1,9 @@
 const {test,expect}=require('@playwright/test')
 const url=process.env.LENS_TEST_URL||'http://localhost:8000/'
-for(const width of [820,1024,1440,1920])test('desktop workflow '+width,async({page})=>{
+for(const width of [820,1024,1280,1366,1440,1920,2560,3440])test('desktop workflow '+width,async({page})=>{
  const errors=[]
  page.on('pageerror',e=>errors.push(e.message))
- await page.setViewportSize({width,height:width<1400?768:960})
+ await page.setViewportSize({width,height:width===1280?720:width<1400?768:width===1440?900:width===1920?1080:1440})
  const click=name=>page.getByRole('button',{name,exact:true}).click()
  const fits=async()=>expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)
  await page.goto(url+'#/welcome')

@@ -47,8 +47,8 @@ function Desk({program,step}:{program:Program;step:number}){
  const [room,setRoom]=useState<Room>(),[id,setID]=useState(''),[name,title]=useState(''),[alias,rename]=useState('')
  const [notice,say]=useState(''),[busy,lock]=useState(false),[tasks,assign]=useState<Task[]>([]),[active,select]=useState('')
  const [roster,students]=useState<Record<string,string>>({}),[answers,collect]=useState<Answer[]>([]),[grades,grade]=useState<Record<string,Grade>>({})
- const [description,describe]=useState(''),[cases,tests]=useState(JSON.stringify([{input:'',output:'42\n'}],null,2))
- const [board,publish]=useState<Answer>(),[result,report]=useState(''),[selected,pick]=useState('')
+ const [description,describe]=useState(''),[cases,tests]=useState('[]')
+ const [board,publish]=useState<Answer>(),[result,report]=useState<{input:string;output:string;actual:string;ok:boolean;error:string;ms:number}[]>([]),[selected,pick]=useState('')
  const abort=useRef<AbortController|null>(null)
  const base='rooms/'+id,teacher=room?.owner===user,task=tasks.find(t=>t.id===active),path=base+'/tasks/'+active
  useEffect(()=>{if(target){classTarget.current=undefined;act(()=>open(target.room))}},[])
@@ -105,7 +105,7 @@ function Desk({program,step}:{program:Program;step:number}){
   display([]);post('');resource('')
   await updates(root).catch(()=>say('Class updates unavailable. Check your connection and Firestore rules.'))
   setID(key);setRoom({title:String(data.title),owner:String(data.owner),alias:member?.alias||'Teacher'})
-  search('');find('');assign(rows);select('');collect([]);grade({});title('');report('')
+  search('');find('');assign(rows);select('');collect([]);grade({});title('');report([])
  }
  async function loadTask(k:string,who=''){
   const ref=base+'/tasks/'+k
@@ -118,7 +118,7 @@ function Desk({program,step}:{program:Program;step:number}){
    try{return [{...packet(data.body),id:key,version:data.version}]}catch{say('Skipped an invalid submission.');return []}
   })
   grade(Object.fromEntries((await entries('reviews')).map(({key,data})=>[key,{...JSON.parse(data.body),version:data.version}])))
-  collect(entriesA);pick(who||entriesA[0]?.id||'');select(k);report('')
+  collect(entriesA);pick(who||entriesA[0]?.id||'');select(k);report([])
  }
  async function check(p:Program){
   if(!task||!allowSend(false))return
@@ -126,10 +126,11 @@ function Desk({program,step}:{program:Program;step:number}){
   for(const [i,c] of task.cases.entries()){
    if(controller.signal.aborted)break
    say('Running case '+(i+1))
+   const started=performance.now()
    const r=await submit({...p,input:c.input},'run','runtime',controller.signal,()=>{})
    const ok=!r.error&&r.output===c.output
-   lines.push(('Case '+(i+1)+(ok?' passed':' failed')+'\nInput    '+JSON.stringify(c.input)+'\nExpected '+JSON.stringify(c.output)+'\nActual   '+JSON.stringify(r.output)+(r.error?'\n'+r.error:'')).slice(0,1200))
-   report(lines.join('\n'))
+   lines.push({...c,ok,actual:r.output,error:r.error,ms:Math.round(performance.now()-started)})
+   report([...lines])
    if(r.error)break
   }
   say('Checks are for practice. The teacher records the assessment.')
@@ -184,16 +185,16 @@ function Desk({program,step}:{program:Program;step:number}){
   tip('Start the total at zero. Add a number only when it is greater than zero.')
   tests(JSON.stringify([{input:'4 -1 7',output:'11\n'},{input:'0',output:'0\n'},{input:'-9 -2',output:'0\n'}],null,2))
  }}>Use positive sum exercise</button>
- <label>Test cases (JSON)<textarea value={cases} onChange={e=>tests(e.target.value)}/></label>
+ <label>Test cases (JSON) · 1–6 pairs of input and output strings<textarea value={cases} onChange={e=>tests(e.target.value)}/></label>
  <button disabled={!name.trim()||!description.trim()||!program.source} onClick={()=>act(async()=>{
   const key=crypto.randomUUID()
   await write(base+'/tasks/'+key,{title:name,description,hint,due:due?new Date(due).toISOString():'',starter:valid(program),cases:parseCases(cases)})
-  await open(id);tip('');deadline('');describe('');await loadTask(key)
+  await open(id);tip('');deadline('');describe('');tests("[]");await loadTask(key)
  })}>Assign to class</button></section>}
  <section className="submissions"><h3>Assignments</h3>
  {!tasks.length&&<p>No assignments yet. Refresh after your teacher posts one.</p>}
  {tasks.length>0&&<input type="search" placeholder="Search assignments" aria-label="Search assignments" value={filter} onChange={e=>search(e.target.value)}/>}
- <div className="row">{tasks.filter(t=>t.title.toLowerCase().includes(filter.toLowerCase())).map(t=><button key={t.id} aria-pressed={active===t.id} onClick={()=>act(()=>loadTask(t.id))}>{t.title}</button>)}</div>
+ <div className="taskList">{tasks.filter(t=>t.title.toLowerCase().includes(filter.toLowerCase())).map(t=><button key={t.id} aria-pressed={active===t.id} onClick={()=>act(()=>loadTask(t.id))} aria-label={t.title}><b>{t.title}</b><span>{labels[t.starter.language]}</span><small>{t.due?new Date(t.due).toLocaleDateString():"Open"}</small></button>)}</div>
  {task&&<article><h3>{task.title}</h3>{task.due&&<p>Due {new Date(task.due).toLocaleString()} {Date.parse(task.due)<Date.now()?' · Deadline passed, late work accepted':''}</p>}<p style={{whiteSpace:'pre-wrap'}}>{task.description}</p>
  {task.hint&&<details><summary>Show a hint</summary><p>{task.hint}</p></details>}
  <details><summary>{labels[task.starter.language]} starter and {task.cases.length} checks</summary><pre>{task.starter.source}</pre><pre>{JSON.stringify(task.cases,null,2)}</pre></details>
@@ -208,7 +209,20 @@ function Desk({program,step}:{program:Program;step:number}){
  <p>Awaiting submission · {Object.entries(roster).filter(([k,v])=>v.toLowerCase().includes(student.toLowerCase())&&!answers.some(a=>a.id===k)).map(([,v])=>v).join(', ')||'None'}</p>
  <input aria-label="Search students" placeholder="Search students" value={student} onChange={e=>find(e.target.value)}/>
  <progress value={done.length} max={Math.max(1,Object.keys(roster).length)}/>
- {answers.filter(a=>(roster[a.id]||a.id).toLowerCase().includes(student.toLowerCase())).map(a=><button key={a.id} onClick={()=>{pick(a.id);report('')}}>{roster[a.id]||a.id.slice(0,6)} · v{a.version} · {grades[a.id]?.revision===a.version?'Reviewed':'Needs review'}</button>)}</>}
+ <div className="roster"><table><thead><tr><th>Student</th><th>Revision</th><th>Assessment</th></tr></thead><tbody>
+ {Object.entries(roster).filter(([,name])=>name.toLowerCase().includes(student.toLowerCase())).map(([id,name])=>{
+  const a=answers.find(x=>x.id===id),g=grades[id]
+  return <tr key={id}><td>{a?<button aria-pressed={selected===id} onClick={()=>{pick(id);report([])}}>{name}</button>:name}</td><td>{a?'v'+a.version:'Pending'}</td><td>{a?g?.revision===a.version?g.score+'/100':'Needs review':'—'}</td></tr>
+ })}</tbody></table></div>
+ {done.length>0&&<details><summary>Assessment breakdown</summary>
+ {criteria.map((label,i)=>{
+  const scored=done.filter(a=>Array.isArray(grades[a.id].rubric))
+  if(!scored.length)return null
+  const mean=scored.reduce((total,a)=>total+Number(grades[a.id].rubric![i]),0)/scored.length
+  return <p key={i}>{label} · {mean.toFixed(1)} / {weights[i]} · {scored.length} rubric reviews <progress value={mean} max={weights[i]}/></p>
+ })}
+ {[[0,49],[50,69],[70,89],[90,100]].map(([lo,hi])=><p key={lo}>{lo}–{hi} · {done.filter(a=>grades[a.id].score>=lo&&grades[a.id].score<=hi).length} graded</p>)}
+ </details>}</>}
  {answer&&<section><h3>{teacher?roster[answer.id]:'Your submission'} · revision {answer.version}</h3>{answer.sent&&<p>Submitted {new Date(answer.sent).toLocaleString()} · {labels[answer.code.language]} · device time</p>}
  <pre>{answer.code.source}</pre>
  <button onClick={()=>editTask(answer.code,answer.step)}>Open for visual review</button>
@@ -226,7 +240,9 @@ function Desk({program,step}:{program:Program;step:number}){
  <label>Feedback<textarea name="comment" required maxLength={1000} defaultValue={review?.comment}/></label>
  <button>Save review</button></form>}
  </section>}
- {result&&<output>{result}</output>}
+ {!!result.length&&<output className="caseTable"><b>{result.filter(r=>r.ok).length} of {task.cases.length} passed</b>
+ {result.map((r,i)=><details key={i} open={!r.ok}><summary>{r.ok?'✓':'×'} Case {i+1} {r.ok?'passed':'failed'} · {r.ms} ms including startup</summary>
+ <pre>Input    {JSON.stringify(r.input)}{'\n'}Expected {JSON.stringify(r.output)}{'\n'}Actual   {JSON.stringify(r.actual)}{'\n'}{r.error}</pre></details>)}</output>}
  </article>}
  </section>
  </>}

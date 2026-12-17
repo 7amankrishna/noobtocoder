@@ -15,6 +15,8 @@ import './studio.css'
 import Mobile,{classTarget,Dock,currentPage,lastLesson,type Page} from './Mobile'
 import './atelier.css'
 import './desktop.css'
+import {Desktop,loop} from './Desktop'
+import './workspace.css'
 const Roadmap=lazy(()=>import('./Roadmap'))
 const Classroom=lazy(()=>import('./Classroom'))
 window.firebaseClient=()=>import('./firebase')
@@ -56,6 +58,7 @@ function program(language:Lang,course:boolean,i:number){
  return {language,files,source:learning.read(id)??example(language,course?i:11),input:learning.read(id+':input')??''}
 }
 function App(){
+ const [tabSize,tabs]=useState(learning.read('tabs')==='2'?2:4)
  const [page,setPage]=useState(currentPage)
  const hub=page!=='course'&&page!=='lab'
  const [route,setRoute]=useState(readRoute),{language:l,i,course}=route
@@ -80,7 +83,7 @@ function App(){
  }
  const key=course?'course:'+l+':'+i:'play:'+l
  const lines=useMemo(()=>p.source.split("\n"),[p.source])
- const baseline=pattern>=0?lesson(l,0,pattern,rows):sample===98?shortestPath:example(l,sample)
+ const baseline=pattern>=0?lesson(l,0,pattern,rows):sample===97?loop:sample===98?shortestPath:example(l,sample)
  const save=(x:Program,id=key)=>{learning.write(id,x.source);learning.write(id+':input',x.input);learning.write(id+':files',JSON.stringify(x.files||{}))}
  function edit(x:Program){
   review(0);t.clear();paused(false);set(x);save(x);info('')
@@ -177,6 +180,7 @@ function App(){
  },[dark,reduced,i,course,page])
  useEffect(()=>{
   function keys(e:KeyboardEvent){
+   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'&&expanded){e.preventDefault();saveDraft();return}
    if(hub||document.querySelector('dialog[open]'))return
    if(e.key==='Escape'){expand(false);return}
    if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();start();return}
@@ -190,14 +194,31 @@ function App(){
  })
  function setExample(j:number,n=rows){
   const a=j>=100?j-100:-1
-  const x={language:l,source:a>=0?lesson(l,0,a,n):j===98?shortestPath:example(l,j),input:''}
+  const x={language:l,source:a>=0?lesson(l,0,a,n):j===97?loop:j===98?shortestPath:example(l,j),input:''}
   load(x,a>=0?0:j,a);row(n)
  }
+ function saveDraft(){save(p);info(learning.warning||(learning.address?'Draft kept for this session':'Draft saved on this device'))}
+ function walk(x:Program){
+  engineSet('teaching');learning.write('v3-mode','teaching');navigate(false,x.language,0,x)
+  if(x.source===loop)pick(97)
+  if(x.source===shortestPath)pick(98)
+  if(x.source===loop||x.source===shortestPath)setWalk(x)
+ }
+ const [walkthrough,setWalk]=useState<Program>()
+ useEffect(()=>{
+  if(!walkthrough)return
+  setWalk(undefined)
+  t.run(walkthrough,'trace',r=>{
+   const entry=r.events.find(e=>{const v=e.stackFrames.at(-1)?.vars;return walkthrough.source===loop?v?.total===6&&v.n===4:v?.node==='C'&&v.dist})
+   if(entry){t.pause();setReviewCursor.current=entry.step}
+  })
+ },[walkthrough])
  const previewLabel=preview&&t.s?.eventType==='output'&&!t.playing?'Example paused':''
  return <div className={'shell '+(expanded?'focus ':'')+(course?'course ':'')} style={{'--split':split+'%','--size':font+'px'} as CSSProperties}>
  {!expanded&&page!=='welcome'&&<Dock page={page} go={go} studio={openStudio}/>}
  {page!=='welcome'&&<header className={'mast'+(hub?' hubHeader':'')}>
- <a href="#/home" onClick={e=>{e.preventDefault();go('home')}} className="wordmark"><img src="/mark.svg" alt=""/>CodeLens</a>
+ {!expanded&&<Desktop key={page} page={page} go={go} studio={openStudio} settings={()=>settings.current?.showModal()} lang={l} open={walk} save={saveDraft} lesson={n=>navigate(true,l,n)} graph={()=>walk({language:'python',source:shortestPath,input:''})}/>}
+ <a href="#/home"  onClick={e=>{e.preventDefault();go('home')}} className="wordmark"><img src="/mark.svg" alt=""/>CodeLens</a>
  <nav aria-label="Main navigation">
  <button aria-current={page==='home'?'page':undefined} onClick={()=>go('home')}><House/>Home</button>
  <button aria-current={page==='course'?'page':undefined} onClick={()=>go('course')}><BookOpen/>Learn Programming</button>
@@ -224,7 +245,7 @@ function App(){
  <div className="toolsRow">
  <label className="picker"><Code2/><select aria-label="Language" value={l} onChange={e=>navigate(course,e.target.value as Lang)}>{languages.map(v=><option key={v} value={v}>{labels[v]}</option>)}</select><ChevronDown/></label>
  {!course?<><label className="picker examples"><FolderOpen/><select aria-label="Examples" value={p.source===baseline?pattern>=0?pattern+100:sample:-1} onChange={e=>setExample(+e.target.value)}>
- <option value="-1" disabled>My program</option><optgroup label="Programs">{real&&l==="python"&&<option value="98">Dijkstra · heapq</option>}{topics.map((x,j)=><option value={j} key={x}>{x}</option>)}</optgroup>
+ <option value="-1" disabled>My program</option><optgroup label="Programs">{real&&l==="python"&&<><option value="97">Loop walkthrough</option><option value="98">Dijkstra · heapq</option></>}{topics.map((x,j)=><option value={j} key={x}>{x}</option>)}</optgroup>
  <optgroup label="Pattern lab">{patterns.map((x,j)=><option value={100+j} key={x}>{x}</option>)}</optgroup></select><ChevronDown/></label>
  {pattern>=0&&<><label>Rows <select aria-label="Rows" value={rows} onChange={e=>setExample(pattern+100,+e.target.value)}>{[1,2,3,4,5,6].map(n=><option key={n}>{n}</option>)}</select></label><button onClick={reverse}>Reverse challenge</button></>}
  </>:<b>{topics[i]}</b>}
@@ -243,14 +264,15 @@ function App(){
  <section className="sourcePane">
  <div className="filename"><span className="fileDot"/>{Object.keys(p.files||{}).length?<select aria-label="Project file" value={file} onChange={e=>switchFile(e.target.value)}><option value="">{files[l]}</option>{Object.keys(p.files||{}).map(k=><option key={k}>{k}</option>)}</select>:<b>{p.name||files[l]}</b>}
  {!course&&<button title="Add helper file" aria-label="Add helper file" onClick={moduleAction}>+ File</button>}
- {file&&<button title="Remove helper" aria-label="Remove helper" onClick={()=>{if(confirm('Remove '+file+'?')){const files={...p.files};delete files[file];switchFile('');edit({...p,files})}}}><X/></button>}<span className="spacer"/><button title="Reset to example" aria-label="Reset to example" onClick={()=>{if(confirm('Replace this draft with the original example?')){const x={language:l,source:baseline,input:''};load(x,sample,pattern);save(x)}}}><Undo2/></button><button title="New blank program" aria-label="New blank program" onClick={()=>{if((!p.source.trim()&&!Object.keys(p.files||{}).length)||confirm('Clear this editor? Save any work you need in Projects first.')){const x={language:l,source:'',input:''};load(x,11);save(x)}}}><Plus/></button></div>
- <Suspense fallback={<div className="loading">Loading editor…</div>}><Editor ref={editor} key={version+':'+file} source={file?p.files?.[file]||'':p.source} language={l} line={file?0:t.s?.sourceLine||0} error={t.s?.eventType==='error'} points={file?[]:t.points} toggle={file?()=>info('Breakpoints are available in the entry file'):t.point} onEdit={source=>edit(file?{...p,files:{...p.files,[file]:source}}:{...p,source})}/></Suspense>
+ {file&&<button title="Remove helper" aria-label="Remove helper" onClick={()=>{if(confirm('Remove '+file+'?')){const files={...p.files};delete files[file];switchFile('');edit({...p,files})}}}><X/></button>}<span className="spacer"/><button className="draftSave" title="Save draft · Ctrl S" onClick={saveDraft}>Save</button><button title="Reset to example" aria-label="Reset to example" onClick={()=>{if(confirm('Replace this draft with the original example?')){const x={language:l,source:baseline,input:''};load(x,sample,pattern);save(x)}}}><Undo2/></button><button title="New blank program" aria-label="New blank program" onClick={()=>{if((!p.source.trim()&&!Object.keys(p.files||{}).length)||confirm('Clear this editor? Save any work you need in Projects first.')){const x={language:l,source:'',input:''};load(x,11);save(x)}}}><Plus/></button></div>
+  {!!Object.keys(p.files||{}).length&&<div className="fileTabs">{['',...Object.keys(p.files||{})].map(name=><button key={name} aria-pressed={file===name} onClick={()=>switchFile(name)}>{name||files[l]}</button>)}</div>}
+ <Suspense fallback={<div className="loading">Loading editor…</div>}><Editor tabSize={tabSize} ref={editor} key={version+':'+file} source={file?p.files?.[file]||'':p.source} language={l} line={file?0:t.s?.sourceLine||0} error={t.s?.eventType==='error'} points={file?[]:t.points} toggle={file?()=>info('Breakpoints are available in the entry file'):t.point} onEdit={source=>edit(file?{...p,files:{...p.files,[file]:source}}:{...p,source})}/></Suspense>
  <div className="symbols">{['    ',':','(',')','{','}','[',']','=',';'].map(x=><button key={x} onClick={()=>editor.current?.insert(x)}>{x.trim()||'Tab'}</button>)}</div>
  {input&&<textarea aria-label="Standard input" placeholder="One value per line" value={p.input} onChange={e=>edit({...p,input:e.target.value})}/>}
- <div className="sourceFoot"><button aria-expanded={input} onClick={()=>showInput(!input)}><TerminalSquare/>Input{p.input?' •':''}<ChevronDown/></button><span>{t.points.length?t.points.length+' breakpoint(s)':'Click line numbers for breakpoints'}</span></div>
+ <div className="sourceFoot"><button aria-expanded={input} onClick={()=>showInput(!input)}><TerminalSquare/>Input{p.input?' •':''}<ChevronDown/></button><div className="editActions">{['Undo','Redo','Indent'].map(a=><button key={a} onClick={()=>editor.current?.action(a)}>{a}</button>)}</div><span>{t.points.length?t.points.length+' breakpoint(s)':'Click line numbers for breakpoints'}</span></div>
  </section>
  <div className="divider" aria-valuemin={26} aria-valuemax={65} title="Drag to resize or double-click to reset" onDoubleClick={()=>resize(43)} role="separator" aria-label="Resize panes" aria-valuenow={Math.round(split)} aria-orientation="vertical" tabIndex={0} onKeyDown={e=>{if(e.key.startsWith('Arrow')){e.stopPropagation();resize(Math.min(65,Math.max(26,split+(e.key==='ArrowLeft'?-2:2))))}}} onPointerDown={e=>e.currentTarget.setPointerCapture(e.pointerId)} onPointerMove={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId)){const r=e.currentTarget.parentElement!.getBoundingClientRect();resize(Math.max(26,Math.min(65,(e.clientX-r.left)/r.width*100)))}}}/>
- <Stage native={real} activeLine={lines[(t.s?.sourceLine||0)-1]||''} t={t} pattern={pattern>=0} grid={grid} setGrid={tile}/>
+ <Stage source={p.source} walk={()=>walk({language:"python",source:loop,input:""})} native={real} activeLine={lines[(t.s?.sourceLine||0)-1]||''} t={t} pattern={pattern>=0} grid={grid} setGrid={tile}/>
  </div>
  <Playback t={t} start={()=>start()}/>
  <footer><button onClick={()=>settings.current?.showModal()}><HelpCircle/>Runtime guide</button><span>{learning.warning||hint||previewLabel}</span><button onClick={()=>openStudio(4)}>Trace tutor</button><button onClick={()=>openStudio(1)}>Practice · basics</button><button onClick={()=>openStudio(3)}>Compare · basics</button></footer>
@@ -258,6 +280,8 @@ function App(){
  </div>}<dialog ref={settings} className="settings"><button aria-label="Close" onClick={()=>settings.current?.close()}><X/></button><h2>Workspace settings</h2>
  <label>Editor size · {font}px <input aria-label="Editor size" type="range" min="12" max="24" value={font} onChange={e=>{scale(+e.target.value);learning.write('font',e.target.value)}}/></label>
  <label><input type="checkbox" checked={reduced} onChange={e=>{reduce(e.target.checked);learning.write('motion',String(e.target.checked))}}/> Reduce motion</label>
+ <label>Indent width <select aria-label="Indent width" value={tabSize} onChange={e=>{tabs(+e.target.value);learning.write('tabs',e.target.value)}}><option value="2">2 spaces</option><option value="4">4 spaces</option></select></label>
+ <pre className="fontPreview" style={{fontSize:font}}>for n in numbers:{'\n'+' '.repeat(tabSize)}total += n</pre>
  <h3>Real runtime</h3>
  <p>Python uses CPython in a disposable WebAssembly worker. C and C++ use Clang and a WASI system library. The first run downloads the toolchain. Browser jobs have no network or host files. Python records frames and output. Browser Clang shows output writes only, which can be buffered.</p>
  <p>{endpoint(false)?'Run uses the configured isolated service.':'Java uses javac and TeaVM in your browser.'} {endpoint(true)?'Debugger service configured.':'Detailed C, C++ and Java tracing needs the debugger service.'} No third-party packages are fetched at execution time.</p>

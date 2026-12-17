@@ -52,9 +52,11 @@ export function explain(s:Step,level:number){
  return s.explanation
 }
 export function correction(msg:string){
- if(/divide by zero/.test(msg))return 'Check the divisor before dividing. Handle zero in an if branch.'
- if(/Unknown name/.test(msg))return 'Check the spelling and assign a value before reading the name.'
- if(/outside length/.test(msg))return 'Count from zero. The last index is one less than the length.'
+ if(/divide by zero|ZeroDivisionError|division by zero/i.test(msg))return 'Check the divisor before dividing. Handle zero in an if branch.'
+ if(/Unknown name|NameError|cannot find symbol|undeclared identifier/i.test(msg))return 'Check the spelling and assign a value before reading the name.'
+ if(/outside length|IndexError|OutOfBounds/i.test(msg))return 'Count from zero. The last index is one less than the length.'
+ if(/IndentationError|TabError/.test(msg))return 'Align statements in the same block. Use spaces consistently.'
+ if(/KeyError/.test(msg))return 'Check the keys in the dictionary before reading this value.'
  if(/limit|Timeout/.test(msg))return 'Try a smaller input. Check that each pass moves the loop toward its stopping condition.'
  if(/input|Supply/.test(msg))return 'Open Input and supply a value before trying again.'
  return 'Check the marked statement and the preceding line. Open the syntax guide for supported forms.'

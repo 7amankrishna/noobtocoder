@@ -7,7 +7,7 @@ async function run(page,language,source,input,expected,visual=true){
  await page.keyboard.press('Control+a')
  await page.keyboard.insertText(source)
  if(input){
-  if(!await page.getByLabel('Standard input').isVisible())await page.locator('.sourceFoot button').click()
+  if(!await page.getByLabel('Standard input').isVisible())await page.locator('.sourceFoot button[aria-expanded]').click()
   await page.getByLabel('Standard input').fill(input)
  }
  await page.getByRole('button',{name:visual?'Visualize':'Run',exact:true}).click()

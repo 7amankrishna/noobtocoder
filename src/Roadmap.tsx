@@ -82,6 +82,10 @@ export default function Roadmap({language}:{language:Lang}){
   <select aria-label="Roadmap language" value={l} onChange={e=>{const value=e.target.value as Lang;set(value);learning.write('track',value);select(null);search('');filter(false)}}>{languages.map(a=><option key={a} value={a}>{labels[a]}</option>)}</select></div>
   <div className="row"><b>{completed} / {ids.length} complete</b><progress aria-label="Language progress" value={completed} max={ids.length}/>
   <button onClick={()=>{search('');filter(false);choose(next)}}>{completed===ids.length?'Review':'Continue'} · {rows[next].title}<ArrowRight size={15}/></button></div>
+  <div className="skillPath">{stages.map(([title,_,group],j)=>{
+   const target=group.find(i=>!done(i))
+   return <button key={title} onClick={()=>{search('');filter(false);choose(target??group[0])}} aria-current={group.includes(n)?'step':undefined}><b>{target===undefined?'✓':j+1}</b><span>{title}<small>{group.filter(done).length} / {group.length}</small></span></button>
+  })}</div>
   <div className="row tools"><Search size={16}/><input aria-label="Search roadmap" placeholder="Search programs" value={query} onChange={e=>search(e.target.value)}/><label><input type="checkbox" checked={pending} onChange={e=>filter(e.target.checked)}/> Unfinished</label></div>
   {!item?<p>No matching programs. <button onClick={()=>{filter(false);search('')}}>Show all</button></p>:<div className="syllabus">
   <div className="units" id="unitList" key={l+query+pending}>{stages.map(([title,sub,group],j)=>{
