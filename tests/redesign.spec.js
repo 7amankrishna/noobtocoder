@@ -34,7 +34,7 @@ for (const width of [390, 768, 1024, 1440, 1920]) {
 test('contextual tutor, dark theme & visual capture', async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem('lens:started', '1')
-    localStorage.setItem('lens:v3-mode', 'model')
+    localStorage.setItem('lens:v3-mode', 'teacher')
   })
   const shotDir = 'C:/Users/VIRAJ/.gemini/antigravity/brain/5e0edbb1-70bf-480e-91ae-b2a5be1b2aaa/scratch'
   await page.setViewportSize({ width: 1440, height: 900 })

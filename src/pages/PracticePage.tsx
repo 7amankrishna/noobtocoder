@@ -258,7 +258,7 @@ function PracticeRunner({
       try {
         for (const c of curriculumEntry!.cases!) {
           if (controller.signal.aborted) return
-          const r = await submit({ language, source: code, input: c.input }, 'run', 'runtime', controller.signal, () => {})
+          const r = await submit({ language, source: code, input: c.input }, 'run', 'teacher', controller.signal, () => {})
           const ok = !r.error && r.output === c.output
           rows.push({
             label: `Input ${c.input.trim() || '(empty)'}`,
@@ -297,7 +297,7 @@ function PracticeRunner({
       for (const n of inputs) {
         if (controller.signal.aborted) return
         setStatusMsg(`Checking n = ${n}…`)
-        const r = await submit({ language, source: harness(language, code, n), input: '' }, 'run', 'model', controller.signal, () => {})
+        const r = await submit({ language, source: harness(language, code, n), input: '' }, 'run', 'teacher', controller.signal, () => {})
         rawResults.push(r)
         if (r.error) break
       }

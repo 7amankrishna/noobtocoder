@@ -127,7 +127,7 @@ function Desk({program,step}:{program:Program;step:number}){
    if(controller.signal.aborted)break
    say('Running case '+(i+1))
    const started=performance.now()
-   const r=await submit({...p,input:c.input},'run','runtime',controller.signal,()=>{})
+   const r=await submit({...p,input:c.input},'run','teacher',controller.signal,()=>{})
    const ok=!r.error&&r.output===c.output
    lines.push({...c,ok,actual:r.output,error:r.error,ms:Math.round(performance.now()-started)})
    report([...lines])

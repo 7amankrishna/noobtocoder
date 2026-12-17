@@ -235,9 +235,9 @@ export function SettingsPage({
               {endpoint(false) ? ' Run uses the configured isolated service.' : ' Java compiles with javac and TeaVM in your browser.'}{' '}
               {endpoint(true) ? 'Debugger service configured.' : 'Detailed C, C++ and Java line-by-line tracing requires the debugger service.'}
             </p>
-            <h3>Teaching &amp; Step model</h3>
+            <h3>Modes</h3>
             <p>
-              <strong>Teaching · browser</strong> runs all four languages locally. <strong>Step model · basics</strong> provides expression-level animations for initialized integers, simple strings, conditions, loops, functions, recursion, and arrays (up to 16,000 source chars and 2,000 events).
+              <strong>Teacher · offline</strong> runs Python, Java, C and C++ entirely in your browser, with no account, server or network needed. Run and step-by-step Teaching use the same engine, so they show the same results. <strong>Server · disabled</strong> is reserved for a remote execution service and is not available yet.
             </p>
             <h3>Keyboard shortcuts</h3>
             <p>

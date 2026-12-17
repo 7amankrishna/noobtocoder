@@ -2,7 +2,7 @@ const { test, expect } = require('@playwright/test')
 
 test.beforeEach(async ({ page }, info) => {
   if (!info.title.startsWith('native line')) {
-    await page.addInitScript(() => localStorage.setItem('lens:v3-mode', 'model'))
+    await page.addInitScript(() => localStorage.setItem('lens:v3-mode', 'teacher'))
   }
 })
 

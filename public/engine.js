@@ -51,6 +51,7 @@ function execute(opts) {
     if (v instanceof PySet) return v.size > 0
     if (v instanceof CVector || v instanceof CDeque || v instanceof CList || v instanceof CSet || v instanceof CMap) return v.size() > 0
     if (v instanceof JArrayList || v instanceof JHashMap || v instanceof JHashSet) return v.size() > 0
+    if (v instanceof PyNative) return (v.items.length ?? v.items.size ?? 0) > 0
     if (typeof v === 'object' && v && v.__ptr__ !== undefined) return v.__ptr__ !== 0
     return !!v
   }
@@ -63,6 +64,7 @@ function execute(opts) {
   function bounded(n) { if (!Number.isInteger(n) || n < 0 || n > 512) fail('Expected a length from 0 to 512'); return n }
   function toTrace(v, depth = 0) {
     if (v instanceof PyFloat) return v.v
+    if (v instanceof JDouble) return v.v
     if (v instanceof CChar) return String.fromCharCode(v.c)
     if (v === null || v === undefined) return null
     if (typeof v === 'number' || typeof v === 'boolean' || typeof v === 'string') return v
@@ -92,6 +94,7 @@ function execute(opts) {
   function el(x) { return py ? repr(x) : show(x) }
   function show(v) {
     if (v === null || v === undefined) return py ? 'None' : java ? 'null' : 'NULL'
+    if (v instanceof JDouble) return jdStr(v.v)
     if (typeof v === 'boolean') return py ? (v ? 'True' : 'False') : v ? 'true' : 'false'
     if (typeof v === 'string') return v
     if (typeof v === 'number') return Number.isInteger(v) ? String(v) : String(v)
@@ -209,6 +212,21 @@ function execute(opts) {
   class PyBreak extends Error {}
   class PyContinue extends Error {}
   class PyGenerator { constructor(gen) { this.gen = gen; this.done = false } }
+  // Java double/float values carry their type so 7.0 / 2 == 3.5 and 3.0 prints as "3.0".
+  class JDouble { constructor(v) { this.v = v } valueOf() { return this.v } toString() { return jdStr(this.v) } }
+  function jdStr(x) {
+    if (Number.isNaN(x)) return 'NaN'
+    if (x === Infinity) return 'Infinity'
+    if (x === -Infinity) return '-Infinity'
+    if (x === 0) return Object.is(x, -0) ? '-0.0' : '0.0'
+    const ax = Math.abs(x)
+    if (ax >= 1e-3 && ax < 1e7) { const t = String(x); return t.includes('.') ? t : t + '.0' }
+    const [mant, exp] = x.toExponential().split('e')
+    return (mant.includes('.') ? mant : mant + '.0') + 'E' + String(Number(exp))
+  }
+  const unD = v => v instanceof JDouble ? v.v : v
+  const toD = v => v instanceof JDouble ? v : (typeof v === 'number' ? new JDouble(v) : v)
+  const DOUBLE_TYPES = ['double', 'float']
   class PyFloat { constructor(v) { this.v = v } valueOf() { return this.v } }
   const unF = v => v instanceof PyFloat ? v.v : v
   // native object with named methods (deque, Counter helpers): methods receive positional args
@@ -328,6 +346,8 @@ function execute(opts) {
       while (peek() !== 'EOF' && peek() !== 'DEDENT') {
         if (eat('NEWLINE')) continue
         stmts.push(parseStmt())
+        // `a = 1; b = 2` on one line: semicolon-separated simple statements
+        while (eat(';')) { if (peek() === 'NEWLINE' || peek() === 'EOF' || peek() === 'DEDENT') break; stmts.push(parseStmt()) }
         if (peek() === 'NEWLINE') take()
       }
       return stmts
@@ -370,10 +390,11 @@ function execute(opts) {
     }
     // bare comma-separated expression list at statement level → tuple
     function parseExprList() {
-      const e = parseExpr()
-      if (peek() !== ',') return e
+      const one = () => eat('*') ? ['star', parseExpr()] : parseExpr()
+      const e = one()
+      if (peek() !== ',' && e[0] !== 'star') return e
       const items = [e]
-      while (eat(',')) { if (peek() === 'NEWLINE' || peek() === '=' || peek() === 'EOF') break; items.push(parseExpr()) }
+      while (eat(',')) { if (peek() === 'NEWLINE' || peek() === '=' || peek() === 'EOF') break; items.push(one()) }
       return ['tuple', items]
     }
     function parseIf(l) {
@@ -408,10 +429,11 @@ function execute(opts) {
       return [l, 'class', name, bases, b]
     }
     function parseTarget() {
-      const e = parseExpr(10)
-      if (peek() !== ',') return e
+      const one = () => eat('*') ? ['star', parseExpr(10)] : parseExpr(10)
+      const e = one()
+      if (peek() !== ',' && e[0] !== 'star') return e
       const items = [e]
-      while (eat(',')) { if (peek() === 'in' || peek() === '=') break; items.push(parseExpr(10)) }
+      while (eat(',')) { if (peek() === 'in' || peek() === '=') break; items.push(one()) }
       return ['tuple', items]
     }
     function parsePattern() {
@@ -429,7 +451,7 @@ function execute(opts) {
     }
     // expressions with precedence
     const prec = { 'or': 1, 'and': 2, 'not': 3, 'in': 4, 'not in': 4, 'is': 4, 'is not': 4, '==': 4, '!=': 4, '<': 4, '<=': 4, '>': 4, '>=': 4, '|': 5, '^': 6, '&': 7, '<<': 8, '>>': 8, '+': 9, '-': 9, '*': 10, '/': 10, '//': 10, '%': 10, '**': 11 }
-    function parseExpr(min = 0) {
+    function parseExpr(min = 0, noIf = false) {
       let left = parseUnary()
       while (true) {
         const op = peek()
@@ -443,7 +465,7 @@ function execute(opts) {
         left = ['op', opKey, left, right]
       }
       // conditional expr: a if cond else b
-      if (peek() === 'if' && min <= 1) { take(); const cond = parseExpr(); need('else'); const other = parseExpr(); left = ['ifexp', cond, left, other] }
+      if (peek() === 'if' && min <= 1 && !noIf) { take(); const cond = parseExpr(); need('else'); const other = parseExpr(); left = ['ifexp', cond, left, other] }
       return left
     }
     function parseUnary() {
@@ -484,9 +506,10 @@ function execute(opts) {
       const t = take()
       if (t === '(') {
         if (eat(')')) return ['tuple', []]
-        const first = parseExpr()
-        if (peek() === 'for') { const gen = parseCompTail(first); need(')'); return gen }
-        if (eat(',')) { const items = [first]; if (!eat(')')) { do items.push(parseExpr()); while (eat(',')); need(')') } return ['tuple', items] }
+        const star = () => eat('*') ? ['star', parseExpr()] : parseExpr()
+        const first = star()
+        if (peek() === 'for' && first[0] !== 'star') { const gen = parseCompTail(first); need(')'); return gen }
+        if (first[0] === 'star' || eat(',')) { const items = [first]; if (first[0] === 'star' && !eat(',')) { need(')'); return ['tuple', items] } if (!eat(')')) { do items.push(star()); while (eat(',')); need(')') } else return ['tuple', items]; return ['tuple', items] }
         need(')'); return first
       }
       if (t === '[') {
@@ -570,9 +593,9 @@ function execute(opts) {
     function parseCompTail(elt) {
       const gens = []
       do {
-        need('for'); const target = parseTarget(); need('in'); const iter = parseExpr()
+        need('for'); const target = parseTarget(); need('in'); const iter = parseExpr(0, true)
         const ifs = []
-        while (eat('if')) ifs.push(parseExpr())
+        while (eat('if')) ifs.push(parseExpr(0, true))
         gens.push([target, iter, ifs])
       } while (eat('for'))
       return ['comp', elt, gens]
@@ -649,25 +672,30 @@ function execute(opts) {
       fail('TypeError: \'' + show(fn) + '\' object is not callable')
     }
     function bindParams(env, fn, args, kwargs) {
-      const params = fn.params
-      if (params.length !== args.length && !fn.params.includes('*args') && !params.some(p => p.startsWith('*'))) {
-        // allow defaults
-        const required = params.filter(p => !(p in fn.defaults))
-        if (args.length < required.length) fail('TypeError: missing required argument')
-        if (args.length > params.length && !fn.vararg && !fn.kwarg) fail('TypeError: too many arguments')
+      const params = fn.params, defaults = fn.defaults || {}
+      const bound = new Set()
+      const fname = fn.name || 'function'
+      // positional arguments
+      params.forEach((p, i) => { if (i < args.length) { env.vars[p] = args[i]; bound.add(p) } })
+      const extra = args.slice(params.length)
+      if (extra.length && !fn.vararg) fail('TypeError: ' + fname + '() takes ' + params.length + ' positional arguments but ' + args.length + ' were given')
+      if (fn.vararg) env.vars[fn.vararg] = mkTuple(extra)
+      // keyword arguments
+      const extraKw = {}
+      for (const [k, v] of Object.entries(kwargs)) {
+        if (params.includes(k)) {
+          if (bound.has(k)) fail("TypeError: " + fname + "() got multiple values for argument '" + k + "'")
+          env.vars[k] = v; bound.add(k)
+        } else if (fn.kwarg) extraKw[k] = v
+        else fail("TypeError: " + fname + "() got an unexpected keyword argument '" + k + "'")
       }
-      params.forEach((p, i) => {
-        if (p === '*args') { env.vars['args'] = mkTuple(args.slice(params.indexOf('*args'))); return }
-        if (p === '**kwargs') { env.vars['kwargs'] = new PyDict(new Map(Object.entries(kwargs))); return }
-        if (i < args.length) env.vars[p] = args[i]
-        else if (p in kwargs) env.vars[p] = kwargs[p]
-        else if (p in fn.defaults) env.vars[p] = pyEval(fn.defaults[p], fn.closure)
-        else fail('TypeError: missing argument ' + p)
-      })
-      if (fn.vararg) env.vars[fn.vararg] = mkTuple(args.slice(params.length))
-      if (fn.kwarg) env.vars[fn.kwarg] = new PyDict(new Map(Object.entries(kwargs)))
-      // extra kwargs
-      for (const [k, v] of Object.entries(kwargs)) if (!params.includes(k) && !fn.kwarg) fail('TypeError: unexpected keyword ' + k)
+      // defaults and missing required
+      for (const p of params) {
+        if (bound.has(p)) continue
+        if (Object.prototype.hasOwnProperty.call(defaults, p)) env.vars[p] = pyEval(defaults[p], fn.closure)
+        else fail("TypeError: " + fname + "() missing required argument '" + p + "'")
+      }
+      if (fn.kwarg) env.vars[fn.kwarg] = new PyDict(new Map(Object.entries(extraKw)))
     }
     function findMethod(cls, name) {
       let c = cls
@@ -871,8 +899,20 @@ function execute(opts) {
       }
       if (target[0] === 'tuple' || target[0] === 'list') {
         const seq = pyIter(v)
-        if (seq.length !== target[1].length) fail('ValueError: too many values to unpack')
-        target[1].forEach((t, i) => pyAssign(t, seq[i], env))
+        const stars = target[1].filter(t => t[0] === 'star').length
+        if (stars > 1) fail('SyntaxError: multiple starred expressions in assignment')
+        if (!stars) {
+          if (seq.length !== target[1].length) fail('ValueError: too many values to unpack')
+          target[1].forEach((t, i) => pyAssign(t, seq[i], env))
+          return
+        }
+        const si = target[1].findIndex(t => t[0] === 'star'), after = target[1].length - si - 1
+        if (seq.length < target[1].length - 1) fail('ValueError: not enough values to unpack')
+        target[1].forEach((t, i) => {
+          if (i < si) pyAssign(t, seq[i], env)
+          else if (i === si) pyAssign(t[1], seq.slice(si, seq.length - after), env)
+          else pyAssign(t, seq[seq.length - (target[1].length - i)], env)
+        })
         return
       }
       if (target[0] === 'index') {
@@ -941,7 +981,7 @@ function execute(opts) {
       if (obj instanceof PyInstance) {
         if (name in obj.attrs) return obj.attrs[name]
         const m = findMethod(obj.cls, name)
-        if (m) { const bound = new PyFunction(m.name, m.params, m.defaults, m.body, m.closure); bound.__self__ = obj; bound.__bound__ = true; return bound }
+        if (m) { const bound = new PyFunction(m.name, m.params, m.defaults, m.body, m.closure); bound.vararg = m.vararg; bound.kwarg = m.kwarg; bound.__self__ = obj; bound.__bound__ = true; return bound }
         if (obj.cls.attrs[name] !== undefined) return obj.cls.attrs[name]
         fail('AttributeError: \'' + obj.cls.name + '\' object has no attribute \'' + name + '\'')
       }
@@ -981,7 +1021,7 @@ function execute(opts) {
           fail('NameError: name \'' + a + '\' is not defined')
         }
         case 'list': return valid(a.map(v => pyEval(v, env)))
-        case 'tuple': return mkTuple(a.map(v => pyEval(v, env)))
+        case 'tuple': return mkTuple(a.flatMap(v => v[0] === 'star' ? pyIter(pyEval(v[1], env)) : [pyEval(v, env)]))
         case 'dict': { const m = new Map(); for (const [k, v] of a) m.set(pyEval(k, env), pyEval(v, env)); return new PyDict(m) }
         case 'setlit': return new PySet(new Set(a.map(v => pyEval(v, env))))
         case 'comp': {
@@ -1011,7 +1051,7 @@ function execute(opts) {
           }
           return out
         }
-        case 'lambda': return new PyFunction('lambda', a, b, d, env, true)
+        case 'lambda': return new PyFunction('lambda', a, b, c, env, true)
         case 'yield': { const v = b ? pyEval(b, env) : null; throw { __yield__: v } }
         case 'unary': {
           const v = pyEval(b, env)
@@ -1499,6 +1539,17 @@ function execute(opts) {
   // ================= JAVA =================
   class JStatic { constructor(name) { this.name = name } }
   class JObject { constructor(cls, fields = {}) { this.cls = cls; this.fields = fields; this.id = ++sequence } }
+  // Built-in Java throwables: name + message, matched against catch types through a small hierarchy.
+  const JEXC_PARENT = { Throwable: null, Exception: 'Throwable', Error: 'Throwable', RuntimeException: 'Exception', ArithmeticException: 'RuntimeException', IndexOutOfBoundsException: 'RuntimeException', ArrayIndexOutOfBoundsException: 'IndexOutOfBoundsException', StringIndexOutOfBoundsException: 'IndexOutOfBoundsException', NullPointerException: 'RuntimeException', IllegalArgumentException: 'RuntimeException', NumberFormatException: 'IllegalArgumentException', IllegalStateException: 'RuntimeException', ClassCastException: 'RuntimeException', UnsupportedOperationException: 'RuntimeException', NoSuchElementException: 'RuntimeException', InputMismatchException: 'NoSuchElementException', ConcurrentModificationException: 'RuntimeException', NegativeArraySizeException: 'RuntimeException' }
+  const JEXC_PKG = { NoSuchElementException: 'java.util.', InputMismatchException: 'java.util.', ConcurrentModificationException: 'java.util.' }
+  class JThrowable { constructor(name, msg = null) { this.name = name; this.msg = msg } }
+  function jexcIs(name, type) { let c = name; while (c) { if (c === type) return true; c = JEXC_PARENT[c] } return false }
+  function jexcFromError(e) {
+    if (e instanceof JThrowable) return e
+    const m = /^([A-Za-z]+)(?:: ([\s\S]*))?$/.exec(String(e && e.message))
+    if (!m || !Object.prototype.hasOwnProperty.call(JEXC_PARENT, m[1])) return null
+    return new JThrowable(m[1], m[2] === undefined ? null : m[2])
+  }
   class JClass { constructor(name, superCls, interfaces, methods, fields, isInterface = false, isAbstract = false) { this.name = name; this.superCls = superCls; this.interfaces = interfaces; this.methods = methods; this.fields = fields; this.isInterface = isInterface; this.isAbstract = isAbstract; this.statics = {} } }
   class JArrayList { constructor(items = []) { this.items = [...items] } size() { return this.items.length } isEmpty() { return !this.items.length } add(x) { this.items.push(x); emit('update', 'add → ' + show(this)); return true } addAll(c) { this.items.push(...c.items); return true } remove(x) { const i = this.items.indexOf(x); if (i >= 0) this.items.splice(i, 1); return i >= 0 } removeAll(c) { this.items = this.items.filter(x => !c.items.includes(x)); return true } get(i) { if (i < 0 || i >= this.items.length) fail('IndexOutOfBoundsException: ' + i); return this.items[i] } set(i, x) { const old = this.items[i]; this.items[i] = x; return old } contains(x) { return this.items.includes(x) } clear() { this.items = []; return null } indexOf(x) { return this.items.indexOf(x) } lastIndexOf(x) { return this.items.lastIndexOf(x) } iterator() { return this.items[Symbol.iterator]() } toString() { return '[' + this.items.map(show).join(', ') + ']' } }
   class JLinkedList extends JArrayList {}
@@ -1507,10 +1558,14 @@ function execute(opts) {
   class JArrayDeque extends JArrayList { offer(x) { this.items.push(x); return true } poll() { return this.items.shift() ?? null } peek() { return this.items[0] ?? null } addFirst(x) { this.items.unshift(x); return null } addLast(x) { this.items.push(x); return null } removeFirst() { return this.items.shift() } removeLast() { return this.items.pop() } getFirst() { return this.items[0] } getLast() { return this.items.at(-1) } push(x) { this.items.unshift(x); return null } pop2() { return this.items.shift() } }
   class JPriorityQueue extends JArrayList { offer(x) { this.items.push(x); this.items.sort((a, b) => a - b); return true } poll() { return this.items.shift() ?? null } peek() { return this.items[0] ?? null } remove() { return this.poll() } }
   class JHashSet { constructor(items = []) { this.items = [...items] } size() { return this.items.length } isEmpty() { return !this.items.length } add(x) { if (!this.items.includes(x)) this.items.push(x); return true } remove(x) { const i = this.items.indexOf(x); if (i >= 0) this.items.splice(i, 1); return i >= 0 } contains(x) { return this.items.includes(x) } clear() { this.items = []; return null } iterator() { return this.items[Symbol.iterator]() } toString() { return '[' + this.items.map(show).join(', ') + ']' } }
-  class JTreeSet extends JHashSet { add(x) { if (!this.items.includes(x)) { this.items.push(x); this.items.sort((a, b) => a - b) } return true } }
+  class JTreeSet extends JHashSet { add(x) { if (!this.items.includes(x)) { this.items.push(x); this.items.sort(jCmp) } return true } }
   class JLinkedHashSet extends JHashSet {}
-  class JHashMap { constructor() { this.map = new Map() } size() { return this.map.size } isEmpty() { return !this.map.size } put(k, v) { const old = this.map.get(k); this.map.set(k, v); emit('update', 'put → ' + show(this)); return old ?? null } putAll(m) { for (const [k, v] of m.map) this.map.set(k, v); return null } putIfAbsent(k, v) { if (!this.map.has(k)) this.map.set(k, v); return this.map.get(k) } get(k) { return this.map.get(k) ?? null } getOrDefault(k, d) { return this.map.has(k) ? this.map.get(k) : d } remove(k) { const v = this.map.get(k); this.map.delete(k); return v ?? null } containsKey(k) { return this.map.has(k) } containsValue(v) { return [...this.map.values()].includes(v) } clear() { this.map.clear(); return null } keySet() { return new JHashSet([...this.map.keys()]) } values() { return new JArrayList([...this.map.values()]) } entrySet() { return [...this.map].map(([k, v]) => ({ getKey: () => k, getValue: () => v })) } toString() { return '{' + [...this.map].map(([k, v]) => show(k) + '=' + show(v)).join(', ') + '}' } }
-  class JTreeMap extends JHashMap {}
+  // Map.Entry: getKey/getValue/setValue (setValue writes through to the map)
+  class JEntry { constructor(k, v, map) { this.k = k; this.v = v; this.map = map } }
+  // Java compareTo order for TreeMap/TreeSet keys: numbers numerically, strings by UTF-16 code units
+  const jCmp = (a, b) => { const x = unC(a), y = unC(b); return x < y ? -1 : x > y ? 1 : 0 }
+  class JHashMap { keysSorted() { return [...this.map.keys()] } constructor() { this.map = new Map() } size() { return this.map.size } isEmpty() { return !this.map.size } put(k, v) { const old = this.map.get(k); this.map.set(k, v); emit('update', 'put → ' + show(this)); return old ?? null } putAll(m) { for (const [k, v] of m.map) this.map.set(k, v); return null } putIfAbsent(k, v) { if (!this.map.has(k)) this.map.set(k, v); return this.map.get(k) } get(k) { return this.map.get(k) ?? null } getOrDefault(k, d) { return this.map.has(k) ? this.map.get(k) : d } remove(k) { const v = this.map.get(k); this.map.delete(k); return v ?? null } containsKey(k) { return this.map.has(k) } containsValue(v) { return [...this.map.values()].includes(v) } clear() { this.map.clear(); return null } keySet() { return new JHashSet(this.keysSorted()) } values() { return new JArrayList(this.keysSorted().map(k => this.map.get(k))) } entrySet() { return this.keysSorted().map(k => new JEntry(k, this.map.get(k), this.map)) } toString() { return '{' + this.keysSorted().map(k => show(k) + '=' + show(this.map.get(k))).join(', ') + '}' } }
+  class JTreeMap extends JHashMap { keysSorted() { return [...this.map.keys()].sort(jCmp) } firstKey() { const k = this.keysSorted(); if (!k.length) fail('NoSuchElementException'); return k[0] } lastKey() { const k = this.keysSorted(); if (!k.length) fail('NoSuchElementException'); return k[k.length - 1] } }
   class JLinkedHashMap extends JHashMap {}
   class JScanner {
     constructor(text) { this.text = text; this.pos = 0; this.delim = /\s+/; this.closed = false }
@@ -1519,7 +1574,7 @@ function execute(opts) {
     nextLine() { if (this.pos >= this.text.length) fail('NoSuchElementException'); const nl = this.text.indexOf('\n', this.pos); if (nl < 0) { const s = this.text.slice(this.pos); this.pos = this.text.length; return s } const s = this.text.slice(this.pos, nl); this.pos = nl + 1; return s }
     nextInt() { const t = this.next(); const n = parseInt(t, 10); if (isNaN(n)) fail('InputMismatchException: ' + t); return n }
     nextLong() { return this.nextInt() }
-    nextDouble() { const t = this.next(); const n = parseFloat(t); if (isNaN(n)) fail('InputMismatchException: ' + t); return n }
+    nextDouble() { const t = this.next(); const n = parseFloat(t); if (isNaN(n)) fail('InputMismatchException: ' + t); return new JDouble(n) }
     nextFloat() { return this.nextDouble() }
     nextBoolean() { const t = this.next().toLowerCase(); if (t === 'true') return true; if (t === 'false') return false; fail('InputMismatchException') }
     hasNext() { this._skip(); return this.pos < this.text.length }
@@ -1546,7 +1601,7 @@ function execute(opts) {
         tokens.push({ t: q === '"' ? 'str' : 'chr', v: s, line: lineNo }); i = j + 1; continue
       }
       if (/[A-Za-z_$]/.test(c)) { let j = i; while (j < src.length && /[A-Za-z0-9_$]/.test(src[j])) j++; tokens.push({ t: 'id', v: src.slice(i, j), line: lineNo }); i = j; continue }
-      if (/[0-9]/.test(c)) { let j = i; while (j < src.length && /[0-9.]/.test(src[j])) j++; tokens.push({ t: 'num', v: src.slice(i, j), line: lineNo }); i = j; continue }
+      if (/[0-9]/.test(c)) { const re = /0[xX][0-9a-fA-F_]+[lL]?|0[bB][01_]+[lL]?|\d[\d_]*(?:\.[\d_]*)?(?:[eE][+-]?\d+)?[dDfFlL]?/y; re.lastIndex = i; const m = re.exec(src); const raw = m ? m[0] : c; tokens.push({ t: 'num', v: raw, line: lineNo }); i += raw.length; continue }
       const three = src.slice(i, i + 3), two = src.slice(i, i + 2)
       if (['>>>', '<<=', '>>='].includes(three)) { tokens.push({ t: three, line: lineNo }); i += 3; continue }
       if (['==', '!=', '<=', '>=', '&&', '||', '++', '--', '+=', '-=', '*=', '/=', '%=', '->', '::', '<<', '>>', '>>>'].includes(two)) { tokens.push({ t: two, line: lineNo }); i += 2; continue }
@@ -1592,10 +1647,21 @@ function execute(opts) {
       }
       return [l, kind, name, superCls, interfaces, members, mods]
     }
+    function javaNumLit(raw) {
+      const s = raw.replace(/_/g, '')
+      if (/^0[xX]/.test(s)) return parseInt(s.slice(2).replace(/[lL]$/, ''), 16)
+      if (/^0[bB]/.test(s)) return parseInt(s.slice(2).replace(/[lL]$/, ''), 2)
+      if (/[fFdD]$/.test(s)) return new JDouble(parseFloat(s.slice(0, -1)))
+      if (/[lL]$/.test(s)) return parseInt(s.slice(0, -1), 10)
+      if (/[.eE]/.test(s)) return new JDouble(parseFloat(s))
+      return parseInt(s, 10)
+    }
     function parseType() {
       let t = take().v
+      // qualified names: Map.Entry<K, V>, java.util.List (a dotted name followed by '(' is a call, not a type)
+      while (peek() === '.' && peek(1) === 'id' && peek(2) !== '(') { take(); t += '.' + take().v }
       if (eat('<')) { let depth = 1; while (depth && peek() !== 'EOF') { if (eat('<')) depth++; else if (eat('>')) depth--; else take() } }
-      while (eat('[') && eat(']')) t += '[]'
+      while (peek() === '[' && peek(1) === ']') { take(); take(); t += '[]' }
       return t
     }
     function parseMember(clsName) {
@@ -1731,7 +1797,7 @@ function execute(opts) {
     }
     function parsePrimary() {
       const tk = take()
-      if (tk.t === 'num') return ['lit', tk.v.includes('.') ? parseFloat(tk.v) : parseInt(tk.v, 10)]
+      if (tk.t === 'num') return ['lit', javaNumLit(tk.v)]
       if (tk.t === 'str') return ['lit', tk.v]
       if (tk.t === 'chr') return ['lit', tk.v.length === 1 ? new CChar(tk.v.charCodeAt(0)) : tk.v]
       if (tk.t === '(') {
@@ -1741,7 +1807,12 @@ function execute(opts) {
       }
       if (tk.v === 'new') {
         const type = parseType()
-        if (eat('[')) { const n = peek() === ']' ? null : parseExpr(); need(']'); if (eat('{')) { const items = []; if (!eat('}')) { do items.push(parseExpr()); while (eat(',')); need('}') } return ['arrayinit', type, items] } return ['newarray', type, n] }
+        // new int[]{1, 2}: parseType already consumed the [], so the initializer follows directly
+        if (type.endsWith('[]') && peek() === '{') {
+          take(); const items = []; if (!eat('}')) { do items.push(parseExpr()); while (eat(',')); need('}') }
+          return ['arrayinit', type.slice(0, -2), items]
+        }
+        if (eat('[')) { const n = peek() === ']' ? null : parseExpr(); need(']'); if (eat('{')) { const items = []; if (!eat('}')) { do items.push(parseExpr()); while (eat(',')); need('}') } return ['arrayinit', type, items] } const dims = []; while (peek() === '[') { take(); dims.push(peek() === ']' ? null : parseExpr()); need(']') } return ['newarray', type, n, dims] }
         need('('); const args = parseArgs(); return ['new', type, args]
       }
       if (tk.v === 'true') return ['lit', true]
@@ -1765,15 +1836,39 @@ function execute(opts) {
     const integerCls = new JClass('Integer', objCls, [], {}, {}, false)
     classes.set('Integer', integerCls)
     // build user classes
-    for (const [l, kind, name, superCls, interfaces, members, mods] of unit.classes) {
-      const cls = new JClass(name, superCls ? classes.get(superCls) || objCls : objCls, interfaces, {}, {}, kind === 'interface', mods.includes('abstract'))
-      for (const m of members) {
-        if (m[1] === 'method') cls.methods[m[2]] = m
-        else if (m[1] === 'ctor') cls.methods['<init>'] = m
-        else if (m[1] === 'field') cls.fields[m[2]] = m
-        else if (m[1] === 'class') classes.set(m[2], new JClass(m[2], objCls, [], {}, {}, false))
-      }
+    // Phase 1 registers every class, including nested classes, interfaces and enums at any depth.
+    // Phase 2 wires members and superclasses, so declaration order does not matter.
+    const declared = []
+    const KIND_TAGS = ['class', 'interface', 'enum']
+    const register = (node, outer = null) => {
+      const [, kind, name, , interfaces, members, mods] = node
+      const cls = new JClass(name, objCls, interfaces, {}, {}, kind === 'interface', mods.includes('abstract'))
+      cls.outer = outer; cls.decls = []; cls.statics = Object.create(null)
       classes.set(name, cls)
+      declared.push({ cls, node })
+      for (const m of members) if (KIND_TAGS.includes(m[1])) register(m, cls)
+    }
+    for (const node of unit.classes) register(node)
+    for (const { cls, node } of declared) {
+      const [, , , superCls, , members] = node
+      if (superCls) cls.superCls = classes.get(superCls) || objCls
+      for (const m of members) {
+        // every overload is kept; cls.methods holds the last one only as a fallback (see pickMethod)
+        if (m[1] === 'method') { cls.methods[m[2]] = m; (cls.overloads ??= Object.create(null))[m[2]] = [...(cls.overloads[m[2]] || []), m] }
+        // constructors use invokeMethod's method layout so their bodies and parameters run like methods
+        else if (m[1] === 'ctor') { const c = [m[0], 'method', '<init>', 'void', m[3], m[4], m[5]]; cls.methods['<init>'] = c; (cls.overloads ??= Object.create(null))['<init>'] = [...(cls.overloads['<init>'] || []), c] }
+        else if (m[1] === 'field') { if (m[4].includes('static')) continue; cls.decls.push(m) }
+      }
+    }
+    // Java object model helpers: instance fields live on JObject.fields, statics on cls.statics.
+    const javaDefault = (type) => ({ int: 0, long: 0, short: 0, byte: 0, double: new JDouble(0), float: new JDouble(0), boolean: false, char: new CChar(0) }[type] ?? null)
+    const thisOf = (env2) => { for (let e = env2; e; e = e.parent) if (e.thisObj) return e.thisObj; return null }
+    const staticOwner = (cls, name) => { for (let o = cls; o; o = o.outer) for (let c = o; c; c = c.superCls) if (c.statics && own(c.statics, name)) return c.statics; return null }
+    const fieldDeclType = (cls, name) => { for (let c = cls; c; c = c.superCls) for (const m of c.decls || []) for (const [n] of m[3]) if (n === name) return m[2]; return null }
+    const initInstanceFields = (obj, cls) => {
+      const chain = []
+      for (let c = cls; c; c = c.superCls) chain.unshift(c)
+      for (const c of chain) for (const m of c.decls || []) for (const [n, init] of m[3]) obj.fields[n] = init ? (DOUBLE_TYPES.includes(m[2]) ? toD(unD(javaEval(init, { vars: Object.create(null), parent: null, thisObj: obj, cls: c }))) : javaEval(init, { vars: Object.create(null), parent: null, thisObj: obj, cls: c })) : javaDefault(m[2])
     }
     const mainCls = unit.classes.find(c => c[5].some(m => m[1] === 'method' && m[2] === 'main')) || unit.classes[0]
     if (!mainCls) fail('No main class found')
@@ -1788,22 +1883,62 @@ function execute(opts) {
       return null
     }
     function unS(v) { return v instanceof JStatic ? v.name : v }
+    // Java overload resolution by arity and argument kind. A whole-number value is an int (exact for
+    // int, widening for double); a non-whole number or a JDouble is a double (only double fits).
+    function argScore(type, v) {
+      const t = String(type)
+      if (t.endsWith('[]')) return Array.isArray(v) || v === null ? 3 : -1
+      if (DOUBLE_TYPES.includes(t)) return v instanceof JDouble ? 3 : typeof v === 'number' ? (Number.isInteger(v) ? 1 : 3) : -1
+      if (['int', 'long', 'short', 'byte'].includes(t)) return typeof v === 'number' && Number.isInteger(v) ? 3 : v instanceof CChar ? 1 : -1
+      if (t === 'char') return v instanceof CChar ? 3 : typeof v === 'string' && v.length === 1 ? 2 : -1
+      if (t === 'boolean') return typeof v === 'boolean' ? 3 : -1
+      if (t === 'String') return typeof v === 'string' ? 3 : v === null ? 2 : -1
+      if (t === 'Object') return 1
+      return v === null || v === undefined ? 1 : 1
+    }
+    function pickMethod(cls, name, args) {
+      let best = null, bestScore = -Infinity
+      for (let c = cls; c; c = c.superCls) {
+        for (const m of (c.overloads?.[name] || [])) {
+          const ps = m[4] || []
+          if (ps.length !== args.length) continue
+          let score = 0, ok = true
+          ps.forEach(([t], i) => { const s = argScore(t, args[i]); if (s < 0) ok = false; else score += s })
+          if (ok && score > bestScore) { best = m; bestScore = score }
+        }
+        if (best) return best
+      }
+      return findMethod(cls, name)
+    }
     function callMethod(obj, name, args, isStatic = false) {
       check()
       // builtins
       if ((obj instanceof JArrayList || obj instanceof JLinkedList || obj instanceof JVector) && !(obj instanceof JStack || obj instanceof JArrayDeque || obj instanceof JPriorityQueue)) return callListMethod(obj, name, args)
+      if (obj instanceof JEntry) {
+        if (name === 'getKey') return obj.k
+        if (name === 'getValue') return obj.v
+        if (name === 'setValue') { const old = obj.v; obj.v = args[0]; if (obj.map) obj.map.set(obj.k, args[0]); return old }
+        if (name === 'toString') return show(obj.k) + '=' + show(obj.v)
+        fail('Unsupported Map.Entry method ' + name)
+      }
       if (obj instanceof JStack) return callStackMethod(obj, name, args)
       if (obj instanceof JArrayDeque) return callDequeMethod(obj, name, args)
       if (obj instanceof JPriorityQueue) return callPQMethod(obj, name, args)
       if (obj instanceof JHashSet || obj instanceof JTreeSet || obj instanceof JLinkedHashSet) return callSetMethod(obj, name, args)
       if (obj instanceof JHashMap || obj instanceof JTreeMap || obj instanceof JLinkedHashMap) return callMapMethod(obj, name, args)
+      if (obj instanceof JThrowable) {
+        if (name === 'getMessage' || name === 'getLocalizedMessage') return obj.msg
+        if (name === 'toString') return (JEXC_PKG[obj.name] || 'java.lang.') + obj.name + (obj.msg === null ? '' : ': ' + obj.msg)
+        if (name === 'printStackTrace') return null
+        fail('Unsupported method ' + name + ' on ' + obj.name)
+      }
       if (obj instanceof JScanner) return callScannerMethod(obj, name, args)
       if (obj instanceof JStringBuilder) return callSBMethod(obj, name, args)
       if (obj instanceof JStream) return callStreamMethod(obj, name, args)
       if (typeof obj === 'string' && !isStatic) return callStringMethod(obj, name, args)
       if (Array.isArray(obj)) { if (name === 'length') return obj.length; fail('Unsupported array method ' + name) }
       if (obj instanceof JObject) {
-        const m = findMethod(obj.cls, name)
+        const m = pickMethod(obj.cls, name, args)
         if (!m) fail('NoSuchMethodError: ' + name)
         return invokeMethod(obj, m, args)
       }
@@ -1823,7 +1958,7 @@ function execute(opts) {
       if (obj === 'Arrays') return callArraysMethod(name, args)
       if (obj === 'Collections') return callCollectionsMethod(name, args)
       if (obj === 'Integer') { if (name === 'parseInt') return parseInt(args[0], args[1] || 10); if (name === 'valueOf') return args[0]; if (name === 'toString') return String(args[0]); fail('Unsupported Integer method') }
-      if (obj === 'Double') { if (name === 'parseDouble') return parseFloat(args[0]); if (name === 'valueOf') return args[0]; fail('Unsupported Double method') }
+      if (obj === 'Double') { if (name === 'parseDouble' || name === 'valueOf') return new JDouble(typeof args[0] === 'string' ? parseFloat(args[0]) : unD(args[0])); if (name === 'toString') return jdStr(unD(args[0])); if (name === 'compare') return unD(args[0]) < unD(args[1]) ? -1 : unD(args[0]) > unD(args[1]) ? 1 : 0; fail('Unsupported Double method ' + name) }
       if (obj === 'Long') { if (name === 'parseLong') return parseInt(args[0]); if (name === 'valueOf') return args[0]; fail('Unsupported Long method') }
       if (obj === 'String') { if (name === 'valueOf') return String(args[0]); if (name === 'format') return javaPrintf(args[0], args.slice(1)); if (name === 'join') return args[1].items ? args[1].items.map(String).join(args[0]) : String(args[1]); fail('Unsupported String method') }
       if (obj === 'BigInteger') { if (name === 'valueOf') return BigInt(args[0]); fail('Unsupported BigInteger method') }
@@ -1835,7 +1970,7 @@ function execute(opts) {
     function invokeMethod(obj, m, args, cls = null) {
       const [l, , name, type, params, body] = m
       const env2 = { vars: Object.create(null), parent: env, thisObj: obj, cls: obj ? obj.cls : cls }
-      params.forEach(([t, n], i) => env2.vars[n] = args[i])
+      params.forEach(([t, n], i) => env2.vars[n] = DOUBLE_TYPES.includes(t) ? toD(unD(args[i])) : args[i])
       frames.push({ id: ++sequence, name, vars: env2.vars, types: Object.create(null) })
       emit('call', 'Enter ' + name + ' with ' + args.map(show).join(', '))
       try {
@@ -1843,7 +1978,7 @@ function execute(opts) {
         emit('return', name + ' returns null', { result: null })
         return null
       } catch (e) {
-        if (e && e.__return__) { emit('return', name + ' returns ' + show(e.v), { result: toTrace(e.v) }); return e.v }
+        if (e && e.__return__) { const rv = DOUBLE_TYPES.includes(type) ? toD(unD(e.v)) : e.v; emit('return', name + ' returns ' + show(rv), { result: toTrace(rv) }); return rv }
         throw e
       } finally { frames.pop(); emit('resume', 'Resume ' + top().name) }
     }
@@ -1864,6 +1999,17 @@ function execute(opts) {
         case 'iterator': return o.iterator()
         case 'toString': return o.toString()
         case 'sort': o.items.sort((a, b) => a - b); return null
+        // Queue / Deque methods on LinkedList
+        case 'offer': case 'offerLast': case 'addLast': o.items.push(args[0]); return name === 'addLast' ? null : true
+        case 'offerFirst': case 'addFirst': o.items.unshift(args[0]); return name === 'addFirst' ? null : true
+        case 'poll': case 'pollFirst': return o.items.length ? o.items.shift() : null
+        case 'pollLast': return o.items.length ? o.items.pop() : null
+        case 'peek': case 'peekFirst': return o.items.length ? o.items[0] : null
+        case 'peekLast': return o.items.length ? o.items[o.items.length - 1] : null
+        case 'getFirst': case 'element': if (!o.items.length) fail('NoSuchElementException'); return o.items[0]
+        case 'getLast': if (!o.items.length) fail('NoSuchElementException'); return o.items[o.items.length - 1]
+        case 'removeFirst': if (!o.items.length) fail('NoSuchElementException'); return o.items.shift()
+        case 'removeLast': if (!o.items.length) fail('NoSuchElementException'); return o.items.pop()
         default: fail('Unsupported ArrayList method ' + name)
       }
     }
@@ -2026,7 +2172,13 @@ function execute(opts) {
         default: fail('Unsupported String method ' + name)
       }
     }
+    const MATH_DOUBLE = new Set(['sqrt', 'cbrt', 'pow', 'floor', 'ceil', 'rint', 'random', 'exp', 'log', 'log10', 'log1p', 'expm1', 'sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'atan2', 'sinh', 'cosh', 'tanh', 'hypot', 'toRadians', 'toDegrees', 'signum'])
     function callMathMethod(name, args) {
+      const raw = callMathRaw(name, args.map(unD))
+      if (MATH_DOUBLE.has(name) || (['abs', 'max', 'min'].includes(name) && args.some(x => x instanceof JDouble))) return new JDouble(Number(raw))
+      return raw
+    }
+    function callMathRaw(name, args) {
       switch (name) {
         case 'abs': return Math.abs(args[0])
         case 'max': return Math.max(args[0], args[1])
@@ -2090,8 +2242,9 @@ function execute(opts) {
     }
     function javaPrintf(fmt, args) {
       let i = 0
-      return String(fmt).replace(/%([0-9.]*)([dsfbc%])/g, (m, w, c) => {
+      return String(fmt).replace(/%([0-9.]*)([dsfbcn%])/g, (m, w, c) => {
         if (c === '%') return '%'
+        if (c === 'n') return '\n'
         const v = args[i++]
         if (c === 'd') return String(Math.trunc(v))
         if (c === 'f') { const prec = w.includes('.') ? parseInt(w.split('.')[1]) : 6; return Number(v).toFixed(prec) }
@@ -2113,7 +2266,7 @@ function execute(opts) {
         case 'skip': break
         case 'block': javaExec(rest[0], env2); break
         case 'decl': {
-          const v = rest[2] ? (() => { const x = javaEval(rest[2], env2); return isCharType(rest[0]) && typeof x === 'number' ? new CChar(x & 0xffff) : x })() : (rest[0].includes('[]') ? [] : rest[0] === 'int' || rest[0] === 'long' ? 0 : rest[0] === 'double' || rest[0] === 'float' ? 0 : rest[0] === 'boolean' ? false : rest[0] === 'char' ? new CChar(0) : null)
+          const v = rest[2] ? (() => { const x = javaEval(rest[2], env2); return isCharType(rest[0]) && typeof x === 'number' ? new CChar(x & 0xffff) : DOUBLE_TYPES.includes(rest[0]) ? toD(unC(x)) : x })() : (rest[0].includes('[]') ? [] : rest[0] === 'int' || rest[0] === 'long' ? 0 : DOUBLE_TYPES.includes(rest[0]) ? new JDouble(0) : rest[0] === 'boolean' ? false : rest[0] === 'char' ? new CChar(0) : null)
           env2.vars[rest[1]] = v; top().vars[rest[1]] = v; top().types[rest[1]] = rest[0]
           emit('declare', rest[1] + ' ← ' + show(v), { variable: { name: rest[1], currentValue: toTrace(v), type: rest[0] } })
           break
@@ -2192,13 +2345,23 @@ function execute(opts) {
         case 'return': throw { __return__: true, v: javaEval(rest[0], env2) }
         case 'break': throw { __break__: true }
         case 'continue': throw { __continue__: true }
-        case 'throw': fail('Exception: ' + show(javaEval(rest[0], env2)))
+        case 'throw': {
+          const tv = javaEval(rest[0], env2)
+          if (tv instanceof JThrowable) fail(tv.name + (tv.msg === null ? '' : ': ' + tv.msg))
+          fail('Exception: ' + show(tv))
+        }
         case 'try': {
           try { javaExec(rest[0], env2) }
           catch (e) {
             if (e && (e.__return__ || e.__break__ || e.__continue__)) throw e
+            const jx = jexcFromError(e)
+            if (!jx) throw e
             let handled = false
-            for (const [type, name, body] of rest[1]) { env2.vars[name] = e; javaExec(body, env2); handled = true; break }
+            for (const [type, name, body] of rest[1]) {
+              const types = String(type).split('|').map(t => t.trim().replace(/^java\.(lang|util)\./, ''))
+              if (!types.some(t => jexcIs(jx.name, t))) continue
+              env2.vars[name] = jx; javaExec(body, env2); handled = true; break
+            }
             if (!handled) throw e
           } finally { javaExec(rest[2], env2) }
           break
@@ -2216,10 +2379,23 @@ function execute(opts) {
     }
     function javaAssign(target, op, v, env2) {
       if (target[0] === 'var') {
+        const name = target[1]
+        let local = false
+        for (let e = env2; e; e = e.parent) if (own(e.vars, name)) { local = true; break }
+        const self = local ? null : thisOf(env2)
+        const holder = local ? null : self && own(self.fields, name) ? self.fields : staticOwner(env2.cls, name)
+        if (!local && holder) {
+          let nv = op !== '=' ? javaCalc(op[0], holder[name], v) : v
+          if (DOUBLE_TYPES.includes(fieldDeclType(holder === (self && self.fields) ? self.cls : env2.cls, name))) nv = toD(unD(nv))
+          holder[name] = nv
+          emit('update', name + ' ← ' + show(nv), { variable: { name, currentValue: toTrace(nv), type: kind(nv) } })
+          return
+        }
         let nv = v
-        if (op !== '=') { const cur = env2.vars[target[1]]; nv = javaCalc(op[0], cur, v) }
-        else if (isCharType(top().types[target[1]]) && typeof nv === 'number') nv = new CChar(nv & 0xffff)
-        env2.vars[target[1]] = nv; top().vars[target[1]] = nv
+        if (op !== '=') { const cur = env2.vars[name]; nv = javaCalc(op[0], cur, v) }
+        else if (isCharType(top().types[name]) && typeof nv === 'number') nv = new CChar(nv & 0xffff)
+        else if (DOUBLE_TYPES.includes(top().types[name])) nv = toD(unD(nv))
+        env2.vars[name] = nv; top().vars[name] = nv
         emit('declare', target[1] + ' ← ' + show(nv), { variable: { name: target[1], currentValue: toTrace(nv), type: kind(nv) } })
         return
       }
@@ -2227,14 +2403,19 @@ function execute(opts) {
         const arr = javaEval(target[1], env2), k = javaEval(target[2], env2)
         let nv = v
         if (op !== '=') nv = javaCalc(op[0], arr[k], v)
-        if (k < 0 || k >= arr.length) fail('ArrayIndexOutOfBoundsException: ' + k)
+        if (k < 0 || k >= arr.length) fail('ArrayIndexOutOfBoundsException: Index ' + k + ' out of bounds for length ' + arr.length)
+        if (arr.__jt === 'double') nv = toD(unD(nv))
         arr[k] = nv
         emit('update', rootName(target) + '[' + k + '] ← ' + show(nv), { access: { name: rootName(target), index: k } })
         return
       }
       if (target[0] === 'field') {
         const obj = javaEval(target[1], env2)
-        if (obj instanceof JObject) obj.fields[target[2]] = v
+        const store = obj instanceof JObject ? obj.fields : typeof obj === 'string' && classes.has(obj) ? staticOwner(classes.get(obj), target[2]) || classes.get(obj).statics : null
+        if (!store) fail('Invalid field assignment')
+        let nv = op !== '=' ? javaCalc(op[0], store[target[2]], v) : v
+        if (obj instanceof JObject && DOUBLE_TYPES.includes(fieldDeclType(obj.cls, target[2]))) nv = toD(unD(nv))
+        store[target[2]] = nv
         return
       }
       fail('Invalid assignment')
@@ -2262,6 +2443,10 @@ function execute(opts) {
           for (let f of [top(), frames[0]]) if (own(f.vars, a)) { const v = f.vars[a]; emit('read', 'Read ' + a + ' → ' + show(v), { from: a }); return v }
           let e = env2
           while (e) { if (own(e.vars, a)) return e.vars[a]; e = e.parent }
+          const self = thisOf(env2)
+          if (self && own(self.fields, a)) return self.fields[a]
+          const so = staticOwner(env2.cls, a)
+          if (so) return so[a]
           if (classes.has(a)) return a
           fail('Cannot find symbol: ' + a)
         }
@@ -2273,18 +2458,20 @@ function execute(opts) {
         }
         case 'unary': {
           const v = javaEval(b, env2)
+          if (v instanceof JDouble) { if (a === '-') return new JDouble(-v.v); if (a === '+') return v }
           if (a === '-') return -v; if (a === '+') return +v; if (a === '!') return !truth(v); if (a === '~') return ~v
           if (a === '++' || a === '--') { const nv = v + (a === '++' ? 1 : -1); javaAssign(b, '=', nv, env2); return nv }
           return v
         }
         case 'postfix': { const v = javaEval(b, env2); javaAssign(b, '=', v + (a === '++' ? 1 : -1), env2); return v }
         case 'ternary': return truth(javaEval(a, env2)) ? javaEval(b, env2) : javaEval(c, env2)
-        case 'cast': { const v = javaEval(b, env2); if (isCharType(a) && typeof v === 'number') return new CChar(v & 0xffff); if (/^(int|long|short|byte)$/.test(a) && typeof v === 'number') return Math.trunc(v); return v }
-        case 'index': { const arr = javaEval(a, env2), k = javaEval(b, env2); if (k < 0 || k >= arr.length) fail('ArrayIndexOutOfBoundsException: ' + k); emit('access', 'Read cell ' + k + ' → ' + show(arr[k]), { access: { name: rootName(a), index: k } }); return arr[k] }
+        case 'cast': { const v = javaEval(b, env2); if (isCharType(a) && typeof v === 'number') return new CChar(v & 0xffff); if (DOUBLE_TYPES.includes(a)) return toD(unC(v)); if (/^(int|long|short|byte)$/.test(a) && (typeof v === 'number' || v instanceof JDouble)) return Math.trunc(unD(v)); return v }
+        case 'index': { const arr = javaEval(a, env2), k = javaEval(b, env2); if (k < 0 || k >= arr.length) fail('ArrayIndexOutOfBoundsException: Index ' + k + ' out of bounds for length ' + arr.length); emit('access', 'Read cell ' + k + ' → ' + show(arr[k]), { access: { name: rootName(a), index: k } }); return arr[k] }
         case 'field': {
           const obj = unS(javaEval(a, env2))
           if (obj === 'System') { if (b === 'out' || b === 'err') return new JStatic(b === 'out' ? 'System.out' : 'System.err'); if (b === 'in') return new JStatic('System.in'); fail('Unsupported System field ' + b) }
-          if (obj instanceof JObject) { if (b in obj.fields) return obj.fields[b]; if (obj.cls.statics[b] !== undefined) return obj.cls.statics[b]; fail('NoSuchFieldError: ' + b) }
+          if (obj instanceof JObject) { if (own(obj.fields, b)) return obj.fields[b]; const so = staticOwner(obj.cls, b); if (so) return so[b]; fail('NoSuchFieldError: ' + b) }
+          if (typeof obj === 'string' && classes.has(obj) && !['length'].includes(b)) { const so = staticOwner(classes.get(obj), b); if (so) return so[b] }
           if (Array.isArray(obj) && b === 'length') return obj.length
           if (typeof obj === 'string' && b === 'length') return obj.length
           if (obj === 'Integer' && b === 'MAX_VALUE') return 2147483647
@@ -2299,8 +2486,9 @@ function execute(opts) {
         }
         case 'call': {
           if (a[0] === 'var' && env2.cls) {
-            const own = findMethod(env2.cls, a[1])
-            if (own) return invokeMethod(env2.thisObj ?? null, own, b.map(v => javaEval(v, env2)), env2.cls)
+            const ownArgs = b.map(v => javaEval(v, env2))
+            const own = pickMethod(env2.cls, a[1], ownArgs)
+            if (own) return invokeMethod(env2.thisObj ?? null, own, ownArgs, env2.cls)
           }
           const fn = javaEval(a, env2)
           const args = b.map(v => javaEval(v, env2))
@@ -2311,6 +2499,7 @@ function execute(opts) {
           const type = a
           const args = b.map(v => javaEval(v, env2))
           if (type === 'Scanner') return new JScanner(input)
+          if (Object.prototype.hasOwnProperty.call(JEXC_PARENT, type)) return new JThrowable(type, args.length && args[0] !== undefined ? String(args[0]) : null)
           if (type === 'ArrayList' || type === 'ArrayList<>') return new JArrayList()
           if (type === 'LinkedList') return new JLinkedList()
           if (type === 'Vector') return new JVector()
@@ -2331,17 +2520,40 @@ function execute(opts) {
           const cls = classes.get(type)
           if (!cls) fail('Cannot find symbol: ' + type)
           const obj = new JObject(cls, {})
-          const ctor = findMethod(cls, '<init>')
+          initInstanceFields(obj, cls)
+          const ctor = pickMethod(cls, '<init>', args)
           if (ctor) invokeMethod(obj, ctor, args)
           return obj
         }
-        case 'newarray': { const n = b ? javaEval(b, env2) : 0; return new Array(bounded(n)).fill(0) }
-        case 'arrayinit': return b.map(v => javaEval(v, env2))
+        case 'newarray': {
+          if (b == null) return []
+          const nodes = [b, ...(c || [])]
+          const leaf = DOUBLE_TYPES.includes(a) ? new JDouble(0) : 0
+          const build = (i) => {
+            if (nodes[i] == null) return null
+            const k = bounded(javaEval(nodes[i], env2))
+            if (i === nodes.length - 1) { const arr = new Array(k).fill(leaf); if (DOUBLE_TYPES.includes(a)) arr.__jt = 'double'; return arr }
+            return Array.from({ length: k }, () => build(i + 1))
+          }
+          return build(0)
+        }
+        case 'arrayinit': { const arr = b.map(v => { const x = javaEval(v, env2); return DOUBLE_TYPES.includes(a) ? toD(unD(x)) : x }); if (DOUBLE_TYPES.includes(a)) arr.__jt = 'double'; return arr }
       }
       fail('Unsupported expression')
     }
     function javaCalc(op, a, b) {
       if (a instanceof CChar || b instanceof CChar) return javaCalc(op, unC(a), unC(b))
+      if ((a instanceof JDouble || b instanceof JDouble) && !(op === '+' && (typeof a === 'string' || typeof b === 'string'))) {
+        const x = unD(a), y = unD(b)
+        switch (op) {
+          case '==': case '!=': case '<': case '>': case '<=': case '>=': return javaCalc(op, x, y)
+          case '+': return new JDouble(x + y)
+          case '-': return new JDouble(x - y)
+          case '*': return new JDouble(x * y)
+          case '/': return new JDouble(x / y)
+          case '%': return new JDouble(x % y)
+        }
+      }
       if ((op === '/' || op === '%') && b === 0) { emit('operation', show(a) + ' ' + op + ' 0', { operation: { op, a: toTrace(a), b: 0 } }); fail('ArithmeticException: / by zero') }
       let v
       switch (op) {
@@ -2370,9 +2582,16 @@ function execute(opts) {
     }
     // run main
     const mainEnv = { vars: Object.create(null), parent: null, thisObj: null, cls: classes.get(mainCls[2]) }
+    // main(String[] args): no command-line arguments are passed in the browser, so args is an empty array
+    for (const [, n] of mainMethod[4] || []) mainEnv.vars[n] = []
     frames[0].vars = mainEnv.vars
-    // static fields init
-    for (const m of mainCls[5]) if (m[1] === 'field' && m[6].includes('static')) { for (const [n, init] of m[3]) mainEnv.vars[n] = init ? javaEval(init, mainEnv) : 0 }
+    // the main class's statics share storage with the main frame, so the visualization shows them
+    classes.get(mainCls[2]).statics = mainEnv.vars
+    // static fields init for every declared class (source order)
+    for (const { cls, node } of declared) for (const m of node[5]) {
+      if (m[1] !== 'field' || !m[4].includes('static')) continue
+      for (const [n, init] of m[3]) cls.statics[n] = init ? javaEval(init, { vars: Object.create(null), parent: null, thisObj: null, cls }) : javaDefault(m[2])
+    }
     const mainArgs = mainMethod[4]
     const argsVal = []
     javaExec(mainMethod[5], mainEnv)
@@ -2387,7 +2606,9 @@ function execute(opts) {
   class CDeque extends CVector { push_front(x) { this.items.unshift(x); return null } pop_front() { return this.items.shift() } }
   class CList extends CVector { push_front(x) { this.items.unshift(x); return null } pop_front() { return this.items.shift() } }
   class CSet extends CVector { insert(x) { if (!this.items.includes(x)) { this.items.push(x); this.items.sort((a, b) => a - b) } return null } find(x) { return this.items.indexOf(x) } count(x) { return this.items.includes(x) ? 1 : 0 } contains(x) { return this.items.includes(x) } }
-  class CMap extends CVector { constructor() { super(); this.map = new Map() } insert(pair) { this.map.set(pair.a, pair.b); this.items = [...this.map].map(([k, v]) => new CPair(k, v)); return null } find(k) { return this.map.has(k) ? new CPair(k, this.map.get(k)) : null } count(k) { return this.map.has(k) ? 1 : 0 } contains(k) { return this.map.has(k) } at(k) { if (!this.map.has(k)) fail('std::out_of_range'); return this.map.get(k) } lower_bound(k) { const keys = [...this.map.keys()].sort((a, b) => a - b); return keys.findIndex(x => x >= k) } upper_bound(k) { const keys = [...this.map.keys()].sort((a, b) => a - b); return keys.findIndex(x => x > k) } equal_range(k) { return [this.lower_bound(k), this.upper_bound(k)] } }
+  // std::map orders keys with operator<: numbers numerically, strings lexicographically
+  const cKeyCmp = (a, b) => { const x = unC(a), y = unC(b); return x < y ? -1 : x > y ? 1 : 0 }
+  class CMap extends CVector { constructor() { super(); this.map = new Map() } sync() { this.items = [...this.map.keys()].sort(cKeyCmp).map(k => new CPair(k, this.map.get(k))); return this.items } insert(pair) { this.map.set(pair.a, pair.b); this.sync(); return null } find(k) { return this.map.has(k) ? new CPair(k, this.map.get(k)) : null } count(k) { return this.map.has(k) ? 1 : 0 } contains(k) { return this.map.has(k) } at(k) { if (!this.map.has(k)) fail('std::out_of_range'); return this.map.get(k) } lower_bound(k) { const keys = [...this.map.keys()].sort(cKeyCmp); const i = keys.findIndex(x => cKeyCmp(x, k) >= 0); return i < 0 ? keys.length : i } upper_bound(k) { const keys = [...this.map.keys()].sort(cKeyCmp); const i = keys.findIndex(x => cKeyCmp(x, k) > 0); return i < 0 ? keys.length : i } equal_range(k) { return [this.lower_bound(k), this.upper_bound(k)] } }
   class CStack { constructor() { this.items = [] } push(x) { this.items.push(x); return null } pop() { return this.items.pop() } top() { return this.items.at(-1) } size() { return this.items.length } empty() { return !this.items.length } }
   class CQueue { constructor() { this.items = [] } push(x) { this.items.push(x); return null } pop() { return this.items.shift() } front() { return this.items[0] } size() { return this.items.length } empty() { return !this.items.length } }
   class CPriorityQueue { constructor(items = []) { this.items = [...items].sort((a, b) => b - a) } push(x) { this.items.push(x); this.items.sort((a, b) => b - a); return null } pop() { return this.items.shift() } top() { return this.items[0] } size() { return this.items.length } empty() { return !this.items.length } }
@@ -2571,10 +2792,21 @@ function execute(opts) {
         while (!eat('}')) {
           if (eat(';')) continue
           if (eatV('public') || eatV('private') || eatV('protected')) { need(':'); continue }
+          const ml = tokens[p]?.line
+          // constructor: Name(params) [: member(init), ...] { body }
+          if (peekV() === name && peek(1) === '(') {
+            take(); need('('); const params = parseParams(); need(')')
+            const inits = []
+            if (eat(':')) { do { const f = take().v; need('('); const args = []; if (!eat(')')) { do args.push(parseExpr()); while (eat(',')); need(')') } inits.push([f, args]) } while (eat(',')) }
+            let body = []
+            if (eat('{')) body = parseBlock(); else need(';')
+            members.push([ml, 'ctor', name, params, body, inits]); continue
+          }
+          // destructor: ~Name() { } (accepted; no automatic destruction in the teaching model)
+          if (peekV() === '~') { take(); take(); need('('); parseParams(); need(')'); if (eat('{')) parseBlock(); else need(';'); continue }
           members.push(parseDecl())
         }
-        if (eat(';')) {}
-        // variable of this type?
+        // `struct X { ... } var;` declares a variable; a bare `;` ends the definition
         if (peekV() && /^[A-Za-z_]/.test(peekV()) && peek(1) !== '(') {
           const varName = take().v
           let init = null
@@ -2584,6 +2816,7 @@ function execute(opts) {
           need(';')
           return [l, 'vardecl', name, varName, init]
         }
+        eat(';')
         return [l, 'structdecl', name, bases, members]
       }
       if (eatV('enum')) {
@@ -2605,6 +2838,7 @@ function execute(opts) {
       const name = take().v
       if (eat('(')) {
         const params = parseParams(); need(')')
+        while (['const', 'override', 'noexcept', 'final'].includes(peekV())) take()
         let body = []
         if (eat('{')) body = parseBlock()
         else if (eat('=')) { take(); need(';'); return [l, 'funcdecl', type, name, params, []] }
@@ -2642,13 +2876,18 @@ function execute(opts) {
       const mods = []
       while (['const', 'static', 'unsigned', 'signed', 'long', 'short', 'volatile', 'mutable', 'constexpr', 'inline', 'virtual', 'explicit', 'friend', 'register', 'extern', 'inline'].includes(peekV())) mods.push(take().v)
       let t = null
+      // `long fact(int n)`, `unsigned count = 0`: numeric modifiers used as the type when no base type follows
+      const numMods = mods.filter(m => ['long', 'short', 'unsigned', 'signed'].includes(m))
+      if (numMods.length && peek() === 'id') return numMods[numMods.length - 1] // the identifier is the declared name, not a type
+      // elaborated type specifier: `struct Node *p` names the type Node
+      if (['struct', 'union', 'enum'].includes(peekV()) && peek(1) === 'id') take()
       if (['int', 'void', 'double', 'float', 'char', 'bool', 'long', 'short', 'string', 'auto'].includes(peekV())) t = take().v
       else if (peekV() === 'std' && peek(1) === '::') { take(); take(); t = 'std::' + take().v }
-      else if (peek() === 'id') t = take().v
+      else if (peek() === 'id') { t = take().v; while (peek() === '.' && peek(1) === 'id' && peek(2) !== '(') { take(); t += '.' + take().v } } // Map.Entry, java.util.List
       else return null
       // template args
       if (eat('<')) { let depth = 1, inner = ''; while (depth && peek() !== 'EOF') { if (eat('<')) depth++; else if (eat('>')) depth--; else { inner += take().v || take().t; inner += ' ' } } t += '<' + inner.trim() + '>' }
-      while (eat('[') && eat(']')) t += '[]'
+      while (peek() === '[' && peek(1) === ']') { take(); take(); t += '[]' }
       while (eat('*')) t += '*'
       while (eat('&')) t += '&'
       while (eat('::')) t += '::' + take().v
@@ -2695,10 +2934,24 @@ function execute(opts) {
       return [l, ...s]
     }
     function parseSimple() {
+      const first = parseSimpleOne()
+      if (first[0] !== 'decl' || peek() !== ',') return first
+      const base = first[1].replace(/\*+$/, '')
+      const items = [first]
+      while (eat(',')) {
+        let stars = ''
+        while (eat('*')) stars += '*'
+        const name = take().v
+        const init = eat('=') ? parseExpr() : null
+        items.push(['decl', base + stars, name, init])
+      }
+      return ['multi', items]
+    }
+    function parseSimpleOne() {
       const l = tokens[p]?.line
       const save = p
       const type = parseType()
-      if (type && peekV() && /^[A-Za-z_]/.test(peekV()) && peek(1) !== '(' && peek(1) !== '.') {
+      if (type && peekV() && /^[A-Za-z_]/.test(peekV()) && peek(1) !== '.') {
         const name = take().v
         if (eat('=')) return ['decl', type, name, parseExpr()]
         if (eat('(')) { const args = []; if (!eat(')')) { do args.push(parseExpr()); while (eat(',')); need(')') } return ['decl', type, name, ['ctor', type, args]] }
@@ -2729,7 +2982,16 @@ function execute(opts) {
     function parseUnary() {
       const t = peek()
       if (['-', '+', '!', '~', '++', '--', '*', '&'].includes(t)) { take(); return ['unary', t, parseUnary()] }
-      if (peekV() === 'sizeof') { take(); need('('); const e = parseExpr(); need(')'); return ['sizeof', e] }
+      if (peekV() === 'sizeof') {
+        take(); need('(')
+        const save = p
+        let ty = null
+        try { ty = parseType(); if (!ty || peek() !== ')') ty = null } catch { ty = null }
+        if (ty) { need(')'); return ['sizeofType', ty, null] }
+        p = save
+        const e = parseExpr(); need(')')
+        return ['sizeof', e]
+      }
       if (peekV() === 'new') { take(); const type = parseType(); if (eat('[')) { const n = parseExpr(); need(']'); return ['newarray', type, n] } if (eat('(')) { const args = []; if (!eat(')')) { do args.push(parseExpr()); while (eat(',')); need(')') } return ['new', type, args] } return ['new', type, []] }
       if (peekV() === 'delete') { take(); return ['delete', parseUnary()] }
       return parsePostfix()
@@ -2775,6 +3037,33 @@ function execute(opts) {
   function cExecute(decls) {
     const funcs = new Map()
     const structs = new Map()
+    // C object sizes on a 64-bit ABI with natural alignment (padding inserted between struct members)
+    const C_BASE_SIZE = { char: 1, bool: 1, void: 1, short: 2, int: 4, unsigned: 4, float: 4, long: 8, double: 8, 'long long': 8 }
+    function cSizeOfType(t) {
+      if (t.endsWith('*')) return 8
+      if (t.endsWith('[]')) return 4
+      if (C_BASE_SIZE[t] !== undefined) return C_BASE_SIZE[t]
+      const d = structs.get(t)
+      if (!d) return 4
+      let off = 0, maxAlign = 1
+      for (const m of d[4]) {
+        if (m[1] !== 'vardecl') continue
+        for (const [, ] of m[3]) {
+          const sz = cSizeOfType(m[2]), al = Math.min(sz, 8) || 1
+          off = Math.ceil(off / al) * al + sz
+          maxAlign = Math.max(maxAlign, al)
+        }
+      }
+      return Math.ceil(off / maxAlign) * maxAlign
+    }
+    function cStructNew(t) {
+      const fields = {}
+      for (const m of structs.get(t)[4]) {
+        if (m[1] !== 'vardecl') continue
+        for (const [n] of m[3]) fields[n] = m[2].endsWith('*') ? null : m[2].endsWith('[]') ? [] : isCharType(m[2]) ? new CChar(0) : 0
+      }
+      return new CStruct(fields)
+    }
     const enums = new Map()
     const globalEnv = { vars: Object.create(null), parent: null }
     frames[0].vars = globalEnv.vars
@@ -2811,9 +3100,10 @@ function execute(opts) {
       const [l, tag, ...rest] = s
       switch (tag) {
         case 'skip': break
+        case 'multi': for (const d of rest[0]) cExecStmt([l, ...d], env); break
         case 'block': cExec(rest[0], env); break
         case 'decl': {
-          const v = rest[2] ? (rest[2][0] === 'braced' ? cContainerInit(rest[0], rest[2][1].map(x => cEval(x, env))) : cCoerce(rest[0], cEval(rest[2], env))) : (rest[0].includes('[]') ? [] : isCContainerType(rest[0]) ? cContainerInit(rest[0], []) : isCharType(rest[0]) ? new CChar(0) : 0)
+          const v = rest[2] && structs.has(rest[0]) ? cCopyStruct(rest[2][0] === 'braced' ? cNewObject(rest[0], rest[2][1].map(x => cEval(x, env))) : cEval(rest[2], env)) : !rest[2] && structs.has(rest[0]) ? cNewObject(rest[0], []) : rest[2] ? (rest[2][0] === 'braced' ? cContainerInit(rest[0], rest[2][1].map(x => cEval(x, env))) : cCoerce(rest[0], cEval(rest[2], env))) : (rest[0].includes('[]') ? [] : isCContainerType(rest[0]) ? cContainerInit(rest[0], []) : structs.has(rest[0]) ? cStructNew(rest[0]) : isCharType(rest[0]) ? new CChar(0) : 0)
           env.vars[rest[1]] = v; top().vars[rest[1]] = v; top().types[rest[1]] = rest[0]
           emit('declare', rest[1] + ' ← ' + show(v), { variable: { name: rest[1], currentValue: toTrace(v), type: rest[0] } })
           break
@@ -2904,6 +3194,11 @@ function execute(opts) {
     }
     function cAssign(target, op, v, env) {
       if (target[0] === 'var') {
+        const selfObj = cSelf(env)
+        if (!own(top().vars, target[1]) && selfObj instanceof CStruct && own(selfObj.fields, target[1])) {
+          selfObj.fields[target[1]] = op === '=' ? v : cCalc(op[0], selfObj.fields[target[1]], v)
+          return
+        }
         let nv = v
         if (op !== '=') { const cur = env.vars[target[1]]; nv = cCalc(op[0], cur, v) }
         if (op === '=') nv = cCoerce(top().types[target[1]], nv)
@@ -2913,7 +3208,7 @@ function execute(opts) {
       }
       if (target[0] === 'index') {
         const arr0 = cEval(target[1], env), k = cEval(target[2], env)
-        if (arr0 instanceof CMap) { const cur = arr0.map.has(k) ? arr0.map.get(k) : 0; arr0.map.set(k, op === '=' ? v : cCalc(op[0], cur, v)); arr0.items = [...arr0.map].map(([kk, vv]) => new CPair(kk, vv)); return }
+        if (arr0 instanceof CMap) { const cur = arr0.map.has(k) ? arr0.map.get(k) : 0; arr0.map.set(k, op === '=' ? v : cCalc(op[0], cur, v)); arr0.sync(); return }
         const arr = cSeq(arr0)
         let nv = v
         if (op !== '=') nv = cCalc(op[0], arr[k], v)
@@ -2924,7 +3219,8 @@ function execute(opts) {
         return
       }
       if (target[0] === 'field') {
-        const obj = cEval(target[1], env)
+        let obj = cEval(target[1], env)
+        if (obj && obj.__ref__) obj = obj.__ref__.get()
         if (obj instanceof CStruct) { obj.fields[target[2]] = v; emit('update', target[2] + ' ← ' + show(v)); return }
         if (obj && obj.__ptr__ !== undefined) { const b = heap.get(obj.__ptr__); if (b) { b.data[target[2]] = v; return } }
         fail('Invalid field assignment')
@@ -2952,6 +3248,9 @@ function execute(opts) {
           if (a === 'cout' || a === 'std::cout') return 'cout'
           if (a === 'cin' || a === 'std::cin') return 'cin'
           if (a === 'cerr' || a === 'std::cerr') return 'cerr'
+          if (own(top().vars, a)) { const v = top().vars[a]; emit('read', 'Read ' + a + ' → ' + show(v), { from: a }); return v }
+          const selfObj = cSelf(env)
+          if (selfObj instanceof CStruct && own(selfObj.fields, a)) return selfObj.fields[a]
           for (let f of [top(), frames[0]]) if (own(f.vars, a)) { const v = f.vars[a]; emit('read', 'Read ' + a + ' → ' + show(v), { from: a }); return v }
           let e = env
           while (e) { if (own(e.vars, a)) return e.vars[a]; e = e.parent }
@@ -2996,7 +3295,8 @@ function execute(opts) {
           if (/^(float|double)\b/.test(t) || t === 'long double') return typeof v === 'number' ? v : v
           return v
         }
-        case 'sizeof': return 4
+        case 'sizeof': { const t = a && a[0] === 'var' ? top().types[a[1]] : undefined; return t ? cSizeOfType(t) : 4 }
+        case 'sizeofType': { if (a.endsWith('*') || C_BASE_SIZE[a] !== undefined || structs.has(a)) return cSizeOfType(a); const t = b && b[0] === 'var' ? top().types[b[1]] : undefined; return t ? cSizeOfType(t) : cSizeOfType(a) }
         case 'index': {
           const arr0 = cEval(a, env), k = unC(cEval(b, env))
           if (arr0 instanceof CMap) return arr0.map.has(k) ? arr0.map.get(k) : 0
@@ -3008,7 +3308,8 @@ function execute(opts) {
           return arr[k]
         }
         case 'field': {
-          const obj = cEval(a, env)
+          let obj = cEval(a, env)
+          if (obj && obj.__ref__) obj = obj.__ref__.get()
           if (obj instanceof CStruct) return obj.fields[b]
           if (obj && obj.__ptr__ !== undefined) { const blk = heap.get(obj.__ptr__); if (blk && blk.data[b] !== undefined) return blk.data[b]; return blk?.data?.[b] }
           if (obj instanceof CPair) return b === 'first' ? obj.a : obj.b
@@ -3062,7 +3363,7 @@ function execute(opts) {
           if (type.startsWith('list')) return new CList(args[0]?.items || [])
           if (type.startsWith('unique_ptr') || type.startsWith('shared_ptr')) return args[0]
           if (type.startsWith('optional')) return args[0]
-          if (structs.has(type)) return new CStruct({})
+          if (structs.has(type)) return cNewObject(type, args)
           return args[0]
         }
         case 'delete': { const p = cEval(a, env); if (p && p.__ptr__) heapFree(p); return null }
@@ -3103,7 +3404,41 @@ function execute(opts) {
       emit('operation', show(a) + ' ' + op + ' ' + show(b) + ' → ' + show(v), { operation: { a: toTrace(a), op, b: toTrace(b), result: toTrace(v) } })
       return v
     }
+    // Runs a constructor or member function body with `this` bound to a struct/class instance.
+    function cRunBody(obj, name, params, body, args, inits = [], retType = 'int') {
+      check()
+      const env2 = { vars: Object.create(null), parent: globalEnv }
+      env2.vars.this = obj
+      params.forEach(([t, n], i) => env2.vars[n] = cCoerce(t, args[i] === undefined ? 0 : args[i]))
+      frames.push({ id: ++sequence, name, vars: env2.vars, types: Object.create(null) })
+      emit('call', 'Enter ' + name + ' with ' + args.map(show).join(', '))
+      try {
+        for (const [f, fargs] of inits) obj.fields[f] = fargs.length ? cEval(fargs[0], env2) : 0
+        cExec(body, env2)
+        const rv = retType === 'void' ? null : 0
+        emit('return', name + ' returns ' + show(rv), { result: toTrace(rv) })
+        return rv
+      } catch (e) {
+        if (e && e.__return__) { emit('return', name + ' returns ' + show(e.v), { result: toTrace(e.v) }); return e.v }
+        throw e
+      } finally { frames.pop(); emit('resume', 'Resume ' + top().name) }
+    }
+    // Creates an instance of a user struct/class: members get defaults, then the matching constructor runs.
+    function cNewObject(type, args) {
+      const obj = cStructNew(type)
+      obj.__type = type
+      const d = structs.get(type)
+      const ctor = d[4].find(m => m[1] === 'ctor' && m[3].length === args.length) || d[4].find(m => m[1] === 'ctor' && m[3].length === 0 && args.length === 0)
+      if (ctor) { cRunBody(obj, type, ctor[3], ctor[4], args, ctor[5], 'void'); return obj }
+      // aggregate initialization: fields in declaration order
+      Object.keys(obj.fields).forEach((k, i) => { if (i < args.length) obj.fields[k] = args[i] })
+      return obj
+    }
+    // The `this` object for bare member names, if the current code is inside a member function.
+    function cSelf(env) { for (let e = env; e; e = e.parent) if (own(e.vars, 'this')) return e.vars.this; return null }
+    function cCopyStruct(v) { if (!(v instanceof CStruct)) return v; const c = new CStruct({ ...v.fields }); c.__type = v.__type; return c }
     function cCallFunction(name, args, argsAst = []) {
+      if (structs.has(name)) return cNewObject(name, args)
       check()
       name = name.replace(/^std::/, '')
       const algo = cAlgorithm(name, args)
@@ -3128,14 +3463,25 @@ function execute(opts) {
       if (name === 'printf' || name === 'fprintf') {
         const fmt = args[0]; let i = 1
         if (typeof fmt !== 'string') fail('printf format must be string')
-        const s = fmt.replace(/%([0-9.]*)([dsic%f])/g, (m, w, c) => {
+        // flags (- 0), width, precision and length modifiers (hh h l ll z j t L, ignored: values are JS numbers)
+        const s = fmt.replace(/%(-?)(0?)([0-9]*)(?:\.([0-9]+))?(?:hh|h|ll|l|z|j|t|L)?([dsicufxX%])/g, (m, left, zero, wid, prec, c) => {
           if (c === '%') return '%'
           const v = unC(args[i++])
-          if (c === 'd' || c === 'i') return String(Math.trunc(v))
-          if (c === 's') return cStrOf(v)
-          if (c === 'c') return typeof v === 'number' ? String.fromCharCode(v) : String(v)
-          if (c === 'f') { const prec = w.includes('.') ? parseInt(w.split('.')[1]) : 6; return Number(v).toFixed(prec) }
-          return String(v)
+          const pad = (str) => {
+            const w = parseInt(wid || '0', 10)
+            if (str.length >= w) return str
+            if (left) return str.padEnd(w)
+            if (zero && c !== 's' && c !== 'c') { const neg = str[0] === '-'; const body = neg ? str.slice(1) : str; return (neg ? '-' : '') + body.padStart(w - (neg ? 1 : 0), '0') }
+            return str.padStart(w)
+          }
+          if (c === 'd' || c === 'i') return pad(String(Math.trunc(v)))
+          if (c === 'u') return pad(String(Math.trunc(v) >>> 0))
+          if (c === 'x') return pad(Math.trunc(v).toString(16))
+          if (c === 'X') return pad(Math.trunc(v).toString(16).toUpperCase())
+          if (c === 's') { const str = cStrOf(v); return pad(prec !== undefined ? str.slice(0, parseInt(prec, 10)) : str) }
+          if (c === 'c') return pad(typeof v === 'number' ? String.fromCharCode(v) : String(v))
+          if (c === 'f') return pad(Number(v).toFixed(prec !== undefined ? parseInt(prec, 10) : 6))
+          return pad(String(v))
         })
         write(s, args.length === 2 ? origin(argsAst[1]) : undefined)
         return s.length
@@ -3283,6 +3629,7 @@ function execute(opts) {
       fail('Unsupported function ' + name)
     }
     function cCallMethod(obj, name, args) {
+      if (obj && obj.__ref__) obj = obj.__ref__.get()
       // std::string methods (plain JS strings or CString wrappers)
       const sv = typeof obj === 'string' ? obj : obj instanceof CString ? obj.s : undefined
       if (sv !== undefined) {
@@ -3362,10 +3709,10 @@ function execute(opts) {
         fail('Unsupported string method ' + name)
       }
       if (obj instanceof CStruct) {
-        // user method? look up in struct members
         const structDecl = structs.get(obj.__type || '')
-        if (structDecl) { const m = structDecl[4].find(x => x[1] === 'func' && x[3] === name); if (m) return cCallFunction(name, args) }
-        fail('Unsupported method ' + name)
+        const m = structDecl && structDecl[4].find(x => x[1] === 'func' && x[3] === name)
+        if (m) return cRunBody(obj, name, m[4], m[5], args, [], m[2])
+        fail('No member function ' + name)
       }
       if (obj === 'cout' || obj === 'cerr' || obj === 'clog') {
         // handled via << operator below; direct method calls unlikely

@@ -1,0 +1,346 @@
+[
+ {
+  "id": "py-factorial",
+  "language": "python",
+  "topic": "recursion",
+  "source": "def fact(n):\n    return 1 if n <= 1 else n * fact(n - 1)\nprint(fact(10))\n",
+  "input": "",
+  "expected": "3628800\n"
+ },
+ {
+  "id": "py-nested-loops",
+  "language": "python",
+  "topic": "nested loops",
+  "source": "for i in range(1, 4):\n    row = []\n    for j in range(1, 4):\n        row.append(i * j)\n    print(row)\n",
+  "input": "",
+  "expected": "[1, 2, 3]\n[2, 4, 6]\n[3, 6, 9]\n"
+ },
+ {
+  "id": "py-pattern",
+  "language": "python",
+  "topic": "pattern printing",
+  "source": "for i in range(1, 5):\n    print(' ' * (4 - i) + '*' * (2 * i - 1))\n",
+  "input": "",
+  "expected": "   *\n  ***\n *****\n*******\n"
+ },
+ {
+  "id": "py-bubble-sort",
+  "language": "python",
+  "topic": "sorting",
+  "source": "arr = [5, 2, 9, 1, 7]\nfor i in range(len(arr)):\n    for j in range(len(arr) - 1 - i):\n        if arr[j] > arr[j + 1]:\n            arr[j], arr[j + 1] = arr[j + 1], arr[j]\nprint(arr)\n",
+  "input": "",
+  "expected": "[1, 2, 5, 7, 9]\n"
+ },
+ {
+  "id": "py-merge-sort",
+  "language": "python",
+  "topic": "sorting",
+  "source": "def merge_sort(a):\n    if len(a) <= 1:\n        return a\n    mid = len(a) // 2\n    left = merge_sort(a[:mid])\n    right = merge_sort(a[mid:])\n    out = []\n    i = j = 0\n    while i < len(left) and j < len(right):\n        if left[i] <= right[j]:\n            out.append(left[i]); i += 1\n        else:\n            out.append(right[j]); j += 1\n    return out + left[i:] + right[j:]\nprint(merge_sort([38, 27, 43, 3, 9, 82, 10]))\n",
+  "input": "",
+  "expected": "[3, 9, 10, 27, 38, 43, 82]\n"
+ },
+ {
+  "id": "py-quick-sort",
+  "language": "python",
+  "topic": "sorting",
+  "source": "def quick(a):\n    if len(a) < 2:\n        return a\n    p = a[0]\n    less = [x for x in a[1:] if x < p]\n    more = [x for x in a[1:] if x >= p]\n    return quick(less) + [p] + quick(more)\nprint(quick([3, 6, 1, 8, 2, 9, 2]))\n",
+  "input": "",
+  "expected": "[1, 2, 2, 3, 6, 8, 9]\n"
+ },
+ {
+  "id": "py-binary-search",
+  "language": "python",
+  "topic": "searching",
+  "source": "def bsearch(a, t):\n    lo, hi = 0, len(a) - 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if a[mid] == t:\n            return mid\n        if a[mid] < t:\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    return -1\nprint(bsearch([1, 3, 5, 7, 9, 11], 7), bsearch([1, 3, 5], 4))\n",
+  "input": "",
+  "expected": "3 -1\n"
+ },
+ {
+  "id": "py-linked-list",
+  "language": "python",
+  "topic": "linked list",
+  "source": "class Node:\n    def __init__(self, value):\n        self.value = value\n        self.next = None\n\nhead = None\nfor v in [3, 2, 1]:\n    n = Node(v)\n    n.next = head\n    head = n\ncur = head\nwhile cur is not None:\n    print(cur.value)\n    cur = cur.next\n",
+  "input": "",
+  "expected": "1\n2\n3\n"
+ },
+ {
+  "id": "py-stack-queue",
+  "language": "python",
+  "topic": "stack and queue",
+  "source": "from collections import deque\nstack = []\nstack.append(1); stack.append(2); stack.append(3)\nprint(stack.pop(), stack)\nq = deque()\nq.append('a'); q.append('b')\nprint(q.popleft(), list(q))\n",
+  "input": "",
+  "expected": "3 [1, 2]\na ['b']\n"
+ },
+ {
+  "id": "py-bst",
+  "language": "python",
+  "topic": "binary search tree",
+  "source": "class T:\n    def __init__(self, k):\n        self.k = k; self.l = None; self.r = None\ndef insert(t, k):\n    if t is None:\n        return T(k)\n    if k < t.k:\n        t.l = insert(t.l, k)\n    else:\n        t.r = insert(t.r, k)\n    return t\ndef inorder(t, out):\n    if t:\n        inorder(t.l, out); out.append(t.k); inorder(t.r, out)\n    return out\nroot = None\nfor k in [50, 30, 70, 20, 40]:\n    root = insert(root, k)\nprint(inorder(root, []))\n",
+  "input": "",
+  "expected": "[20, 30, 40, 50, 70]\n"
+ },
+ {
+  "id": "py-bfs-dfs",
+  "language": "python",
+  "topic": "graph traversal",
+  "source": "from collections import deque\ng = {'A': ['B', 'C'], 'B': ['D'], 'C': ['D', 'E'], 'D': [], 'E': []}\nseen = {'A'}; order = []; q = deque(['A'])\nwhile q:\n    u = q.popleft(); order.append(u)\n    for v in g[u]:\n        if v not in seen:\n            seen.add(v); q.append(v)\nprint(order)\ndef dfs(u, vis, out):\n    vis.add(u); out.append(u)\n    for v in g[u]:\n        if v not in vis:\n            dfs(v, vis, out)\n    return out\nprint(dfs('A', set(), []))\n",
+  "input": "",
+  "expected": "['A', 'B', 'C', 'D', 'E']\n['A', 'B', 'D', 'C', 'E']\n"
+ },
+ {
+  "id": "py-dijkstra",
+  "language": "python",
+  "topic": "shortest path",
+  "source": "import heapq\ngraph = {'a': {'b': 1, 'c': 4}, 'b': {'c': 2, 'd': 5}, 'c': {'d': 1}, 'd': {}}\ndist = {n: float('inf') for n in graph}\ndist['a'] = 0\npq = [(0, 'a')]\nwhile pq:\n    d, u = heapq.heappop(pq)\n    if d > dist[u]:\n        continue\n    for v, w in graph[u].items():\n        if d + w < dist[v]:\n            dist[v] = d + w\n            heapq.heappush(pq, (dist[v], v))\nprint(dist['d'])\n",
+  "input": "",
+  "expected": "4\n"
+ },
+ {
+  "id": "py-hash-map",
+  "language": "python",
+  "topic": "hash maps",
+  "source": "words = 'the cat and the hat and the bat'.split()\ncounts = {}\nfor w in words:\n    counts[w] = counts.get(w, 0) + 1\nfor w in sorted(counts):\n    print(w, counts[w])\n",
+  "input": "",
+  "expected": "and 2\nbat 1\ncat 1\nhat 1\nthe 3\n"
+ },
+ {
+  "id": "py-exceptions",
+  "language": "python",
+  "topic": "exceptions",
+  "source": "try:\n    x = int('oops')\nexcept ValueError:\n    print('bad number')\ntry:\n    print(10 / 0)\nexcept ZeroDivisionError as e:\n    print('caught', e)\nfinally:\n    print('done')\n",
+  "input": "",
+  "expected": "bad number\ncaught division by zero\ndone\n"
+ },
+ {
+  "id": "py-input",
+  "language": "python",
+  "topic": "interactive input",
+  "source": "n = int(input())\nnums = list(map(int, input().split()))\nprint(sum(nums) * n)\n",
+  "input": "3\n10 20 30\n",
+  "expected": "180\n"
+ },
+ {
+  "id": "py-strings",
+  "language": "python",
+  "topic": "string methods",
+  "source": "s = '  Hello, World  '\nprint(s.strip().lower())\nprint('a-b-c'.split('-'))\nprint('abc'.upper(), len('hello'), 'x'.join(['1', '2', '3']))\nprint(f'{3.14159:.2f}', 'ab' * 3)\n",
+  "input": "",
+  "expected": "hello, world\n['a', 'b', 'c']\nABC 5 1x2x3\n3.14 ababab\n"
+ },
+ {
+  "id": "java-factorial",
+  "language": "java",
+  "topic": "recursion",
+  "source": "public class Main {\n    static int fact(int n) { return n <= 1 ? 1 : n * fact(n - 1); }\n    public static void main(String[] args) {\n        System.out.println(fact(10));\n    }\n}\n",
+  "input": "",
+  "expected": "3628800\n"
+ },
+ {
+  "id": "java-nested-pattern",
+  "language": "java",
+  "topic": "nested loops and patterns",
+  "source": "public class Main {\n    public static void main(String[] args) {\n        for (int i = 1; i <= 3; i++) {\n            for (int j = 0; j < i; j++) {\n                System.out.print(\"*\");\n            }\n            System.out.println();\n        }\n    }\n}\n",
+  "input": "",
+  "expected": "*\n**\n***\n"
+ },
+ {
+  "id": "java-bubble-sort",
+  "language": "java",
+  "topic": "sorting",
+  "source": "import java.util.Arrays;\npublic class Main {\n    public static void main(String[] args) {\n        int[] arr = {5, 2, 9, 1, 7};\n        for (int i = 0; i < arr.length; i++) {\n            for (int j = 0; j < arr.length - 1 - i; j++) {\n                if (arr[j] > arr[j + 1]) {\n                    int t = arr[j]; arr[j] = arr[j + 1]; arr[j + 1] = t;\n                }\n            }\n        }\n        System.out.println(Arrays.toString(arr));\n    }\n}\n",
+  "input": "",
+  "expected": "[1, 2, 5, 7, 9]\n"
+ },
+ {
+  "id": "java-arraylist-sort",
+  "language": "java",
+  "topic": "collections",
+  "source": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        List<Integer> xs = new ArrayList<>();\n        xs.add(9); xs.add(1); xs.add(4);\n        Collections.sort(xs);\n        System.out.println(xs);\n    }\n}\n",
+  "input": "",
+  "expected": "[1, 4, 9]\n"
+ },
+ {
+  "id": "java-hashmap-count",
+  "language": "java",
+  "topic": "hash maps",
+  "source": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        String[] words = \"the cat and the and\".split(\" \");\n        Map<String, Integer> counts = new TreeMap<>();\n        for (String w : words) {\n            counts.put(w, counts.getOrDefault(w, 0) + 1);\n        }\n        for (Map.Entry<String, Integer> e : counts.entrySet()) {\n            System.out.println(e.getKey() + \" \" + e.getValue());\n        }\n    }\n}\n",
+  "input": "",
+  "expected": "and 2\ncat 1\nthe 2\n"
+ },
+ {
+  "id": "java-linked-list",
+  "language": "java",
+  "topic": "linked list",
+  "source": "public class Main {\n    static class Node {\n        int value; Node next;\n        Node(int value) { this.value = value; }\n    }\n    public static void main(String[] args) {\n        Node head = null;\n        for (int v : new int[]{1, 2, 3}) {\n            Node n = new Node(v);\n            n.next = head;\n            head = n;\n        }\n        for (Node cur = head; cur != null; cur = cur.next) {\n            System.out.println(cur.value);\n        }\n    }\n}\n",
+  "input": "",
+  "expected": "3\n2\n1\n"
+ },
+ {
+  "id": "java-stack-queue",
+  "language": "java",
+  "topic": "stack and queue",
+  "source": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Deque<Integer> stack = new ArrayDeque<>();\n        stack.push(1); stack.push(2); stack.push(3);\n        System.out.print(stack.pop() + \" \");\n        System.out.println(stack.pop());\n        Queue<String> q = new LinkedList<>();\n        q.offer(\"a\"); q.offer(\"b\");\n        System.out.println(q.poll() + \" \" + q.peek());\n    }\n}\n",
+  "input": "",
+  "expected": "3 2\na b\n"
+ },
+ {
+  "id": "java-exceptions",
+  "language": "java",
+  "topic": "exceptions",
+  "source": "public class Main {\n    public static void main(String[] args) {\n        try {\n            int x = 10 / (args.length);\n            System.out.println(x);\n        } catch (ArithmeticException e) {\n            System.out.println(\"caught \" + e.getMessage());\n        } finally {\n            System.out.println(\"after\");\n        }\n    }\n}\n",
+  "input": "",
+  "expected": "caught / by zero\nafter\n"
+ },
+ {
+  "id": "java-scanner",
+  "language": "java",
+  "topic": "interactive input",
+  "source": "import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        List<Integer> xs = new ArrayList<>();\n        while (sc.hasNextInt()) xs.add(sc.nextInt());\n        Collections.sort(xs);\n        System.out.println(xs);\n    }\n}\n",
+  "input": "30 10 20\n",
+  "expected": "[10, 20, 30]\n"
+ },
+ {
+  "id": "java-overload",
+  "language": "java",
+  "topic": "overload resolution",
+  "source": "public class Main {\n    static int add(int a, int b) { return a + b; }\n    static double add(double a, double b) { return a + b; }\n    public static void main(String[] args) {\n        System.out.println(add(1, 2));\n        System.out.println(add(1.5, 2.0));\n    }\n}\n",
+  "input": "",
+  "expected": "3\n3.5\n"
+ },
+ {
+  "id": "java-bst",
+  "language": "java",
+  "topic": "binary search tree",
+  "source": "public class Main {\n    static class Tree {\n        int key; Tree left, right;\n        Tree(int k) { key = k; }\n        Tree insert(int k) {\n            if (k < key) { if (left == null) left = new Tree(k); else left.insert(k); }\n            else { if (right == null) right = new Tree(k); else right.insert(k); }\n            return this;\n        }\n        void inorder(StringBuilder sb) {\n            if (left != null) left.inorder(sb);\n            sb.append(key).append(\" \");\n            if (right != null) right.inorder(sb);\n        }\n    }\n    public static void main(String[] args) {\n        Tree root = new Tree(50);\n        for (int k : new int[]{30, 70, 20, 40}) root.insert(k);\n        root.insert(70);\n        StringBuilder sb = new StringBuilder();\n        root.inorder(sb);\n        System.out.println(sb.toString().trim());\n    }\n}\n",
+  "input": "",
+  "expected": "20 30 40 50 70 70\n"
+ },
+ {
+  "id": "c-factorial",
+  "language": "c",
+  "topic": "recursion",
+  "source": "#include <stdio.h>\nlong fact(int n) { return n <= 1 ? 1 : n * fact(n - 1); }\nint main(void) { printf(\"%ld\\n\", fact(10)); return 0; }\n",
+  "input": "",
+  "expected": "3628800\n"
+ },
+ {
+  "id": "c-pattern",
+  "language": "c",
+  "topic": "pattern printing",
+  "source": "#include <stdio.h>\nint main(void) {\n    for (int i = 1; i <= 4; i++) {\n        for (int j = 0; j < i; j++) printf(\"%d\", j + 1);\n        printf(\"\\n\");\n    }\n    return 0;\n}\n",
+  "input": "",
+  "expected": "1\n12\n123\n1234\n"
+ },
+ {
+  "id": "c-bubble-sort",
+  "language": "c",
+  "topic": "sorting",
+  "source": "#include <stdio.h>\nint main(void) {\n    int a[5] = {5, 2, 9, 1, 7};\n    for (int i = 0; i < 5; i++)\n        for (int j = 0; j < 4 - i; j++)\n            if (a[j] > a[j + 1]) { int t = a[j]; a[j] = a[j + 1]; a[j + 1] = t; }\n    for (int i = 0; i < 5; i++) printf(\"%d \", a[i]);\n    printf(\"\\n\");\n    return 0;\n}\n",
+  "input": "",
+  "expected": "1 2 5 7 9 \n"
+ },
+ {
+  "id": "c-binary-search",
+  "language": "c",
+  "topic": "searching",
+  "source": "#include <stdio.h>\nint bsearch_(int *a, int n, int t) {\n    int lo = 0, hi = n - 1;\n    while (lo <= hi) {\n        int mid = (lo + hi) / 2;\n        if (a[mid] == t) return mid;\n        if (a[mid] < t) lo = mid + 1; else hi = mid - 1;\n    }\n    return -1;\n}\nint main(void) {\n    int a[] = {1, 3, 5, 7, 9, 11};\n    printf(\"%d %d\\n\", bsearch_(a, 6, 7), bsearch_(a, 6, 4));\n    return 0;\n}\n",
+  "input": "",
+  "expected": "3 -1\n"
+ },
+ {
+  "id": "c-malloc-list",
+  "language": "c",
+  "topic": "linked list and malloc",
+  "source": "#include <stdio.h>\n#include <stdlib.h>\nstruct Node { int val; struct Node *next; };\nint main(void) {\n    struct Node *head = NULL;\n    for (int v = 1; v <= 3; v++) {\n        struct Node *n = malloc(sizeof(struct Node));\n        n->val = v; n->next = head; head = n;\n    }\n    for (struct Node *c = head; c != NULL; c = c->next) printf(\"%d\\n\", c->val);\n    while (head) { struct Node *t = head->next; free(head); head = t; }\n    return 0;\n}\n",
+  "input": "",
+  "expected": "3\n2\n1\n"
+ },
+ {
+  "id": "c-strings",
+  "language": "c",
+  "topic": "string functions",
+  "source": "#include <stdio.h>\n#include <string.h>\nint main(void) {\n    char a[16];\n    strcpy(a, \"hello\");\n    printf(\"%d %d\\n\", (int)strlen(a), strcmp(a, \"hello\"));\n    return 0;\n}\n",
+  "input": "",
+  "expected": "5 0\n"
+ },
+ {
+  "id": "c-scanf-sum",
+  "language": "c",
+  "topic": "interactive input",
+  "source": "#include <stdio.h>\nint main(void) {\n    int n, x, sum = 0;\n    scanf(\"%d\", &n);\n    for (int i = 0; i < n; i++) { scanf(\"%d\", &x); sum += x; }\n    printf(\"%d\\n\", sum);\n    return 0;\n}\n",
+  "input": "4\n1 2 3 4\n",
+  "expected": "10\n"
+ },
+ {
+  "id": "cpp-stl-sort",
+  "language": "cpp",
+  "topic": "STL algorithms",
+  "source": "#include <iostream>\n#include <vector>\n#include <algorithm>\n#include <numeric>\nusing namespace std;\nint main() {\n    vector<int> v = {5, 2, 8, 1};\n    sort(v.begin(), v.end());\n    for (int x : v) cout << x << \" \";\n    cout << endl << accumulate(v.begin(), v.end(), 0) << endl;\n    return 0;\n}\n",
+  "input": "",
+  "expected": "1 2 5 8 \n16\n"
+ },
+ {
+  "id": "cpp-class",
+  "language": "cpp",
+  "topic": "classes",
+  "source": "#include <iostream>\nusing namespace std;\nclass Box {\npublic:\n    int w;\n    Box(int x) : w(x) {}\n    int area() const { return w * w; }\n};\nint main() {\n    Box b(4);\n    cout << b.area() << endl;\n    return 0;\n}\n",
+  "input": "",
+  "expected": "16\n"
+ },
+ {
+  "id": "cpp-map-count",
+  "language": "cpp",
+  "topic": "hash maps",
+  "source": "#include <iostream>\n#include <map>\n#include <string>\nusing namespace std;\nint main() {\n    map<string, int> counts;\n    string words[] = {\"the\", \"cat\", \"the\"};\n    for (auto &w : words) counts[w]++;\n    for (auto &kv : counts) cout << kv.first << \" \" << kv.second << endl;\n    return 0;\n}\n",
+  "input": "",
+  "expected": "cat 1\nthe 2\n"
+ },
+ {
+  "id": "cpp-stack-queue",
+  "language": "cpp",
+  "topic": "stack and queue",
+  "source": "#include <iostream>\n#include <stack>\n#include <queue>\nusing namespace std;\nint main() {\n    stack<int> s;\n    s.push(1); s.push(2);\n    cout << s.top() << endl;\n    s.pop();\n    queue<int> q;\n    q.push(7); q.push(8);\n    cout << q.front() << \" \" << q.size() << endl;\n    return 0;\n}\n",
+  "input": "",
+  "expected": "2\n7 2\n"
+ },
+ {
+  "id": "cpp-input",
+  "language": "cpp",
+  "topic": "interactive input",
+  "source": "#include <iostream>\nusing namespace std;\nint main() {\n    int a, b;\n    cin >> a >> b;\n    cout << a * b << endl;\n    return 0;\n}\n",
+  "input": "3 4\n",
+  "expected": "12\n"
+ },
+ {
+  "id": "py-syntax-error",
+  "language": "python",
+  "topic": "invalid syntax",
+  "source": "x = 1 +\n",
+  "input": "",
+  "expectError": true
+ },
+ {
+  "id": "py-unsupported-import",
+  "language": "python",
+  "topic": "unsupported import",
+  "source": "import numpy\nprint(1)\n",
+  "input": "",
+  "expectError": true
+ },
+ {
+  "id": "py-infinite-loop",
+  "language": "python",
+  "topic": "infinite loop interruption",
+  "source": "while True:\n    pass\n",
+  "input": "",
+  "expectError": true
+ },
+ {
+  "id": "java-syntax-error",
+  "language": "java",
+  "topic": "invalid syntax",
+  "source": "public class Main { public static void main(String[] a) { int x = ; } }",
+  "input": "",
+  "expectError": true
+ }
+]

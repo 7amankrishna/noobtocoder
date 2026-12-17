@@ -20,7 +20,7 @@ function Checkpoint({item,l,pass}:{item:Lab;l:Lang;pass:()=>void}){
   try{
    for(const c of item.cases!){
     if(controller.signal.aborted)return
-    const r=await submit({language:l,source:code,input:c.input},'run','runtime',controller.signal,()=>{})
+    const r=await submit({language:l,source:code,input:c.input},'run','teacher',controller.signal,()=>{})
     const ok=!r.error&&r.output===c.output
     lines.push('Input '+c.input.trim()+(ok?' · Passed':' · '+(r.error||'Expected '+JSON.stringify(c.output)+' and received '+JSON.stringify(r.output))).slice(0,450))
     show([...lines])

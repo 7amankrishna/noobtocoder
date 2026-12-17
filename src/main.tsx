@@ -48,13 +48,8 @@ function savePlayProgram(x: Program) {
 function App() {
   const [route, setRoute] = useState<AppRoute>(parseRoute)
   const [lang, setLang] = useState<Lang>(route.language)
-  const [engine, setEngine] = useState<Engine>(() =>
-    learning.read('v3-mode') === 'teaching'
-      ? 'teaching'
-      : learning.read('v3-mode') === 'model'
-      ? 'model'
-      : 'runtime'
-  )
+  // Teacher is the only enabled mode; a stored Server or legacy value falls back to Teacher.
+  const [engine, setEngine] = useState<Engine>('teacher')
   const [program, setProgram] = useState<Program>(() => loadPlayProgram(route.language))
   const [version, bumpVersion] = useState(0)
   const [sample, setSample] = useState(11)
@@ -167,8 +162,8 @@ function App() {
 
   window.lab = {
     draft: (x, step = 0) => {
-      setEngine('teaching')
-      learning.write('v3-mode', 'teaching')
+      setEngine('teacher')
+      learning.write('v3-mode', 'teacher')
       openInCodeLab(x, step)
     },
     lessonAt: (language, n) => {

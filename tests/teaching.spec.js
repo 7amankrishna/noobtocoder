@@ -2,7 +2,7 @@ const {test,expect}=require('@playwright/test')
 const site=process.env.LENS_TEST_URL||'http://localhost:8000/'
 async function run(page,language,source,input,expected,visual=true){
  await page.goto(site+'#/syntax/'+language)
- await page.getByLabel('Execution engine').selectOption('teaching')
+ await page.getByLabel('Mode').selectOption('teacher')
  await page.locator('.cm-content').click()
  await page.keyboard.press('Control+a')
  await page.keyboard.insertText(source)

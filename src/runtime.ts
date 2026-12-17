@@ -1,7 +1,8 @@
 import {blank,type Lang,type Program,type Recording} from './model'
 import {nativeResult,outputOnly,type Result} from './native'
 
-export type Engine='runtime'|'teaching'|'model'
+// Two modes: Teacher runs offline in the browser (run and trace); Server uses an execution service (disabled for now).
+export type Engine='teacher'|'server'
 export type Operation='trace'|'run'|'preview'
 export const builds:Record<Lang,{runtime:string;local:string}>={
  python:{runtime:'CPython 3.11',local:'CPython 3.13 · WASI'},
@@ -46,7 +47,7 @@ function teachingRun(p:Program,tracing:boolean,signal:AbortSignal,progress:(s:st
   pending.set(id,(r:any)=>{
    finish()
    if(r.failed){reject(Error(r.error));return}
-   if(r.error)r.error='Step model · '+r.error+' Switch to Runtime for language diagnostics.'
+   if(r.error)r.error='Teacher · '+r.error
    resolve({...blank,output:r.output||'',error:r.error,events:r.events||[],traceTruncated:!!r.traceTruncated} as Recording)
   })
   progress(tracing?'Recording teaching steps…':'Running…')
@@ -55,10 +56,10 @@ function teachingRun(p:Program,tracing:boolean,signal:AbortSignal,progress:(s:st
  })
 }
 export async function submit(p:Program,mode:Operation,engine:Engine,signal:AbortSignal,progress:(s:string)=>void):Promise<Recording>{
- const teaching=engine==='model',tracing=mode!=='run',lang=p.language
- if(teaching&&Object.keys(p.files||{}).length)return {...blank,error:'Select Runtime to execute a multi-file project.'}
+ const teaching=engine==='teacher',tracing=mode!=='run',lang=p.language
+ const url=engine==='server'?endpoint(tracing)||endpoint(false):''
+ if(teaching&&Object.keys(p.files||{}).length)return {...blank,error:'Teacher mode runs one file at a time. Multi-file projects need Server mode, which is disabled.'}
  if(teaching)return teachingRun(p,tracing,signal,progress)
- const url=engine!=='runtime'?'':endpoint(tracing)||endpoint(false)
  if(!teaching&&!url&&lang==='java')return (await import('./java')).java(p,tracing,signal,progress)
  if(url){
   const detailed=tracing&&!!endpoint(true)
@@ -85,7 +86,7 @@ export async function submit(p:Program,mode:Operation,engine:Engine,signal:Abort
    end()
    try{
     if(teaching){
-     if(r.error)r.error='Step model · '+r.error+' Switch to Runtime for language diagnostics.'
+     if(r.error)r.error='Teacher · '+r.error
      resolve(r)
     }else if(tracing&&lang==='python')resolve(nativeResult(r,p.source.split('\n').length))
     else if(tracing)resolve(outputOnly(r,'Partial trace · actual output writes only. Lines and locals require GDB.'))

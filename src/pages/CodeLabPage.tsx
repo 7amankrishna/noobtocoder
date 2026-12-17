@@ -103,7 +103,7 @@ export function CodeLabPage({
   onClearReviewStep,
   onDismissAssignment
 }: CodeLabPageProps) {
-  const real = engine !== 'model'
+  const real = engine === 'server'
   const t = useTrace(engine)
   const editorRef = useRef<EditorHandle>(null)
   const trial = useRef<Worker | null>(null)
@@ -147,8 +147,8 @@ export function CodeLabPage({
     if (tool === 'loops' && program.source !== LOOP_WALKTHROUGH) {
       const next: Program = { language: 'python', source: LOOP_WALKTHROUGH, input: '' }
       onLoadProgram(next, 97, -1, false)
-      onEngineChange('teaching')
-      learning.write('v3-mode', 'teaching')
+      onEngineChange('teacher')
+      learning.write('v3-mode', 'teacher')
       t.run(next, 'trace', r => {
         const entry = r.events.find(e => {
           const v = e.stackFrames.at(-1)?.vars
@@ -162,8 +162,8 @@ export function CodeLabPage({
     } else if (tool === 'algorithms' && program.source !== DIJKSTRA_PROGRAM) {
       const next: Program = { language: 'python', source: DIJKSTRA_PROGRAM, input: '' }
       onLoadProgram(next, 98, -1, false)
-      onEngineChange('teaching')
-      learning.write('v3-mode', 'teaching')
+      onEngineChange('teacher')
+      learning.write('v3-mode', 'teacher')
       t.run(next, 'trace', r => {
         const entry = r.events.find(e => {
           const v = e.stackFrames.at(-1)?.vars
@@ -219,11 +219,11 @@ export function CodeLabPage({
       : example(language, sample)
 
   function start(mode: 'run' | 'trace' = 'trace', onFinish?: (r: Recording) => void) {
-    if (engine === 'runtime' && !allowSend(mode === 'trace')) {
+    if (engine === 'server' && !allowSend(mode === 'trace')) {
       onFinish?.({ events: [], output: '', error: 'Cancelled' })
       return
     }
-    setHint(engine === 'teaching' ? 'Teaching · in browser' : real ? runtimeLabel(language) : 'Step model')
+    setHint(engine === 'teacher' ? 'Teacher · offline' : real ? runtimeLabel(language) : 'Server · disabled')
     setFile('')
     t.run(program, mode, r => {
       if (mode === 'trace' && reviewStep && r.events.length) {
@@ -473,19 +473,20 @@ export function CodeLabPage({
 
             <select
               className="engineSelect"
-              aria-label="Execution engine"
+              aria-label="Mode"
+              title="Teacher runs offline in your browser. Server mode is disabled."
               value={engine}
               onChange={e => {
                 const value = e.target.value as Engine
+                if (value !== 'teacher') return
                 t.clear()
                 onEngineChange(value)
                 setHint('')
                 learning.write('v3-mode', value)
               }}
             >
-              <option value="runtime">{runtimeLabel(language)}</option>
-              <option value="teaching">Teaching · browser</option>
-              <option value="model">Step model · basics</option>
+              <option value="teacher">Teacher · offline</option>
+              <option value="server" disabled>Server · disabled</option>
             </select>
 
             <div className="actions">
