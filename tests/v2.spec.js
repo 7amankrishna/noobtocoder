@@ -138,7 +138,7 @@ test('BFS links, comparison and a saved draft in V2',async({page})=>{
 test('compare all languages and preserve language mastery',async({page})=>{
  await page.goto(url+'#/learn/python/5')
  await page.getByText('Mark complete',{exact:true}).click()
- await page.getByText('Compare languages').click()
+ await page.getByRole('main').getByRole('button',{name:'Compare languages',exact:true}).click()
  await expect(page.locator('.answer')).toHaveText(['24','24','24','24'])
  await page.getByText('Java →',{exact:true}).click()
  await expect(page.getByText('Mark complete',{exact:true})).toBeVisible()
