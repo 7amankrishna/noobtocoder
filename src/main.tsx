@@ -12,6 +12,8 @@ import '@fontsource-variable/dm-sans'
 import '@fontsource-variable/jetbrains-mono'
 import './style.css'
 import './studio.css'
+import Mobile,{classTarget,Dock,currentPage,lastLesson,type Page} from './Mobile'
+import './atelier.css'
 const Roadmap=lazy(()=>import('./Roadmap'))
 const Classroom=lazy(()=>import('./Classroom'))
 window.firebaseClient=()=>import('./firebase')
@@ -53,13 +55,15 @@ function program(language:Lang,course:boolean,i:number){
  return {language,files,source:learning.read(id)??example(language,course?i:11),input:learning.read(id+':input')??''}
 }
 function App(){
+ const [page,setPage]=useState(currentPage)
+ const hub=page!=='course'&&page!=='lab'
  const [route,setRoute]=useState(readRoute),{language:l,i,course}=route
  const [engine,engineSet]=useState<Engine>(learning.read('v3-mode')==='teaching'?'teaching':learning.read('v3-mode')==='model'?'model':'runtime')
  const real=engine!=='model'
  const t=useTrace(engine),editor=useRef<EditorHandle>(null),settings=useRef<HTMLDialogElement>(null),work=useRef<HTMLDivElement>(null)
  const [p,set]=useState<Program>(()=>program(l,course,i)),[version,bump]=useState(0),[sample,pick]=useState(course?i:11)
  const [pattern,pat]=useState(-1),[rows,row]=useState(4),[grid,tile]=useState(false),[panel,choose]=useState<'source'|'stage'>('source')
- const [expanded,expand]=useState(false),[input,showInput]=useState(false),[split,resize]=useState(43),[dark,theme]=useState(learning.read('theme')==='night'),[font,scale]=useState(15),[reduced,reduce]=useState(learning.read('motion')==='true')
+ const [expanded,expand]=useState(false),[input,showInput]=useState(false),[split,resize]=useState(43),[dark,theme]=useState(learning.read('theme')==='night'),[font,scale]=useState(()=>Math.max(12,Math.min(24,Number(learning.read('font'))||15))),[reduced,reduce]=useState(learning.read('motion')==='true')
  const [hint,info]=useState(''),[status,changed]=useState(0),[preview,paused]=useState(false),[target,challenge]=useState<string|null>(null)
  const touch=useRef([0,0]),trial=useRef<Worker|null>(null)
  const [file,switchFile]=useState('')
@@ -83,7 +87,25 @@ function App(){
   switchFile('');review(0);trial.current?.terminate();challenge(null);t.clear(true);set(x);bump(n=>n+1);pick(j);pat(pattern);tile(pattern>=0);paused(false);showInput(false);info('');choose(autoplay?'stage':'source')
   if(autoplay&&(engine!=='runtime'||allowSend(true)))t.run(x)
  }
+ function changeTheme(){theme(!dark);learning.write('theme',dark?'light':'night')}
+ function go(next:Page){
+  if(next===page&&next!=='home')return
+  const lang=languages.find(v=>v===learning.read('v2-lang'))||l
+  learning.write('started','1')
+  if(next==='lab'||next==='course'){
+   if(lang===l&&course===(next==='course')&&hub){
+    history.pushState(null,'',course?'#/learn/'+l+'/'+i:'#/syntax/'+l)
+    setPage(next);window.scrollTo(0,0);return
+   }
+   navigate(next==='course',lang,lastLesson(lang));return
+  }
+  t.pause();setPage(next);expand(false)
+  if(location.hash!=='#/'+next)history.pushState(null,'','#/'+next)
+  window.scrollTo(0,0)
+ }
  function navigate(course:boolean,language=l,n=i,x?:Program,autoplay=false){
+  setPage(course?'course':'lab')
+  if(course)learning.write('resume:'+language,String(n))
   const hash=course?'#/learn/'+language+'/'+n:'#/syntax/'+language
   if(location.hash!==hash)history.pushState(null,'',hash)
   setRoute({course,language,i:n});learning.write('v2-lang',language)
@@ -130,10 +152,15 @@ function App(){
  const setReviewCursor=useRef(0)
  useEffect(()=>{if(setReviewCursor.current){t.jump(setReviewCursor.current);setReviewCursor.current=0}},[t.data])
  const close=()=> (document.getElementById('studio') as HTMLDialogElement).close()
- window.lab={draft:(x,n=0)=>{close();engineSet('teaching');learning.write('v3-mode','teaching');navigate(false,x.language,0,x);review(n);if(n)info('Visualize to revisit step '+n)},lessonAt:(language,n)=>{close();navigate(true,language,n)},pause:t.pause,open:x=>navigate(false,x.language,0,x,false),learn:n=>navigate(true,l,n),reset:()=>navigate(false,l,0)}
+ window.lab={draft:(x,n=0)=>{close();engineSet('teaching');learning.write('v3-mode','teaching');navigate(false,x.language,0,x);review(n);if(n)info('Visualize to revisit step '+n)},lessonAt:(language,n)=>{close();navigate(true,language,n)},pause:t.pause,open:x=>navigate(false,x.language,0,x,false),learn:n=>navigate(true,l,n),reset:()=>{classTarget.back=undefined;classTarget.current=undefined;const next=program(l,false,0);navigate(false,l,0);return next}}
  useEffect(()=>{
-  if(!course&&!real&&p.source===example(l,11)){t.run(p,'preview');paused(true)}
-  const pop=()=>{const r=readRoute();navigate(r.course,r.language,r.i)}
+  if(!hub&&!course&&!real&&p.source===example(l,11)){t.run(p,'preview');paused(true)}
+  const pop=()=>{
+   const next=currentPage()
+   close();settings.current?.close()
+   if(next==='home'||next==='profile'||next==='welcome'){setPage(next);t.pause();expand(false);return}
+   const r=readRoute();navigate(r.course,r.language,r.i)
+  }
   const refresh=()=>changed(n=>n+1)
   const studio=document.getElementById('studio')!
   studio.addEventListener('close',refresh)
@@ -143,11 +170,12 @@ function App(){
  useEffect(()=>{
   document.documentElement.dataset.theme=dark?'night':'day'
   document.documentElement.dataset.motion=reduced?'off':'on'
-  document.title='CodeLens · '+(course?topics[i]:'Syntax in Action')
- },[dark,reduced,i,course])
+  document.title='CodeLens · '+(hub?page:course?topics[i]:'Syntax in Action')
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content',dark?'#141c18':'#fcfbf8')
+ },[dark,reduced,i,course,page])
  useEffect(()=>{
   function keys(e:KeyboardEvent){
-   if(document.querySelector('dialog[open]'))return
+   if(hub||document.querySelector('dialog[open]'))return
    if(e.key==='Escape'){expand(false);return}
    if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();start();return}
    if((e.target as HTMLElement).closest('input,textarea,button,select,summary,[contenteditable]'))return
@@ -165,14 +193,18 @@ function App(){
  }
  const previewLabel=preview&&t.s?.eventType==='output'&&!t.playing?'Example paused':''
  return <div className={'shell '+(expanded?'focus ':'')+(course?'course ':'')} style={{'--split':split+'%','--size':font+'px'} as CSSProperties}>
+ {!expanded&&page!=='welcome'&&<Dock page={page} go={go} studio={openStudio}/>}
+ {hub&&<Mobile key={page+status} page={page} lang={languages.find(v=>v===learning.read('v2-lang'))||l} go={go} studio={openStudio} lesson={(lang,n)=>navigate(true,lang,n)} settings={()=>settings.current?.showModal()} dark={dark} theme={changeTheme}/>}
+ {!hub&&<div>
  <header className="mast"><a href="#/syntax" onClick={e=>{e.preventDefault();navigate(false)}} className="wordmark"><img src="/mark.svg" alt=""/>CodeLens</a>
- <nav><button aria-current={course?'page':undefined} onClick={()=>navigate(true)}><BookOpen/> Learn Programming</button><button aria-current={!course?'page':undefined} onClick={()=>navigate(false)}><Braces/> Syntax in Action</button></nav>
+ <nav><button aria-current={course?'page':undefined} onClick={()=>navigate(true,l,lastLesson(l))}><BookOpen/> Learn Programming</button><button aria-current={!course?'page':undefined} onClick={()=>navigate(false)}><Braces/> Syntax in Action</button></nav>
  <div className="account"><button title="Theme" aria-label="Toggle theme" onClick={()=>{theme(!dark);learning.write('theme',dark?'light':'night')}}>{dark?<Sun/>:<Moon/>}</button>
  <button aria-label="Settings and syntax guide" onClick={()=>settings.current?.showModal()}><SlidersHorizontal/></button>
  <button onClick={()=>openStudio(0)}><GraduationCap/> My learning{learning.dirty?' •':''}</button></div></header>
  <main className="lab">
  {course&&<Suspense fallback={<p>Opening your course…</p>}><Learn switchLanguage={language=>navigate(true,language,i)} key={l+i+':'+status} language={l} i={i} select={n=>navigate(true,l,n)} transfer={()=>navigate(false,l,i,p)} check={predict} shown={!!t.total}/></Suspense>}
  <div className="workbench" ref={work} data-panel={panel}>
+ {classTarget.back&&learning.address&&<div className="row"><button onClick={()=>{classTarget.current=classTarget.back;openStudio(6)}}>Return to assignment · {classTarget.back.title}</button><button aria-label="Dismiss assignment" onClick={()=>{classTarget.back=undefined;changed(n=>n+1)}}><X/></button></div>}
  <div className="toolsRow">
  <label className="picker"><Code2/><select aria-label="Language" value={l} onChange={e=>navigate(course,e.target.value as Lang)}>{languages.map(v=><option key={v} value={v}>{labels[v]}</option>)}</select><ChevronDown/></label>
  {!course?<><label className="picker examples"><FolderOpen/><select aria-label="Examples" value={p.source===baseline?pattern>=0?pattern+100:sample:-1} onChange={e=>setExample(+e.target.value)}>
@@ -207,8 +239,8 @@ function App(){
  <Playback t={t} start={()=>start()}/>
  <footer><button onClick={()=>settings.current?.showModal()}><HelpCircle/>Runtime guide</button><span>{learning.warning||hint||previewLabel}</span><button onClick={()=>openStudio(4)}>Trace tutor</button><button onClick={()=>openStudio(1)}>Practice · basics</button><button onClick={()=>openStudio(3)}>Compare · basics</button></footer>
  </div></main>
- <dialog ref={settings} className="settings"><button aria-label="Close" onClick={()=>settings.current?.close()}><X/></button><h2>Workspace settings</h2>
- <label>Editor size · {font}px <input aria-label="Editor size" type="range" min="12" max="24" value={font} onChange={e=>scale(+e.target.value)}/></label>
+ </div>}<dialog ref={settings} className="settings"><button aria-label="Close" onClick={()=>settings.current?.close()}><X/></button><h2>Workspace settings</h2>
+ <label>Editor size · {font}px <input aria-label="Editor size" type="range" min="12" max="24" value={font} onChange={e=>{scale(+e.target.value);learning.write('font',e.target.value)}}/></label>
  <label><input type="checkbox" checked={reduced} onChange={e=>{reduce(e.target.checked);learning.write('motion',String(e.target.checked))}}/> Reduce motion</label>
  <h3>Real runtime</h3>
  <p>Python uses CPython in a disposable WebAssembly worker. C and C++ use Clang and a WASI system library. The first run downloads the toolchain. Browser jobs have no network or host files. Python records frames and output. Browser Clang shows output writes only, which can be buffered.</p>

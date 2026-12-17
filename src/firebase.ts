@@ -1,10 +1,10 @@
 import {initializeApp} from 'firebase/app'
-import {initializeAuth,inMemoryPersistence,connectAuthEmulator,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,sendPasswordResetEmail} from 'firebase/auth'
+import {GoogleAuthProvider,browserPopupRedirectResolver,signInWithPopup,initializeAuth,inMemoryPersistence,connectAuthEmulator,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,sendPasswordResetEmail} from 'firebase/auth'
 import {getFirestore,connectFirestoreEmulator,doc,getDoc,runTransaction,collection,getDocs,onSnapshot} from 'firebase/firestore'
 const env=import.meta.env
 const test=env.DEV && env.VITE_FIREBASE_EMULATOR==='1' && location.hostname==='localhost'
 const config=test?{apiKey:'demo',projectId:'demo-codelens',appId:'demo'}:{
- apiKey:env.VITE_FIREBASE_API_KEY,projectId:env.VITE_FIREBASE_PROJECT_ID,appId:env.VITE_FIREBASE_APP_ID}
+ authDomain:env.VITE_FIREBASE_PROJECT_ID+'.firebaseapp.com',apiKey:env.VITE_FIREBASE_API_KEY,projectId:env.VITE_FIREBASE_PROJECT_ID,appId:env.VITE_FIREBASE_APP_ID}
 export const configured=!!(config.apiKey&&config.projectId&&config.appId)
 const app=configured?initializeApp(config):null
 const auth=app?initializeAuth(app,{persistence:inMemoryPersistence}):null
@@ -14,6 +14,13 @@ if(test&&db&&auth){
  connectFirestoreEmulator(db,'localhost',8085)
 }
 export const uid=()=>auth?.currentUser?.uid
+export const googleEnabled=configured&&env.VITE_FIREBASE_GOOGLE==='1'&&!test
+export async function googleLogin(){
+ if(!googleEnabled)throw Error('Google sign-in is disabled.')
+ const result=await signInWithPopup(auth!,new GoogleAuthProvider(),browserPopupRedirectResolver)
+ if(!result.user.email){await signOut(auth!);throw Error('An email address is required.')}
+ return result.user.email
+}
 export const reset=(email:string)=>sendPasswordResetEmail(auth!,email)
 export const logout=()=>signOut(auth!)
 export async function login(email:string,password:string,register:boolean){
@@ -50,3 +57,4 @@ export async function loadProfile(){
 export async function saveProfile(data:unknown){
  version=await write('profiles/'+uid(),data,version)
 }
+

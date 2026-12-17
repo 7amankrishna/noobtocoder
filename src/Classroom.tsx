@@ -1,12 +1,28 @@
+import {classTarget} from './Mobile'
 import {useEffect,useState,useRef} from 'react'
 import {type Program,labels,learning,languages} from './model'
 import {submit,allowSend} from './runtime'
 import {configured,uid,read,list,write,watch} from './firebase'
 type Test={input:string;output:string}
-type Task={id:string;title:string;description:string;starter:Program;cases:Test[]}
-type Answer={id:string;version:number;code:Program;step:number}
-type Grade={score:number;comment:string;revision:number;version:number}
+type Task={hint?:string;due?:string;id:string;title:string;description:string;starter:Program;cases:Test[]}
+type Answer={sent?:string;id:string;version:number;code:Program;step:number}
+type Grade={rubric?:number[];score:number;comment:string;revision:number;version:number}
 type Room={title:string;owner:string;alias:string}
+const criteria=['Correctness','Clarity','Test coverage']
+const weights=[50,30,20]
+function Scoring({review}:{review?:Grade}){
+ const [rubric,enable]=useState(!!review?.rubric)
+ const [points,set]=useState(review?.rubric||[0,0,0])
+ return <>
+ <label><input type="checkbox" name="rubric" checked={rubric} onChange={e=>enable(e.target.checked)}/> Use rubric</label>
+ {rubric&&criteria.map((name,i)=><label key={name}>{name} / {weights[i]}
+ <input type="number" min="0" max={weights[i]} required name={'criterion'+i} defaultValue={points[i]} onChange={e=>set(points.map((v,j)=>i===j?Number(e.target.value):v))}/></label>)}
+ <label>Score out of 100{rubric?<input name="score" type="number" readOnly value={points.reduce((a,b)=>a+b,0)}/>:<input type="number" name="score" min="0" max="100" required defaultValue={review?.score}/>}</label>
+ </>
+}
+function safeURL(value:string){
+ try{const url=new URL(value);return url.protocol==='https:'&&!url.username&&!url.password?url.href:''}catch{return ''}
+}
 function valid(p:Program){
  if(!p||!languages.includes(p.language)||typeof p.source!=='string'||typeof p.input!=='string'||p.source.length>16000||p.input.length>4096)throw Error('Invalid shared program')
  const files=p.files||{},ext={python:'py',java:'java',c:'h',cpp:'hpp'}[p.language]
@@ -15,7 +31,7 @@ function valid(p:Program){
 }
 function packet(raw:string){
  const data=JSON.parse(raw)
- return {code:valid(data.code),step:Number.isSafeInteger(data.step)&&data.step>0?data.step:0}
+ return {sent:typeof data.sent==='string'?data.sent:undefined,code:valid(data.code),step:Number.isSafeInteger(data.step)&&data.step>0?data.step:0}
 }
 function parseCases(text:string):Test[]{
  const rows=JSON.parse(text)
@@ -24,6 +40,10 @@ function parseCases(text:string):Test[]{
 }
 function Desk({program,step}:{program:Program;step:number}){
  const user=uid()!
+ const [news,display]=useState<{text:string;link:string;date:number}[]>([]),[message,post]=useState(''),[link,resource]=useState('')
+ const [hint,tip]=useState('')
+ const [due,deadline]=useState(''),[filter,search]=useState(''),[student,find]=useState('')
+ const [target,consume]=useState(()=>classTarget.current)
  const [room,setRoom]=useState<Room>(),[id,setID]=useState(''),[name,title]=useState(''),[alias,rename]=useState('')
  const [notice,say]=useState(''),[busy,lock]=useState(false),[tasks,assign]=useState<Task[]>([]),[active,select]=useState('')
  const [roster,students]=useState<Record<string,string>>({}),[answers,collect]=useState<Answer[]>([]),[grades,grade]=useState<Record<string,Grade>>({})
@@ -31,9 +51,15 @@ function Desk({program,step}:{program:Program;step:number}){
  const [board,publish]=useState<Answer>(),[result,report]=useState(''),[selected,pick]=useState('')
  const abort=useRef<AbortController|null>(null)
  const base='rooms/'+id,teacher=room?.owner===user,task=tasks.find(t=>t.id===active),path=base+'/tasks/'+active
+ useEffect(()=>{if(target){classTarget.current=undefined;act(()=>open(target.room))}},[])
+ useEffect(()=>{if(target&&room&&id===target.room&&tasks.some(x=>x.id===target.id)&&!active&&!busy){consume(undefined);act(()=>loadTask(target.id))}},[room,busy])
  const answer=answers.find(a=>a.id===(teacher?selected:user))
  const review=answer&&grades[answer.id]
  const done=answers.filter(a=>grades[a.id]?.revision===a.version)
+ function editTask(p:Program,step=0){
+  classTarget.back={room:id,id:active,title:task!.title,user}
+  window.lab.draft(p,step)
+ }
  const own=()=>({code:valid(program),step})
  useEffect(()=>()=>abort.current?.abort(),[])
  useEffect(()=>{
@@ -46,6 +72,15 @@ function Desk({program,step}:{program:Program;step:number}){
   if(busy)return
   lock(true);say('')
   try{await fn()}catch(e){say(e instanceof Error?e.message:String(e))}finally{lock(false)}
+ }
+ async function updates(root:string){
+  const notices=await list(root+'/notices')
+  display(notices.flatMap(({data})=>{
+   try{
+    const n=JSON.parse(data.body)
+    return [{text:String(n.text),link:safeURL(n.link),date:Number(n.date)}]
+   }catch{return []}
+  }).sort((a,b)=>b.date-a.date))
  }
  async function open(key:string,join=false){
   if(!/^[a-f0-9]{32}$/.test(key))throw Error('Enter the full 32-character room code.')
@@ -61,14 +96,16 @@ function Desk({program,step}:{program:Program;step:number}){
   const entries=await list(root+'/tasks')
   const rows=entries.map(({key,data})=>{
    const t=JSON.parse(data.body)
-   return {id:key,title:String(t.title),description:String(t.description),starter:valid(t.starter),cases:parseCases(JSON.stringify(t.cases))}
+   return {id:key,hint:String(t.hint||''),due:typeof t.due==='string'?t.due:undefined,title:String(t.title),description:String(t.description),starter:valid(t.starter),cases:parseCases(JSON.stringify(t.cases))}
   })
   if(owner)students(Object.fromEntries((await list(root+'/members')).map(x=>[x.key,String(x.data.alias)])))
   if(!learning.state.rooms.includes(key)&&learning.state.rooms.length<60){
    learning.state.rooms.push(key);learning.commit();document.dispatchEvent(new Event('lens-save'))
   }
+  display([]);post('');resource('')
+  await updates(root).catch(()=>say('Class updates unavailable. Check your connection and Firestore rules.'))
   setID(key);setRoom({title:String(data.title),owner:String(data.owner),alias:member?.alias||'Teacher'})
-  assign(rows);select('');collect([]);grade({});title('');report('')
+  search('');find('');assign(rows);select('');collect([]);grade({});title('');report('')
  }
  async function loadTask(k:string,who=''){
   const ref=base+'/tasks/'+k
@@ -91,7 +128,7 @@ function Desk({program,step}:{program:Program;step:number}){
    say('Running case '+(i+1))
    const r=await submit({...p,input:c.input},'run','runtime',controller.signal,()=>{})
    const ok=!r.error&&r.output===c.output
-   lines.push('Case '+(i+1)+(ok?' passed':' failed · '+(r.error||'Expected '+JSON.stringify(c.output)+' got '+JSON.stringify(r.output))).slice(0,450))
+   lines.push(('Case '+(i+1)+(ok?' passed':' failed')+'\nInput    '+JSON.stringify(c.input)+'\nExpected '+JSON.stringify(c.output)+'\nActual   '+JSON.stringify(r.output)+(r.error?'\n'+r.error:'')).slice(0,1200))
    report(lines.join('\n'))
    if(r.error)break
   }
@@ -113,6 +150,19 @@ function Desk({program,step}:{program:Program;step:number}){
  {learning.state.rooms.length>0&&<section><h3>Recent rooms</h3>{learning.state.rooms.map(k=><button key={k} onClick={()=>act(()=>open(k))}>Open {k.slice(0,8)}…</button>)}</section>}</>:<>
  <div className="roadTop"><h2>{room.title}</h2><b>{room.alias}</b><button onClick={()=>act(()=>open(id))}>Refresh class</button><button onClick={()=>{setRoom(undefined);publish(undefined);setID('');title('');describe('')}}>All classes</button></div>
  <p>Room code <code data-testid="invite">{id}</code> · Save your workspace in Account to keep the room link.</p>
+ <section><h3>Class updates</h3>
+ {teacher&&<details><summary>Share an announcement</summary>
+ <label>Message<textarea maxLength={1400} value={message} onChange={e=>post(e.target.value)}/></label>
+ <label>Resource URL (optional)<input type="url" value={link} maxLength={1000} onChange={e=>resource(e.target.value)}/></label>
+ <button disabled={!message.trim()} onClick={()=>act(async()=>{
+  if(link&&!safeURL(link))throw Error('Use an HTTPS link without embedded credentials.')
+  await write(base+'/notices/'+crypto.randomUUID(),{text:message.trim(),link,date:Date.now()})
+  post('');resource('');await updates(base);say('Announcement published.')
+ })}>Post to class</button></details>}
+ {!news.length&&<p>No announcements to display.</p>}
+ {news.map((n,i)=><article key={i}><small>{new Date(n.date).toLocaleString()}</small><p>{n.text}</p>
+ {n.link&&<a href={n.link} target="_blank" rel="noopener noreferrer">Resource · {new URL(n.link).hostname}</a>}</article>)}
+ </section>
  <p>Sharing sends the editor, helper files, standard input and selected step to Firebase. Remove secrets first. Opening code never runs it automatically.</p>
  <section><h3>Class board · live revisions</h3>
  <p>Everyone in this class can publish. Load a revision, edit in Syntax in Action, then publish your changes. Check the latest code before replacing it.</p>
@@ -125,40 +175,54 @@ function Desk({program,step}:{program:Program;step:number}){
  <p>Your current {labels[program.language]} program will be the starter. Students can read all cases. Include newline characters in expected output.</p>
  <label>Assignment title<input maxLength={100} value={name} onChange={e=>title(e.target.value)}/></label>
  <label>Instructions<textarea maxLength={2000} value={description} onChange={e=>describe(e.target.value)}/></label>
+ <label>Hint (optional)<input maxLength={500} value={hint} onChange={e=>tip(e.target.value)}/></label>
+ <label>Deadline (local time, optional)<input type="datetime-local" value={due} onChange={e=>deadline(e.target.value)}/></label>
+ <button onClick={()=>{
+  if(!confirm('Replace title, instructions, hint and checks with a practice exercise? Your starter code stays unchanged.'))return
+  title('Sum positive numbers')
+  describe('Read one line of 1 to 100 space-separated integers. Print the sum of the positive numbers followed by a newline. Print 0 when there are no positive values.')
+  tip('Start the total at zero. Add a number only when it is greater than zero.')
+  tests(JSON.stringify([{input:'4 -1 7',output:'11\n'},{input:'0',output:'0\n'},{input:'-9 -2',output:'0\n'}],null,2))
+ }}>Use positive sum exercise</button>
  <label>Test cases (JSON)<textarea value={cases} onChange={e=>tests(e.target.value)}/></label>
  <button disabled={!name.trim()||!description.trim()||!program.source} onClick={()=>act(async()=>{
   const key=crypto.randomUUID()
-  await write(base+'/tasks/'+key,{title:name,description,starter:valid(program),cases:parseCases(cases)})
-  await open(id);describe('');await loadTask(key)
+  await write(base+'/tasks/'+key,{title:name,description,hint,due:due?new Date(due).toISOString():'',starter:valid(program),cases:parseCases(cases)})
+  await open(id);tip('');deadline('');describe('');await loadTask(key)
  })}>Assign to class</button></section>}
  <section><h3>Assignments</h3>
  {!tasks.length&&<p>No assignments yet. Refresh after your teacher posts one.</p>}
- <div className="row">{tasks.map(t=><button key={t.id} aria-pressed={active===t.id} onClick={()=>act(()=>loadTask(t.id))}>{t.title}</button>)}</div>
- {task&&<article><h3>{task.title}</h3><p>{task.description}</p>
+ {tasks.length>0&&<input type="search" placeholder="Search assignments" aria-label="Search assignments" value={filter} onChange={e=>search(e.target.value)}/>}
+ <div className="row">{tasks.filter(t=>t.title.toLowerCase().includes(filter.toLowerCase())).map(t=><button key={t.id} aria-pressed={active===t.id} onClick={()=>act(()=>loadTask(t.id))}>{t.title}</button>)}</div>
+ {task&&<article><h3>{task.title}</h3>{task.due&&<p>Due {new Date(task.due).toLocaleString()} {Date.parse(task.due)<Date.now()?' · Deadline passed, late work accepted':''}</p>}<p style={{whiteSpace:'pre-wrap'}}>{task.description}</p>
+ {task.hint&&<details><summary>Show a hint</summary><p>{task.hint}</p></details>}
  <details><summary>{labels[task.starter.language]} starter and {task.cases.length} checks</summary><pre>{task.starter.source}</pre><pre>{JSON.stringify(task.cases,null,2)}</pre></details>
- <div className="row"><button onClick={()=>window.lab.draft(task.starter)}>Open starter</button>
+ <div className="row"><button onClick={()=>editTask(task.starter)}>Open starter</button>
  <button onClick={()=>act(()=>loadTask(active))}>Refresh submissions</button>
  {!teacher&&<><button disabled={task.starter.language!==program.language} onClick={()=>act(()=>check(valid(program)))}>Test editor</button>
  <button disabled={!program.source||task.starter.language!==program.language} onClick={()=>act(async()=>{
   if(!confirm('Send this project to your teacher for review?'))return
-  await write(path+'/answers/'+user,own(),answer?.version||0);await loadTask(active);say('Submission saved.')
+  await write(path+'/answers/'+user,{...own(),sent:new Date().toISOString()},answer?.version||0);await loadTask(active);say('Submission saved.')
  })}>Submit editor</button></>}</div>
  {teacher&&<><p>{answers.length} submitted · {done.length} reviewed · {done.length?'Mean '+(done.reduce((n,a)=>n+grades[a.id].score,0)/done.length).toFixed(1)+'/100':'No scores yet'}</p>
- <p>Awaiting submission · {Object.entries(roster).filter(([k])=>!answers.some(a=>a.id===k)).map(([,v])=>v).join(', ')||'None'}</p>
- {answers.map(a=><button key={a.id} onClick={()=>{pick(a.id);report('')}}>{roster[a.id]||a.id.slice(0,6)} · v{a.version}</button>)}</>}
- {answer&&<section><h3>{teacher?roster[answer.id]:'Your submission'} · revision {answer.version}</h3>
+ <p>Awaiting submission · {Object.entries(roster).filter(([k,v])=>v.toLowerCase().includes(student.toLowerCase())&&!answers.some(a=>a.id===k)).map(([,v])=>v).join(', ')||'None'}</p>
+ <input aria-label="Search students" placeholder="Search students" value={student} onChange={e=>find(e.target.value)}/>
+ <progress value={done.length} max={Math.max(1,Object.keys(roster).length)}/>
+ {answers.filter(a=>(roster[a.id]||a.id).toLowerCase().includes(student.toLowerCase())).map(a=><button key={a.id} onClick={()=>{pick(a.id);report('')}}>{roster[a.id]||a.id.slice(0,6)} · v{a.version} · {grades[a.id]?.revision===a.version?'Reviewed':'Needs review'}</button>)}</>}
+ {answer&&<section><h3>{teacher?roster[answer.id]:'Your submission'} · revision {answer.version}</h3>{answer.sent&&<p>Submitted {new Date(answer.sent).toLocaleString()} · {labels[answer.code.language]} · device time</p>}
  <pre>{answer.code.source}</pre>
- <button onClick={()=>window.lab.draft(answer.code,answer.step)}>Open for visual review</button>
+ <button onClick={()=>editTask(answer.code,answer.step)}>Open for visual review</button>
  <button onClick={()=>act(()=>check(answer.code))}>Test submission</button>
  {review&&<p>Feedback on revision {review.revision} · {review.score}/100 · {review.comment}</p>}
- {teacher&&<form key={answer.id+answer.version} onSubmit={e=>{
+ {review&&Array.isArray(review.rubric)&&criteria.map((name,i)=><p key={name}>{name} · {Number(review.rubric?.[i])}/{weights[i]}</p>)}
+ {teacher&&<form key={answer.id+':'+answer.version+':'+active} onSubmit={e=>{
   e.preventDefault()
   const data=new FormData(e.currentTarget)
   act(async()=>{
-   await write(path+'/reviews/'+answer.id,{revision:answer.version,score:Number(data.get('score')),comment:String(data.get('comment'))},review?.version||0)
+   await write(path+'/reviews/'+answer.id,{revision:answer.version,score:Number(data.get('score')),rubric:data.has('rubric')?criteria.map((_,i)=>Number(data.get('criterion'+i))):undefined,comment:String(data.get('comment'))},review?.version||0)
    await loadTask(active,answer.id);say('Review saved.')
   })
- }}><label>Score out of 100<input type="number" name="score" min="0" max="100" required defaultValue={review?.score}/></label>
+ }}><Scoring review={review}/>
  <label>Feedback<textarea name="comment" required maxLength={1000} defaultValue={review?.comment}/></label>
  <button>Save review</button></form>}
  </section>}
@@ -170,6 +234,6 @@ function Desk({program,step}:{program:Program;step:number}){
  </div>
 }
 export default function Classroom(props:{program:Program;step:number}){
- if(!uid())return <div className="classroom"><h2>Classroom</h2><p>{configured?'Sign in through Account to create or join a class.':'Classrooms require Firebase Auth and Firestore. This deployment is in guest mode. The roadmap and projects remain available.'}</p></div>
+ if(!uid())return <div className="classroom"><h2>Classroom</h2><p>{configured?'Sign in through Account to create or join a class.':'Classrooms require Firebase Auth and Firestore. This deployment is in guest mode. The roadmap and projects remain available.'}</p><button onClick={()=>document.querySelectorAll<HTMLButtonElement>('#studioTabs button')[configured?5:0].click()}>{configured?'Open account':'Open learning roadmap'}</button></div>
  return <Desk {...props}/>
 }

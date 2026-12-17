@@ -24,6 +24,8 @@
     "@codemirror/view": "^6.38.0",
     "@fontsource-variable/dm-sans": "^5.2.5",
     "@fontsource-variable/jetbrains-mono": "^5.2.5",
+    "@fontsource/geist": "^5.3.1",
+    "@fontsource/instrument-serif": "^5.3.1",
     "@lezer/common": "1.5.7",
     "@lezer/java": "1.2.4",
     "@live-codes/java-wasm": "0.1.0",

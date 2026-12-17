@@ -27,6 +27,10 @@ service cloud.firestore {
     allow get: if teacher() || me(uid);
     allow list: if teacher();
    }
+   match /notices/{notice} {
+    allow read: if member();
+    allow create: if teacher() && first(6000);
+   }
    match /tasks/{task} {
     allow read: if member();
     allow create: if teacher() && first(50000);

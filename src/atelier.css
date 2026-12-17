@@ -1,0 +1,87 @@
+@import '@fontsource/instrument-serif/latin-400.css';
+@import '@fontsource/instrument-serif/latin-400-italic.css';
+@import '@fontsource/geist/latin-400.css';
+@import '@fontsource/geist/latin-500.css';
+@import '@fontsource/geist/latin-600.css';
+@import '@fontsource/geist/latin-700.css';
+
+.dock{display:none}
+.mobilePage,.mobileHead,.mobilePage .entry,.mobilePage .solid{width:100%}
+.mobilePage{max-width:560px;margin:auto;padding:0 20px 105px;overflow-wrap:anywhere}
+.mobileHead,.mobilePage .options,.formula{display:flex;align-items:center;justify-content:space-between}
+.mobileHead{padding:14px 0;border-bottom:1px solid var(--edge);margin-bottom:28px}
+.mobilePage h1,.mobilePage .resume h2{font:400 38px/1.1 'Instrument Serif',serif;letter-spacing:-.02em;margin:10px 0 24px}
+.mobilePage h2{font-size:17px;line-height:1.25;margin:26px 0 10px}
+.mobilePage small{font:500 11px/1.6 var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--soft)}
+.mobilePage p,.resume span{color:var(--soft);line-height:1.6}
+.mobilePage .resume{padding:18px 16px 4px;background:var(--bg);border-radius:10px}
+.mobilePage .resume h2{font-size:30px;margin:5px 0}
+.resume progress{width:100%;display:block;accent-color:var(--green);height:8px;margin:10px 0}
+.mobilePage button{min-height:46px;color:var(--green);font-weight:600}
+.mobilePage button svg{flex-shrink:0}
+.mobilePage .entry,.resume button{width:100%;justify-content:flex-start;text-align:left;padding:10px 0;gap:12px;border-bottom:1px solid var(--edge);min-height:54px}
+.resume button{border:none}
+.entry svg:last-child,.resume svg{margin-left:auto}
+.entry small{display:block;text-transform:none;letter-spacing:0;font:400 13px/1.5 Geist,sans-serif}
+.entry span{min-width:0;color:var(--ink)}
+.mobilePage .options{background:var(--bg);border-radius:8px;padding:3px;margin:10px 0 20px}
+.options button{flex:1;color:var(--soft)}
+.options [aria-pressed=true]{background:var(--paper);box-shadow:0 0 0 1px var(--edge);color:var(--green)}
+.mobilePage .solid,.mobilePage .solid:hover{background:var(--green);color:var(--paper);margin-top:22px;min-height:50px}
+.intro{display:flex;flex-direction:column;min-height:calc(100svh - 145px);gap:10px}
+.intro h1{font-size:clamp(39px,11vw,56px);margin:5vh 0 6px}
+.intro em{color:var(--green)}
+.intro p{font-size:16px;margin:5px 0}
+.formula{margin:30px 0 auto;background:radial-gradient(var(--dot) .8px,transparent 1px) 0 0/14px 14px;padding:28px 6px}
+.formula div{width:27%;position:relative;text-align:center}
+.formula div+div:before{position:absolute;content:'→';right:100%;width:35%;bottom:19px;color:var(--green)}
+.formula b{display:block;background:var(--pale);color:var(--green);font:600 24px/62px var(--mono);border-radius:7px;margin-top:12px}
+.formula div:last-child b{color:var(--rust);background:var(--peach);box-shadow:inset 0 0 0 1px #b49a65}
+@media(max-width:800px){
+ :root{--bg:#f3f1eb;--paper:#fcfbf8;--ink:#202723;--soft:#58675f;--edge:#dadfd6;--dot:#d3ddd3;--orange:#245c48;--rust:#795419;--peach:#f2ead8;--green:#245c48;--pale:#dce6da;--black:#19251f}
+ :root[data-theme=night]{--bg:#222d27;--paper:#141c18;--ink:#f3f1eb;--soft:#a4b0a6;--edge:#394940;--dot:#394940;--orange:#a9c9ac;--green:#a9c9ac;--pale:#2a3830;--peach:#433a28;--rust:#e1c48c;--black:#0e1512}
+ body{font-family:Geist,system-ui,sans-serif;background:var(--paper)}
+ :root[data-theme=night] img[src="/mark.svg"]{filter:brightness(2.4) saturate(.55)}
+ .mast nav{display:none}
+ .mast{padding:0 16px}
+ .dock{display:flex;height:calc(65px + env(safe-area-inset-bottom));gap:0}
+ .dock button{padding:8px 1px;min-width:0;width:20%;height:100%;flex-direction:column;gap:4px;font-size:11px;color:var(--soft);border-radius:0}
+ .dock button[aria-current]{box-shadow:inset 0 3px var(--green);color:var(--green)}
+ .dock button svg{width:21px;height:21px}
+ button.primary,button.primary:hover:not(:disabled),.transport .play{background:var(--green);color:var(--paper);box-shadow:none}
+ .lab{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+ .lesson,.panes,.playback{box-shadow:none}
+ .lesson article h1,#studio h2,.settings h2{font:400 32px/1.12 'Instrument Serif',serif;letter-spacing:-.015em}
+ .lesson article small,.scope{font-family:var(--mono)}
+ .lesson article{padding:16px}
+ .lesson article p{line-height:1.6}
+ .lesson article button,.account button,.toolsRow .actions button,.mobileTabs button,.transport button,.symbols button,.sourceFoot button,#studio button,#studio input,#studio select{min-height:44px}
+ .mobileTabs button[aria-pressed=true],.inventory .slot{background:var(--pale);color:var(--green)}
+ .inventory .slot.hot{background:var(--peach);color:var(--rust);border-color:#b49a65}
+ .cm-editor .cm-line.executing{box-shadow:inset 3px 0 #b49a65;background:#b49a6533}
+ .playback{bottom:calc(65px + env(safe-area-inset-bottom))}
+ .workbench[data-panel=source] .playback{position:static}
+ .workbench[data-panel=source] .panes{height:clamp(370px,calc(100dvh - 300px - env(safe-area-inset-bottom)),830px)}
+ .engineSelect{flex:1;min-width:105px;min-height:40px}
+ .symbols{overflow-x:auto}
+ .symbols button{min-width:38px}
+ #studio,#studio:has(.road),#studio:has(.classroom){width:100%;height:100dvh;max-width:100%;max-height:100dvh;margin:0;border:none;border-radius:0;background:var(--paper);padding:16px 17px calc(32px + env(safe-area-inset-bottom))}
+ #studio>.row:first-child{position:sticky;top:-16px;z-index:8;background:var(--paper);padding:8px 0;border-bottom:1px solid var(--edge)}
+ #studioTabs{scrollbar-width:thin;flex-wrap:nowrap;overflow:auto}
+ #studioTabs button{border:0;flex-shrink:0}
+ #studio .classroom label,#authBox input{display:block;width:100%;margin:12px 0}
+ #studio .classroom section{padding:16px 0;border-top:1px solid var(--edge);margin-top:18px}
+ #studio .classroom input,#studio .classroom textarea{width:100%}
+ #studio .classroom pre{max-height:240px;overflow:auto}
+ #studio .classroom button[aria-pressed=true],#studio #signin{background:var(--green);color:var(--paper)}
+ #studio #notice:not(:empty){position:sticky;bottom:0;background:var(--pale);padding:12px;color:var(--green)}
+ #studio .classroom [role=status]:not(:empty){position:sticky;top:56px;background:var(--pale);padding:10px;z-index:2}
+ #studio .classroom{overflow-wrap:anywhere}
+ :focus-visible{outline-color:var(--green)}
+}
+@media(min-width:801px){.shell:has(.mobilePage) .dock{display:flex;justify-content:center}}
+.formula div button{width:100%;padding:0;background:var(--pale);font:600 24px/62px var(--mono);margin-top:12px}
+.mobilePage .entry{border-radius:0}
+#authBox{padding:18px 0;border-bottom:1px solid var(--edge);margin-bottom:18px}
+#authBox .row input{padding:12px}
+#studio .classroom input[type=checkbox]{width:auto;min-height:0;accent-color:var(--green)}

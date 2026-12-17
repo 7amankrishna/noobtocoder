@@ -22,6 +22,8 @@
   window.studioView?.(i,window.currentProgram,cursor)
   if(i===6)desk.replaceChildren();else [path,practice,projects,compare,tutor,account][i]()
   modal.scrollTop=0
+  const strip=$('studioTabs')
+  strip.scrollLeft=tabs[i].offsetLeft-strip.offsetLeft-24
  }
  tabs.forEach((b,i)=>b.onclick=()=>{challenge=-1;show(i)})
  $('learningButton').onclick=()=>{pause();modal.showModal();show(panel)}
@@ -105,6 +107,14 @@
   const s=state()
   desk.innerHTML='<h3>Save the current editor</h3><p>Each save creates a separate copy with its input. '+(learning.address?'Use Account → Save to cloud to sync.':'Guest copies stay on this device.')+'</p><label for="projectName">Project name</label><input id="projectName" maxlength="60"><button class="accent" id="addProject">Save copy</button><p>'+s.projects.length+' / 20 saved</p>'+
    s.projects.map((p,i)=>'<div class="row listrow"><b>'+esc(p.name)+'</b><small>'+p.language+' · '+new Date(p.time).toLocaleDateString()+'</small><span class="fill"></span><button data-open="'+i+'">Open</button><button data-diff="'+i+'">Compare</button><button data-delete="'+i+'">Delete</button></div>').join('')
+  if(s.projects.length){
+   const search=document.createElement('input')
+   search.type='search';search.placeholder='Search projects or languages';search.setAttribute('aria-label',search.placeholder)
+   desk.querySelector('.listrow').before(search)
+   search.oninput=()=>desk.querySelectorAll('.listrow').forEach((row,i)=>{
+    row.style.display=(s.projects[i].name+' '+s.projects[i].language).toLowerCase().includes(search.value.toLowerCase())?'':'none'
+   })
+  }
   $('projectName').value=$('file').textContent.slice(0,60)
   $('addProject').onclick=()=>{
    let name=$('projectName').value.trim()
@@ -181,15 +191,32 @@
      return
     }
     box.innerHTML='<h3>Firebase account</h3><p>Guest progress stays separate. Export it before signing in to transfer it. Your session lasts until you reload or sign out.</p><div class="row"><input id="mail" aria-label="Email" placeholder="Email" type="email" required autocomplete="email"><input aria-label="Password" placeholder="Password" id="secret" type="password" autocomplete="current-password"><button id="signin">Sign in</button><button id="signup">Create account</button><button id="resetPassword">Reset password</button></div>'
-    for(const action of ['signin','signup','resetPassword'])$(action).onclick=guard(async()=>{
-     const email=$('mail').value.trim()
-     if(!$('mail').reportValidity())return
-     if(action==='resetPassword'){await f.reset(email);notify('Check your email for reset instructions.');return}
-     await f.login(email,$('secret').value,action==='signup')
+    box.innerHTML+= '<button id="reveal" aria-pressed="false">Show password</button><p>For a new account, use at least six characters. Your class may require a stronger password.</p>'
+    $('reveal').onclick=()=>{
+     const show=$('secret').type==='password'
+     $('secret').type=show?'text':'password'
+     $('reveal').setAttribute('aria-pressed',String(show))
+     $('reveal').textContent=show?'Hide password':'Show password'
+    }
+    if(f.googleEnabled)box.insertAdjacentHTML('beforeend','<button id="google">Continue with Google</button>')
+    desk.prepend(box)
+    for(const action of ['signin','signup','resetPassword','google']){
+     const button=$(action)
+     if(!button)continue
+     button.onclick=guard(async()=>{
+     let email=$('mail').value.trim()
+     if(action==='google')email=await f.googleLogin()
+     else{
+      if(!$('mail').validity.valid)return notify('Enter a valid email address.')
+      if(action==='resetPassword'){await f.reset(email);notify('Check your email for reset instructions.');return}
+      if(!$('secret').value||action==='signup'&&$('secret').value.length<6)return notify('Enter your password. New accounts require at least six characters.')
+      await f.login(email,$('secret').value,action==='signup')
+     }
      try{learning.enter(email,await f.loadProfile()||fresh())}catch(e){await f.logout();throw e}
      cloud={load:async()=>await f.loadProfile()||fresh(),save:f.saveProfile,logout:f.logout}
      switchWorkspace();notify('Signed in. Save progress and project copies here before leaving.')
-    })
+     })
+    }
    }).catch(()=>box.textContent='Could not load Firebase. Guest work is still available.')
    return
   }
@@ -228,7 +255,12 @@
   if($('complete'))$('complete').textContent=state().completed.includes(+examples.value)?'✓ Completed':'Mark complete'
  }
  function switchWorkspace(){
-  challenge=-1;active=-1;window.currentProgram={source:'',language:lang.value,input:''};code.value='';$('input').value='';events=[];cursor=0;if(window.lab)window.lab.reset();else section(1);account();status()
+  challenge=-1;active=-1;window.currentProgram={source:'',language:lang.value,input:''};code.value='';$('input').value='';events=[];cursor=0;if(window.lab){
+   const next=window.lab.reset()
+   if(next){window.currentProgram=next;code.value=next.source;$('input').value=next.input}
+  }else section(1)
+  account();status()
  }
  status()
 })()
+
