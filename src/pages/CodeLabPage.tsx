@@ -58,17 +58,17 @@ print(shortest('A'))`
 
 function needsStandardInput(language: Lang, source: string) {
   const code = language === 'python'
-    ? source.replace(/#[^\\n]*/g, '')
-    : source.replace(/\\/\\*[\\s\\S]*?\\*\\/|\\/\\/[^\\n]*/g, '')
+    ? source.replace(/#[^\n]*/g, '')
+    : source.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '')
 
-  if (language === 'python') return /\\binput\\s*\\(|\\bsys\\s*\\.\\s*stdin\\b/.test(code)
+  if (language === 'python') return /\binput\s*\(|\bsys\s*\.\s*stdin\b/.test(code)
   if (language === 'java') {
-    return /\\bSystem\\s*\\.\\s*in\\b|\\bSystem\\s*\\.\\s*console\\s*\\(\\s*\\)\\s*\\.\\s*readLine\\s*\\(|\\b(?:nextInt|nextLine|nextDouble|nextLong|nextFloat|nextBoolean)\\s*\\(/.test(code)
+    return /\bSystem\s*\.\s*in\b|\bSystem\s*\.\s*console\s*\(\s*\)\s*\.\s*readLine\s*\(|\b(?:nextInt|nextLine|nextDouble|nextLong|nextFloat|nextBoolean)\s*\(/.test(code)
   }
   if (language === 'c') {
-    return /\\bscanf(?:_[a-z]+)?\\s*\\(|\\bgetchar\\s*\\(|\\bfgets\\s*\\([^)]*\\bstdin\\b|\\bread\\s*\\(\\s*0\\s*,/.test(code)
+    return /\bscanf(?:_[a-z]+)?\s*\(|\bgetchar\s*\(|\bfgets\s*\([^)]*\bstdin\b|\bread\s*\(\s*0\s*,/.test(code)
   }
-  return /\\b(?:std\\s*::\\s*)?cin\\b|\\bgetline\\s*\\(\\s*(?:std\\s*::\\s*)?cin\\b|\\bscanf\\s*\\(|\\bgetchar\\s*\\(/.test(code)
+  return /\b(?:std\s*::\s*)?cin\b|\bgetline\s*\(\s*(?:std\s*::\s*)?cin\b|\bscanf\s*\(|\bgetchar\s*\(/.test(code)
 }
 
 interface CodeLabPageProps {
