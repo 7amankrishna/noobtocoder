@@ -69,7 +69,7 @@ export default function Auth({mode}:{mode:Mode}){
  </>}
  {error&&<p className="accessError" role="alert">{error}</p>}
  <button className="accessSubmit">{busy?'Please wait…':forgot?'Send reset link':signup?'Create account':'Log in'}<ArrowRight/></button>
- {!forgot&&enabled&&import.meta.env.VITE_FIREBASE_GOOGLE==='1'&&import.meta.env.VITE_FIREBASE_EMULATOR!=='1'&&<button className="googleAccess" type="button" onClick={()=>submit(true)}>Continue with Google</button>}
+ {!forgot&&enabled&&import.meta.env.VITE_FIREBASE_EMULATOR!=='1'&&<button className="googleAccess" type="button" onClick={()=>submit(true)}><span className="googleMark" aria-hidden="true">G</span>Continue with Google</button>}
  </fieldset></form>
  {!forgot&&<p className="switchPage">{signup?'Already have an account?':'New to CodeLens?'} <a href={signup?'#/login':'#/signup'}>{signup?'Log in':'Sign up'}</a></p>}
  </>}
