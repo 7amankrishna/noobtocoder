@@ -56,6 +56,21 @@ def shortest(start):
     return dist
 print(shortest('A'))`
 
+function needsStandardInput(language: Lang, source: string) {
+  const code = language === 'python'
+    ? source.replace(/#[^\\n]*/g, '')
+    : source.replace(/\\/\\*[\\s\\S]*?\\*\\/|\\/\\/[^\\n]*/g, '')
+
+  if (language === 'python') return /\\binput\\s*\\(|\\bsys\\s*\\.\\s*stdin\\b/.test(code)
+  if (language === 'java') {
+    return /\\bSystem\\s*\\.\\s*in\\b|\\bSystem\\s*\\.\\s*console\\s*\\(\\s*\\)\\s*\\.\\s*readLine\\s*\\(|\\b(?:nextInt|nextLine|nextDouble|nextLong|nextFloat|nextBoolean)\\s*\\(/.test(code)
+  }
+  if (language === 'c') {
+    return /\\bscanf(?:_[a-z]+)?\\s*\\(|\\bgetchar\\s*\\(|\\bfgets\\s*\\([^)]*\\bstdin\\b|\\bread\\s*\\(\\s*0\\s*,/.test(code)
+  }
+  return /\\b(?:std\\s*::\\s*)?cin\\b|\\bgetline\\s*\\(\\s*(?:std\\s*::\\s*)?cin\\b|\\bscanf\\s*\\(|\\bgetchar\\s*\\(/.test(code)
+}
+
 interface CodeLabPageProps {
   tool: LabTool
   language: Lang
@@ -113,6 +128,7 @@ export function CodeLabPage({
   const [file, setFile] = useState('')
   const [grid, setGrid] = useState(false)
   const [showInput, setShowInput] = useState(false)
+  const [inputReadyFor, setInputReadyFor] = useState('')
   const [hint, setHint] = useState('')
   const [target, setTarget] = useState<string | null>(null)
   const [tutorOpen, setTutorOpen] = useState(false)
@@ -211,6 +227,7 @@ export function CodeLabPage({
   useEffect(() => () => trial.current?.terminate(), [])
 
   const lines = useMemo(() => program.source.split('\n'), [program.source])
+  const inputKey = JSON.stringify([language, program.source])
   const baseline =
     pattern >= 0
       ? lesson(language, 0, pattern, rows)
@@ -221,6 +238,15 @@ export function CodeLabPage({
       : example(language, sample)
 
   function start(mode: 'run' | 'trace' = 'trace', onFinish?: (r: Recording) => void) {
+    if (needsStandardInput(language, program.source)) {
+      setShowInput(true)
+      if (!program.input && inputReadyFor !== inputKey) {
+        setHint('This program reads input. Enter values below, then choose Run or Visualize again.')
+        if (matchMedia('(max-width: 800px)').matches) setMobileTab('editor')
+        requestAnimationFrame(() => document.getElementById('standard-input')?.focus())
+        return
+      }
+    }
     if (engine === 'server' && !allowSend(mode === 'trace')) {
       onFinish?.({ events: [], output: '', error: 'Cancelled' })
       return
@@ -685,11 +711,18 @@ export function CodeLabPage({
 
                 {showInput && (
                   <textarea
+                    id="standard-input"
                     aria-label="Standard input"
                     placeholder="One value per line"
                     value={program.input}
+                    onFocus={() => {
+                      setInputReadyFor(inputKey)
+                      setHint('Input box ready. Enter values, then choose Run or Visualize again.')
+                    }}
                     onChange={e => {
                       t.clear()
+                      setInputReadyFor(inputKey)
+                      setHint('Input saved. Choose Run or Visualize to proceed.')
                       onUpdateProgram({ ...program, input: e.target.value })
                     }}
                   />
