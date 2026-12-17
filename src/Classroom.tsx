@@ -57,7 +57,7 @@ function Desk({program,step}:{program:Program;step:number}){
  const review=answer&&grades[answer.id]
  const done=answers.filter(a=>grades[a.id]?.revision===a.version)
  function editTask(p:Program,step=0){
-  classTarget.back={room:id,id:active,title:task!.title,user}
+  classTarget.back={room:id,id:active,title:task!.title,user,description:task!.description,due:task!.due,hint:task!.hint,cases:task!.cases}
   window.lab.draft(p,step)
  }
  const own=()=>({code:valid(program),step})
@@ -136,13 +136,13 @@ function Desk({program,step}:{program:Program;step:number}){
  }
  return <div className="classroom">
  <p role="status">{notice}</p>
- <fieldset disabled={busy} style={{border:0,padding:0,minWidth:0}}>
+ <fieldset className={room?"roomGrid":"joinGrid"} disabled={busy} style={{border:0,padding:0,minWidth:0}}>
  {!room?<><h2>Classroom</h2><p>Start a private class or join one with an invite. Use a nickname. Share the code only with your class.</p>
- <section><h3>Join a class</h3><div className="row">
+ <section className="joinStudent"><h3>Join a class</h3><div className="row">
  <input aria-label="Room code" placeholder="Room code" value={id} onChange={e=>setID(e.target.value.trim())}/>
  <input aria-label="Display name" maxLength={50} placeholder="Display name" value={alias} onChange={e=>rename(e.target.value)}/>
  <button onClick={()=>act(()=>open(id,true))}>Join class</button></div></section>
- <section><h3>Teach a class</h3><div className="row"><input aria-label="Class name" maxLength={90} placeholder="Class name" value={name} onChange={e=>title(e.target.value)}/>
+ <section className="joinTeacher"><h3>Teach a class</h3><div className="row"><input aria-label="Class name" maxLength={90} placeholder="Class name" value={name} onChange={e=>title(e.target.value)}/>
  <button disabled={!name.trim()} onClick={()=>act(async()=>{
   const key=crypto.randomUUID().replaceAll('-','')
   await write('rooms/'+key,{title:name.trim(),owner:user},0,true);await open(key)
@@ -150,7 +150,7 @@ function Desk({program,step}:{program:Program;step:number}){
  {learning.state.rooms.length>0&&<section><h3>Recent rooms</h3>{learning.state.rooms.map(k=><button key={k} onClick={()=>act(()=>open(k))}>Open {k.slice(0,8)}…</button>)}</section>}</>:<>
  <div className="roadTop"><h2>{room.title}</h2><b>{room.alias}</b><button onClick={()=>act(()=>open(id))}>Refresh class</button><button onClick={()=>{setRoom(undefined);publish(undefined);setID('');title('');describe('')}}>All classes</button></div>
  <p>Room code <code data-testid="invite">{id}</code> · Save your workspace in Account to keep the room link.</p>
- <section><h3>Class updates</h3>
+ <div className="roomInfo"><section><h3>Class updates</h3>
  {teacher&&<details><summary>Share an announcement</summary>
  <label>Message<textarea maxLength={1400} value={message} onChange={e=>post(e.target.value)}/></label>
  <label>Resource URL (optional)<input type="url" value={link} maxLength={1000} onChange={e=>resource(e.target.value)}/></label>
@@ -170,8 +170,8 @@ function Desk({program,step}:{program:Program;step:number}){
  <button disabled={!program.source} onClick={()=>act(async()=>{
   if(!confirm('Share your current project with the entire class'+(board?' and replace revision '+board.version:'')+'?'))return
   await write(base+'/board/shared',own(),board?.version||0);say('Published to class.')
- })}>Publish editor</button></section>
- {teacher&&<section><h3>New assignment · {Object.keys(roster).length} enrolled</h3>
+ })}>Publish editor</button></section></div>
+ {teacher&&<section className="compose"><h3>New assignment · {Object.keys(roster).length} enrolled</h3>
  <p>Your current {labels[program.language]} program will be the starter. Students can read all cases. Include newline characters in expected output.</p>
  <label>Assignment title<input maxLength={100} value={name} onChange={e=>title(e.target.value)}/></label>
  <label>Instructions<textarea maxLength={2000} value={description} onChange={e=>describe(e.target.value)}/></label>
@@ -190,7 +190,7 @@ function Desk({program,step}:{program:Program;step:number}){
   await write(base+'/tasks/'+key,{title:name,description,hint,due:due?new Date(due).toISOString():'',starter:valid(program),cases:parseCases(cases)})
   await open(id);tip('');deadline('');describe('');await loadTask(key)
  })}>Assign to class</button></section>}
- <section><h3>Assignments</h3>
+ <section className="submissions"><h3>Assignments</h3>
  {!tasks.length&&<p>No assignments yet. Refresh after your teacher posts one.</p>}
  {tasks.length>0&&<input type="search" placeholder="Search assignments" aria-label="Search assignments" value={filter} onChange={e=>search(e.target.value)}/>}
  <div className="row">{tasks.filter(t=>t.title.toLowerCase().includes(filter.toLowerCase())).map(t=><button key={t.id} aria-pressed={active===t.id} onClick={()=>act(()=>loadTask(t.id))}>{t.title}</button>)}</div>

@@ -1,10 +1,10 @@
 const {test,expect}=require('@playwright/test')
-test('teacher assigns, student submits, teacher publishes feedback',async({browser})=>{
+for(const width of [390,1366])test('teacher assigns, student submits, teacher publishes feedback '+width,async({browser})=>{
  test.skip(process.env.LENS_EMULATOR!=='1','Run with local Firebase emulators and Vite dev')
  test.setTimeout(100000)
  const button=(p,name)=>p.getByRole('button',{name,exact:true})
  async function join(role){
-  const p=await browser.newPage({viewport:{width:390,height:844}})
+  const p=await browser.newPage({viewport:{width,height:844}})
   await p.route("**/*",route=>/^http:\/\/localhost:(5173|9099|8085)\//.test(route.request().url())?route.continue():route.abort())
   p.setDefaultTimeout(10000)
   p.on('dialog',d=>d.accept())
@@ -37,9 +37,12 @@ test('teacher assigns, student submits, teacher publishes feedback',async({brows
  await s.getByLabel('Room code').fill(code)
  await s.getByLabel('Display name').fill('Student')
  await button(s,'Join class').click()
- await expect(s.locator('.classroom')).toContainText('Read the loop notes')
+ await expect(s.locator('.classroom')).toContainText('Read the loop notes',{timeout:20000})
  await button(s,'Total').click()
  await button(s,'Open starter').click()
+ await s.locator('.assignmentBar summary').first().click()
+ await expect(s.locator('.assignmentBar')).toContainText('Print the running total.')
+ await s.locator('.assignmentBar summary').first().click()
  await button(s,'Return to assignment · Total').click()
  await button(s,'Test editor').click()
  await expect(s.locator('.classroom output')).toContainText('passed',{timeout:20000})

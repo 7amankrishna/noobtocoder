@@ -1,0 +1,155 @@
+.assignmentBar{flex-wrap:wrap;gap:6px;margin-top:10px;background:var(--pale);padding:6px;border-radius:8px}
+.assignmentBar>details[open]{width:100%}
+.assignmentBar article{padding:0 16px;max-height:36vh;overflow:auto;overflow-wrap:anywhere}
+.assignmentBar p,.assignmentBar pre{white-space:pre-wrap}
+.assignmentBar button:last-child{margin-left:auto}
+@media(max-width:800px){
+ .mast.hubHeader,.shell .desktopOnly{display:none}
+}
+@media(min-width:801px){
+ :root{--bg:#f3f1eb;--paper:#fcfbf8;--ink:#202723;--soft:#59665e;--edge:#d5dcd3;--dot:#d5ddd4;--orange:#245c48;--rust:#805d21;--peach:#f3e9d4;--green:#245c48;--pale:#dce6da;--black:#17251f}
+ :root[data-theme=night]{--bg:#141c18;--paper:#1d2923;--ink:#f3f1eb;--soft:#afbab1;--edge:#394940;--dot:#394940;--orange:#a9c9ac;--green:#a9c9ac;--pale:#2a4034;--peach:#433a28;--rust:#e1c48c;--black:#0e1512}
+ body{font:15px/1.5 Geist,system-ui,sans-serif}
+ :root[data-theme=night] img[src="/mark.svg"]{filter:brightness(2.4) saturate(.55)}
+ :is(button,select,summary,input,textarea,a):focus-visible{outline:2px solid var(--green);outline-offset:2px}
+ .shell:has(.mobilePage) .dock{display:none}
+ .mast{height:66px;padding-inline:max(2.6vw,(100% - 1680px)/2)}
+ .mast .wordmark,.mobileHead .wordmark{font-weight:650;letter-spacing:-.8px}
+ .mast nav{gap:clamp(12px,1.8vw,34px)}
+ .mast nav button{font-size:14px;gap:7px;white-space:nowrap}
+ .mast nav button[aria-current],.account [aria-current]{color:var(--green)}
+ .account button:last-child{background:var(--pale);color:var(--green);border:0}
+ .account button{padding:9px}
+ .shell .lab{width:min(94.8%,1680px)}
+ .toolsRow{min-height:74px;gap:10px}
+ .toolsRow .picker select,.engineSelect{height:40px;font-size:13px}
+ .toolsRow .engineSelect{max-width:196px}
+ .toolsRow .actions{gap:8px}
+ .toolsRow .actions button{height:40px}
+ button.primary,button.primary:hover:not(:disabled),.transport button.play,#studio button.accent,#studio #signin{background:var(--green);color:var(--paper);box-shadow:none}
+ button.primary:hover:not(:disabled){filter:brightness(1.1)}
+ .panes{height:clamp(435px,calc(100dvh - 282px),1200px)}
+ .focus .panes{height:max(420px,calc(100dvh - 173px))}
+ .stage,.sourcePane,.playback{border-radius:10px}
+ .filename{background:#21332a}
+ .fileDot{background:#a9c9ac}
+ .cm-editor .cm-line.executing{box-shadow:inset 3px 0 #b49a65;background:#b49a6533}
+ .editorHost .cm-editor .cm-scroller{line-height:1.8}
+ .stageTabs button[aria-pressed=true]{color:var(--green)}
+ .stage .slot{border:1px solid var(--edge);background:var(--pale);box-shadow:none;color:var(--green);min-width:min(156px,100%);border-radius:7px}
+ .stage .slot.hot,.stage .slot:hover:not(:disabled){box-shadow:none;border-color:#b49a65;background:var(--peach);color:var(--rust)}
+ .stage .varhead{border:none;padding:11px 13px 0}
+ .stage .bigValue{text-align:left;font-size:27px}
+ .stage .cells{font-size:16px}
+ .stage .old{bottom:5px;right:10px}
+ .stage .operation{border:1px solid var(--edge)}
+ .transfer{background:var(--green);color:var(--paper)}
+ .stage .ready b{font:400 32px/1.15 'Instrument Serif',serif}
+ .stage .console{background:var(--black);color:#f3f1eb;border:none}
+ .stage .consoleBar,.stage .consoleBar button{color:#b7d6be}
+ .stage .console pre{color:#f3f1eb}
+ .playback{margin-top:14px;padding:13px 18px}
+ .lesson{grid-template-columns:minmax(200px,22%) minmax(0,1fr) minmax(230px,27%);gap:2.6%;margin:23px auto 5px}
+ .lesson>*,.lesson article form>div,.syllabus>*{min-width:0}
+ .lesson article h1,#studio>div:first-child h2,.settings h2,#modern .classroom h2{font:400 38px/1.12 'Instrument Serif',serif;letter-spacing:-.015em}
+ .lesson .actions{flex-wrap:wrap}
+ .lesson article small{font:600 12px var(--mono);color:var(--green)}
+ .lesson .assignment{border-left:1px solid var(--edge);padding-left:24px;grid-column:auto}
+ .lesson aside>div{max-height:320px}
+ .lesson aside button[aria-current]{background:var(--pale);color:var(--green)}
+ .lesson form>div{flex-wrap:wrap}
+ .lesson input{min-width:130px}
+ .lesson article p{line-height:1.6}
+ .course .workbench{scroll-margin-top:4px}
+ .shell:has(.mobilePage){min-height:100dvh;background:var(--paper)}
+ .mobilePage{max-width:1180px;padding:clamp(40px,7vh,88px) 5vw 72px;box-sizing:content-box;width:auto}
+ .mobilePage:not(.landing){display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:7%;align-items:start}
+ .mobilePage:not(.landing) .mobileHead{display:none}
+ .mobilePage h1{font-size:clamp(42px,4vw,64px);margin-bottom:30px}
+ .mobilePage .resume{padding:24px 28px 12px}
+ .mobilePage .resume h2{font-size:38px}
+ .mobilePage .resume progress{margin-block:16px}
+ .mobilePage .dailyTools,.progressList{border-left:1px solid var(--edge);padding-left:12%}
+ .mobilePage .progressList>h2:first-child,#agenda h2{margin-top:0}
+ .mobilePage h2{font-size:19px}
+ .mobilePage .entry{padding:13px 5px}
+ .mobilePage .entry small{margin-top:4px}
+ .mobilePage .entry:hover{background:var(--bg);color:var(--green)}
+ .mobilePage .solid{margin-top:26px}
+ .landing{padding-top:10px}
+ .landing .intro{display:grid;grid-template-columns:1fr 1fr;align-content:center;gap:16px 8%;min-height:72vh}
+ .landing .intro>*{grid-column:1}
+ .landing .intro h1{margin:0;font-size:clamp(49px,5.6vw,78px)}
+ .landing .formula{grid-column:2;grid-row:1/4;align-self:center;margin:0;padding:64px 16px}
+ .landing .formula+small{grid-column:2;grid-row:4;text-align:center}
+ .landing .intro:has(.options){display:flex;max-width:570px;min-height:0;margin:50px auto}
+ .landing .intro:has(.options) h1{font-size:50px}
+ #studio[open]{width:min(1260px,94vw);height:min(900px,92dvh);max-height:94dvh;padding:0 32px 32px;border-radius:14px;scroll-padding-top:145px}
+ #studio>.row:first-child,#studioTabs{position:sticky;background:var(--paper);z-index:5}
+ #studio>.row:first-child{height:77px;top:0}
+ #studioTabs{top:77px;margin:0;gap:12px;flex-wrap:nowrap;border-bottom:1px solid var(--edge);overflow:auto}
+ #studioTabs button{border:none;border-radius:0;white-space:nowrap;padding:10px 13px 14px}
+ #studioTabs button.chosen{background:transparent;box-shadow:inset 0 -3px var(--green)}
+ #identity{padding:14px 0 20px;font-size:13px}
+ #studio #modern .roadTop{background:var(--bg);padding:20px;margin-top:0}
+ #studio .syllabus{grid-template-columns:minmax(240px,30%) minmax(0,1fr);gap:32px}
+ .units{position:sticky;top:145px;max-height:calc(88dvh - 185px);overflow:auto}
+ #modern #labCard h2{font:400 35px/1.2 'Instrument Serif',serif}
+ #studio #desk{max-width:960px;margin:auto}
+ #studio #desk input,#studio #desk textarea,#studio #desk select{background:var(--paper);font:inherit;border:1px solid var(--edge);padding:10px;border-radius:6px;max-width:100%}
+ #studio #desk pre{max-width:100%;overflow:auto}
+ #studio #desk .listrow{padding:14px 0;border-bottom:1px solid var(--edge)}
+ #studio .classroom fieldset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 32px}
+ .classroom fieldset>*{grid-column:1/-1;min-width:0}
+ .classroom .joinGrid :is(.joinStudent,.joinTeacher){grid-column:auto}
+ #studio .classroom section{padding:20px 0;border-top:1px solid var(--edge)}
+ #studio .classroom h3{margin-bottom:14px}
+ #studio .classroom label{display:block;margin:12px 0}
+ #studio .classroom input:not([type=checkbox]),#studio .classroom textarea{width:100%;display:block;margin-top:6px}
+ #studio .classroom button{margin:4px 4px 4px 0}
+ #studio .classroom button[aria-pressed=true],#studio .classroom form button,#studio .compose>button:last-child{background:var(--green);color:var(--paper)}
+ .roomGrid .roomInfo{grid-column:1;grid-row:3/5}
+ .roomGrid .compose{grid-column:2;grid-row:4}
+ .roomGrid .submissions{grid-column:2;grid-row:3}
+ .roomGrid .submissions:has(article){grid-row:3}
+ .roomGrid>p{margin:0}
+ #studio .classroom [role=status]:not(:empty),#notice:not(:empty){position:sticky;padding:12px 16px;background:var(--pale);color:var(--green);z-index:3}
+ #studio .classroom [role=status]{top:123px}
+ #notice{bottom:0}
+ #authBox{display:grid;grid-template-columns:1fr 1fr;gap:12px 40px;align-items:start}
+ #authBox .row{grid-column:2;grid-row:1/4}
+ #authBox input{width:100%}
+ #authBox button{justify-self:start}
+}
+@media(min-width:801px) and (max-width:1160px){
+ .mast nav button svg{display:none}
+ .mast nav{gap:12px}
+ .account button{padding:8px}
+ .mast nav button{font-size:13px}
+ .mast{padding-inline:16px}
+ .lesson{grid-template-columns:205px minmax(0,1fr)}
+ .lesson .assignment{grid-column:1/-1;border:0;padding-left:0}
+ .toolsRow .examples select{width:172px}
+ .toolsRow .actions{gap:3px}
+ .toolsRow .actions button{padding:8px 12px}
+}
+@media(min-width:801px) and (max-width:960px){
+ .mast .wordmark{font-size:19px}
+ .mast .wordmark img{width:24px}
+ .mast nav{gap:5px}
+ .account button:last-child{margin-left:0;font-size:12px}
+ .account button:last-child svg{display:none}
+ .toolsRow .engineSelect{max-width:155px}
+ .toolsRow .examples{flex:1}
+ .toolsRow .examples select{width:100%}
+ #studio[open]{padding-inline:18px}
+ #studioTabs{gap:2px}
+ #studioTabs button{padding-inline:9px}
+}
+@media(min-width:801px){
+ .lesson aside>div button:not(.primary){border:none;background:none;border-radius:5px}
+ .lesson aside>div button[aria-current]:not(.primary),.lesson aside>div button:hover:not(.primary){background:var(--pale);color:var(--green)}
+ .lesson .assignment{align-self:start}
+ #studio .classroom .roomInfo pre{max-width:100%}
+ .desktopOnly{display:flex}
+}

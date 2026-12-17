@@ -1,6 +1,6 @@
 import {useMemo,useEffect,useState,useRef,lazy,Suspense,type CSSProperties} from 'react'
 import {createRoot} from 'react-dom/client'
-import {BookOpen,Braces,Play,ScanLine,Sun,Moon,Maximize2,Minimize2,SlidersHorizontal,Undo2,TerminalSquare,FolderOpen,ChevronDown,Code2,PanelTop,GraduationCap,HelpCircle,X,Bookmark,Plus} from 'lucide-react'
+import {House,School,UserRound,BookOpen,Braces,Play,ScanLine,Sun,Moon,Maximize2,Minimize2,SlidersHorizontal,Undo2,TerminalSquare,FolderOpen,ChevronDown,Code2,PanelTop,GraduationCap,HelpCircle,X,Bookmark,Plus} from 'lucide-react'
 import {useTrace} from './useTrace'
 import {allowSend,runtimeLabel,endpoint,type Engine} from './runtime'
 import {labels,languages,learning,lesson,patterns,files,type Lang,type Program} from './model'
@@ -14,6 +14,7 @@ import './style.css'
 import './studio.css'
 import Mobile,{classTarget,Dock,currentPage,lastLesson,type Page} from './Mobile'
 import './atelier.css'
+import './desktop.css'
 const Roadmap=lazy(()=>import('./Roadmap'))
 const Classroom=lazy(()=>import('./Classroom'))
 window.firebaseClient=()=>import('./firebase')
@@ -63,10 +64,11 @@ function App(){
  const t=useTrace(engine),editor=useRef<EditorHandle>(null),settings=useRef<HTMLDialogElement>(null),work=useRef<HTMLDivElement>(null)
  const [p,set]=useState<Program>(()=>program(l,course,i)),[version,bump]=useState(0),[sample,pick]=useState(course?i:11)
  const [pattern,pat]=useState(-1),[rows,row]=useState(4),[grid,tile]=useState(false),[panel,choose]=useState<'source'|'stage'>('source')
- const [expanded,expand]=useState(false),[input,showInput]=useState(false),[split,resize]=useState(43),[dark,theme]=useState(learning.read('theme')==='night'),[font,scale]=useState(()=>Math.max(12,Math.min(24,Number(learning.read('font'))||15))),[reduced,reduce]=useState(learning.read('motion')==='true')
+ const [expanded,expand]=useState(false),[input,showInput]=useState(false),[split,resize]=useState(()=>Math.min(65,Math.max(26,Number(learning.read('split'))||43))),[dark,theme]=useState(learning.read('theme')==='night'),[font,scale]=useState(()=>Math.max(12,Math.min(24,Number(learning.read('font'))||15))),[reduced,reduce]=useState(learning.read('motion')==='true')
  const [hint,info]=useState(''),[status,changed]=useState(0),[preview,paused]=useState(false),[target,challenge]=useState<string|null>(null)
  const touch=useRef([0,0]),trial=useRef<Worker|null>(null)
  const [file,switchFile]=useState('')
+ useEffect(()=>{learning.write('split',String(split))},[split])
  const [reviewStep,review]=useState(0)
  function moduleAction(){
   const ext={python:'py',java:'java',cpp:'hpp',c:'h'}[l]
@@ -194,17 +196,31 @@ function App(){
  const previewLabel=preview&&t.s?.eventType==='output'&&!t.playing?'Example paused':''
  return <div className={'shell '+(expanded?'focus ':'')+(course?'course ':'')} style={{'--split':split+'%','--size':font+'px'} as CSSProperties}>
  {!expanded&&page!=='welcome'&&<Dock page={page} go={go} studio={openStudio}/>}
+ {page!=='welcome'&&<header className={'mast'+(hub?' hubHeader':'')}>
+ <a href="#/home" onClick={e=>{e.preventDefault();go('home')}} className="wordmark"><img src="/mark.svg" alt=""/>CodeLens</a>
+ <nav aria-label="Main navigation">
+ <button aria-current={page==='home'?'page':undefined} onClick={()=>go('home')}><House/>Home</button>
+ <button aria-current={page==='course'?'page':undefined} onClick={()=>go('course')}><BookOpen/>Learn Programming</button>
+ <button aria-current={page==='lab'?'page':undefined} onClick={()=>go('lab')}><Braces/>Syntax in Action</button>
+ <button onClick={()=>openStudio(6)}><School/>Classes</button>
+ </nav>
+ <div className="account"><button title="Theme" aria-label="Toggle theme" onClick={changeTheme}>{dark?<Sun/>:<Moon/>}</button>
+ <button aria-label="Settings and syntax guide" onClick={()=>settings.current?.showModal()}><SlidersHorizontal/></button>
+ <button className="desktopOnly" title="Profile" aria-current={page==='profile'?'page':undefined} aria-label="Profile" onClick={()=>go('profile')}><UserRound/></button>
+ <button onClick={()=>openStudio(0)}><GraduationCap/> My learning{learning.dirty?' •':''}</button></div></header>}
  {hub&&<Mobile key={page+status} page={page} lang={languages.find(v=>v===learning.read('v2-lang'))||l} go={go} studio={openStudio} lesson={(lang,n)=>navigate(true,lang,n)} settings={()=>settings.current?.showModal()} dark={dark} theme={changeTheme}/>}
  {!hub&&<div>
- <header className="mast"><a href="#/syntax" onClick={e=>{e.preventDefault();navigate(false)}} className="wordmark"><img src="/mark.svg" alt=""/>CodeLens</a>
- <nav><button aria-current={course?'page':undefined} onClick={()=>navigate(true,l,lastLesson(l))}><BookOpen/> Learn Programming</button><button aria-current={!course?'page':undefined} onClick={()=>navigate(false)}><Braces/> Syntax in Action</button></nav>
- <div className="account"><button title="Theme" aria-label="Toggle theme" onClick={()=>{theme(!dark);learning.write('theme',dark?'light':'night')}}>{dark?<Sun/>:<Moon/>}</button>
- <button aria-label="Settings and syntax guide" onClick={()=>settings.current?.showModal()}><SlidersHorizontal/></button>
- <button onClick={()=>openStudio(0)}><GraduationCap/> My learning{learning.dirty?' •':''}</button></div></header>
+
  <main className="lab">
  {course&&<Suspense fallback={<p>Opening your course…</p>}><Learn switchLanguage={language=>navigate(true,language,i)} key={l+i+':'+status} language={l} i={i} select={n=>navigate(true,l,n)} transfer={()=>navigate(false,l,i,p)} check={predict} shown={!!t.total}/></Suspense>}
  <div className="workbench" ref={work} data-panel={panel}>
- {classTarget.back&&learning.address&&<div className="row"><button onClick={()=>{classTarget.current=classTarget.back;openStudio(6)}}>Return to assignment · {classTarget.back.title}</button><button aria-label="Dismiss assignment" onClick={()=>{classTarget.back=undefined;changed(n=>n+1)}}><X/></button></div>}
+ {classTarget.back&&learning.address&&<div className="row assignmentBar"><details>
+ <summary>Problem</summary><article><h3>{classTarget.back.title}</h3>
+ <p>{classTarget.back.description}</p>
+ {classTarget.back.due&&<small>Due {new Date(classTarget.back.due).toLocaleString()}</small>}
+ {classTarget.back.hint&&<details><summary>Hint</summary>{classTarget.back.hint}</details>}
+ {classTarget.back.cases.map((item,i)=><div key={i}><b>Case {i+1}</b><pre>Input{String.fromCharCode(10)}{item.input}</pre><pre>Expected{String.fromCharCode(10)}{item.output}</pre></div>)}
+ </article></details><button onClick={()=>{classTarget.current=classTarget.back;openStudio(6)}}>Return to assignment · {classTarget.back.title}</button><button aria-label="Dismiss assignment" onClick={()=>{classTarget.back=undefined;changed(n=>n+1)}}><X/></button></div>}
  <div className="toolsRow">
  <label className="picker"><Code2/><select aria-label="Language" value={l} onChange={e=>navigate(course,e.target.value as Lang)}>{languages.map(v=><option key={v} value={v}>{labels[v]}</option>)}</select><ChevronDown/></label>
  {!course?<><label className="picker examples"><FolderOpen/><select aria-label="Examples" value={p.source===baseline?pattern>=0?pattern+100:sample:-1} onChange={e=>setExample(+e.target.value)}>
@@ -233,7 +249,7 @@ function App(){
  {input&&<textarea aria-label="Standard input" placeholder="One value per line" value={p.input} onChange={e=>edit({...p,input:e.target.value})}/>}
  <div className="sourceFoot"><button aria-expanded={input} onClick={()=>showInput(!input)}><TerminalSquare/>Input{p.input?' •':''}<ChevronDown/></button><span>{t.points.length?t.points.length+' breakpoint(s)':'Click line numbers for breakpoints'}</span></div>
  </section>
- <div className="divider" role="separator" aria-label="Resize panes" aria-valuenow={Math.round(split)} aria-orientation="vertical" tabIndex={0} onKeyDown={e=>{if(e.key.startsWith('Arrow')){e.stopPropagation();resize(Math.min(65,Math.max(26,split+(e.key==='ArrowLeft'?-2:2))))}}} onPointerDown={e=>e.currentTarget.setPointerCapture(e.pointerId)} onPointerMove={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId)){const r=e.currentTarget.parentElement!.getBoundingClientRect();resize(Math.max(26,Math.min(65,(e.clientX-r.left)/r.width*100)))}}}/>
+ <div className="divider" aria-valuemin={26} aria-valuemax={65} title="Drag to resize or double-click to reset" onDoubleClick={()=>resize(43)} role="separator" aria-label="Resize panes" aria-valuenow={Math.round(split)} aria-orientation="vertical" tabIndex={0} onKeyDown={e=>{if(e.key.startsWith('Arrow')){e.stopPropagation();resize(Math.min(65,Math.max(26,split+(e.key==='ArrowLeft'?-2:2))))}}} onPointerDown={e=>e.currentTarget.setPointerCapture(e.pointerId)} onPointerMove={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId)){const r=e.currentTarget.parentElement!.getBoundingClientRect();resize(Math.max(26,Math.min(65,(e.clientX-r.left)/r.width*100)))}}}/>
  <Stage native={real} activeLine={lines[(t.s?.sourceLine||0)-1]||''} t={t} pattern={pattern>=0} grid={grid} setGrid={tile}/>
  </div>
  <Playback t={t} start={()=>start()}/>
