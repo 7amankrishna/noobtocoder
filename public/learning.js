@@ -6,7 +6,11 @@ const learning=(()=>{
   else for(let i=0;i<11;i++)if(localStorage.getItem('lens:done:'+i)==='yes')state.completed.push(i)
  }catch{storageError='Cannot read saved progress. Export work before leaving.'}
  function commit(){
-  if(address){dirty=true;document.dispatchEvent(new Event('lens-dirty'));return}
+  if(address){
+   dirty=true
+   if(typeof document!=='undefined')document.dispatchEvent(new Event('lens-dirty'))
+   return
+  }
   try{localStorage.setItem('lens:learning-v2',JSON.stringify(validateState(state)));storageError=''}
   catch{storageError='Local save failed. Export work before leaving.'}
  }
