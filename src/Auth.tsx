@@ -30,6 +30,18 @@ function humanError(e: unknown) {
     return 'Try a stronger password with mixed letters, numbers and a symbol.'
   }
   if (code === 'auth/too-many-requests') return 'Too many attempts. Please wait before trying again.'
+  if (code === 'auth/unauthorized-domain') {
+    return `This domain (${location.hostname}) is not authorized in Firebase Authentication → Settings → Authorized domains.`
+  }
+  if (code === 'auth/operation-not-allowed') {
+    return 'This sign-in provider is disabled in Firebase Authentication → Sign-in method.'
+  }
+  if (code === 'auth/account-exists-with-different-credential') {
+    return 'An account already exists with this email using a different sign-in method. Sign in with email and password.'
+  }
+  if (code === 'permission-denied') {
+    return 'Signed in, but Firestore denied profile access. Deploy firestore.rules to your Firebase project.'
+  }
   if (/popup/.test(code)) return 'Google sign-in didn’t finish. Allow pop-ups and try again.'
   if (e instanceof Error && /^(Combined projects|Account created|Workspace too large)/.test(e.message)) return e.message
   return 'We couldn’t reach your account. Check your connection and try again.'

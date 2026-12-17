@@ -4,10 +4,10 @@ import {getFirestore,connectFirestoreEmulator,doc,getDoc,runTransaction,collecti
 const env=import.meta.env
 const test=env.DEV && env.VITE_FIREBASE_EMULATOR==='1' && location.hostname==='localhost'
 const config=test?{apiKey:'demo',projectId:'demo-codelens',appId:'demo'}:{
- authDomain:env.VITE_FIREBASE_PROJECT_ID+'.firebaseapp.com',apiKey:env.VITE_FIREBASE_API_KEY,projectId:env.VITE_FIREBASE_PROJECT_ID,appId:env.VITE_FIREBASE_APP_ID}
+ authDomain:env.VITE_FIREBASE_AUTH_DOMAIN||env.VITE_FIREBASE_PROJECT_ID+'.firebaseapp.com',apiKey:env.VITE_FIREBASE_API_KEY,projectId:env.VITE_FIREBASE_PROJECT_ID,appId:env.VITE_FIREBASE_APP_ID}
 export const configured=!!(config.apiKey&&config.projectId&&config.appId)
 const app=configured?initializeApp(config):null
-const auth=app?initializeAuth(app,{persistence:browserSessionPersistence}):null
+const auth=app?initializeAuth(app,{persistence:browserSessionPersistence,popupRedirectResolver:browserPopupRedirectResolver}):null
 const db=app?getFirestore(app):null
 if(test&&db&&auth){
  connectAuthEmulator(auth,'http://localhost:9099',{disableWarnings:true})
