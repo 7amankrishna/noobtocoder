@@ -25,7 +25,7 @@
 .passField button{position:absolute;right:1px;top:1px;height:43px;width:44px;color:var(--soft)}
 .access small{display:block;color:var(--soft);margin-top:6px}
 .access :is(.accessSubmit,.googleAccess){width:100%;margin:20px 0 0;height:46px;border:1px solid var(--edge)}
-.access .accessSubmit,.access .accessSubmit:hover:not(:disabled){background:var(--green);color:var(--paper)}
+.access .accessSubmit,.access .accessSubmit:hover:not(:disabled){background:var(--green);color:var(--paper)}\n.access .googleAccess{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px;background:var(--paper);color:var(--ink)}\n.googleMark{font:700 17px Arial,sans-serif;color:#4285F4}
 .access .switchPage{text-align:center;margin:20px 0 0}
 .access .accessError,.access .accessNotice{padding:12px;margin:12px 0 0;border-left:3px solid #B74942;background:var(--bg);color:var(--ink);font-size:14px}
 .access .accessNotice{border-color:#B49A65}
