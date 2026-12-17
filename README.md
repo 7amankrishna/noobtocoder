@@ -16,6 +16,84 @@ Use Node 22.12+, npm and Python 3.11+ with build-time access to GitHub. Install 
 - Mobile layouts switch between code and trace by tab or horizontal swipe. The current line appears above the trace. Settings include editor size and reduced motion. The diagonal arrows toggle focus mode.
 - **My learning** provides paths, 12 practice tasks, projects, comparisons, achievements, trace guidance, optional local AI, export and cloud accounts. Guest work stays on this device. Choose Path for 49 programs per language in seven stages, including 16 specialist examples and seven editable function checkpoints with three cases each. Use + File in Syntax in Action for Python modules, Java helper classes, C headers and C++ headers. [Firebase setup](CLOUD.md) enables account sync and Classroom. Classic drafts are still available at /classic.html.
 
+## Firebase configuration
+
+Firebase enables cloud accounts, saved learning progress, projects and Classroom. The site still works in guest mode without Firebase. Do not put Firebase Admin credentials or service-account JSON files in this frontend repository.
+
+### 1. Create the Firebase project
+
+1. In the [Firebase console](https://console.firebase.google.com/), create or select the project for this site.
+2. Open **Project settings → General → Your apps**, register a **Web app**, and note its **Web API key**, **App ID** and **Project ID**. These are public browser configuration values; never use a service-account key here.
+3. In **Authentication → Sign-in method**, enable **Email/Password**. Enable **Google** as well if you want Google signup and login, and select the project support email if prompted.
+4. In **Authentication → Settings → Authorized domains**, add each hostname where the site will run, including the Vercel preview or production hostname and any custom domain. Firebase's default `<project-id>.firebaseapp.com` auth domain is used by this app.
+5. Create a **Cloud Firestore** database in the same project. Choose the database region carefully because it cannot be changed later.
+
+Google signup is handled by Firebase Auth: the first successful Google popup creates the Firebase account, and later clicks sign in to that account. The Google button appears when the app has Firebase configuration and is hidden when using the Auth Emulator.
+
+### 2. Configure local development
+
+Copy `.env.example` to `.env.local` and fill in the web-app values:
+
+```dotenv
+VITE_FIREBASE_API_KEY=your-web-api-key
+VITE_FIREBASE_PROJECT_ID=your-project-id
+VITE_FIREBASE_APP_ID=your-web-app-id
+```
+
+Keep `VITE_FIREBASE_EMULATOR` unset or set it to `0` for a real Firebase project. Vite embeds these values in the browser build, so they are not server secrets. Do not add `.env.local` to Git. With all three Firebase values absent, the app uses guest mode.
+
+### 3. Publish Firestore security rules
+
+The app needs Firestore for profile sync and Classroom. Before using real accounts, publish the repository's [firestore.rules](firestore.rules) to the same Firebase project:
+
+```sh
+npx firebase-tools@14.22.0 deploy --only firestore:rules --project YOUR_PROJECT_ID
+```
+
+Alternatively, open **Firestore Database → Rules**, paste the contents of `firestore.rules`, and publish them. Review the rules before deploying to a database shared with another app: this deploy replaces that database's rules. The rules scope profile reads and writes to the signed-in user's own UID and limit classroom writes to members and class owners.
+
+### 4. Configure Vercel
+
+In **Vercel → Project → Settings → Environment Variables**, add these three variables for the environments you deploy:
+
+| Variable | Firebase value |
+| --- | --- |
+| `VITE_FIREBASE_API_KEY` | Web app API key |
+| `VITE_FIREBASE_PROJECT_ID` | Firebase project ID |
+| `VITE_FIREBASE_APP_ID` | Web app App ID |
+
+Do not set `VITE_FIREBASE_EMULATOR=1` on Vercel. Redeploy after adding or changing variables. Also add the deployed hostname to Firebase Authentication's Authorized domains. Firebase Hosting is not required.
+
+### 5. Run the Auth and Firestore emulators
+
+For isolated local development, install Java 21 and run the emulators in one terminal:
+
+```sh
+npx firebase-tools@14.22.0 emulators:start --project demo-codelens --only auth,firestore
+```
+
+In a second terminal, start Vite with the emulator flag:
+
+```sh
+VITE_FIREBASE_EMULATOR=1 npm run dev -- --port 8000
+```
+
+Open the localhost URL Vite prints. The app connects to Auth at port 9099 and Firestore at port 8085. Emulator accounts and data are disposable; do not use this mode for production.
+
+### 6. Verify the deployment
+
+On the deployed hostname, check that:
+
+- Email/password signup, login and password reset work.
+- The **Continue with Google** button opens Google's account chooser and returns to the site.
+- A newly signed-in account can save progress, reload and see it again.
+- Classroom creation, joining, assignment submission and review work between two test accounts.
+- No browser console errors report an unauthorized domain, disabled provider, missing Firebase config or denied Firestore rule.
+
+Common fixes: add the exact current hostname under **Authorized domains** for `auth/unauthorized-domain`; enable the provider for `auth/operation-not-allowed`; confirm the API key, App ID and Project ID all come from the same Firebase web app; and deploy `firestore.rules` if account sign-in succeeds but cloud reads or writes fail.
+
+See [CLOUD.md](CLOUD.md) for privacy notes, classroom setup, example assignments and additional account behavior.
+
 ## Execution boundaries
 
 Run and Visualize default to real runtimes. Both use the same local toolchain unless a host is configured. There is no automatic fallback to the teaching interpreter.
