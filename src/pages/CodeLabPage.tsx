@@ -127,7 +127,7 @@ export function CodeLabPage({
 
   const [file, setFile] = useState('')
   const [grid, setGrid] = useState(false)
-  const [showInput, setShowInput] = useState(false)
+  const [showInput, setShowInput] = useState(true)
   const [inputReadyFor, setInputReadyFor] = useState('')
   const [hint, setHint] = useState('')
   const [target, setTarget] = useState<string | null>(null)
