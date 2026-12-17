@@ -41,6 +41,9 @@ export function WorkPage({
   const projects = learning.state.projects
   const refresh = () => {
     learning.commit()
+    if (learning.address) {
+      window.accountSync?.flush().catch(e => setNotice(e instanceof Error ? e.message : 'Firestore sync failed.'))
+    }
     document.dispatchEvent(new Event('lens-save'))
     setTick(t => t + 1)
   }
@@ -147,8 +150,10 @@ export function WorkPage({
           <span className="cl-eyebrow">FILE WORKSPACE</span>
           <h1 className="cl-page-heading">My Work</h1>
           <p className="cl-subtitle">
-            {projects.length} / 20 saved programs ·{' '}
-            {learning.address ? `Cloud sync: ${learning.dirty ? 'Unsynced' : syncStatus}` : 'Saved locally in this browser'}
+            {projects.length} / 20 programs synced per user ·{' '}
+            {learning.address
+              ? `Firebase Firestore: ${learning.dirty ? 'Syncing…' : syncStatus}`
+              : 'Saved locally in this browser — sign in to sync up to 20 programs to Firestore'}
           </p>
         </div>
 
@@ -162,20 +167,24 @@ export function WorkPage({
           >
             <Plus size={15} /> Save current draft
           </Button>
-          {learning.address && (
+          {learning.address ? (
             <Button
               variant="secondary"
               onClick={async () => {
-                setNotice('Syncing to cloud…')
+                setNotice('Syncing programs to Firebase Firestore…')
                 try {
                   await window.accountSync.flush()
-                  setNotice('Cloud save confirmed.')
+                  setNotice(`Synced ${projects.length}/20 programs to Firebase Firestore.`)
                 } catch (e) {
                   setNotice(e instanceof Error ? e.message : String(e))
                 }
               }}
             >
               <Cloud size={15} /> Sync now
+            </Button>
+          ) : (
+            <Button variant="secondary" onClick={() => navigateTo('/login')}>
+              <Cloud size={15} /> Sign in to sync
             </Button>
           )}
         </div>

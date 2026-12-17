@@ -20,7 +20,7 @@ service cloud.firestore {
    function member(){return teacher() || (signed() && exists(/databases/$(db)/documents/rooms/$(id)/members/$(request.auth.uid)));}
    allow get: if signed();
    allow create: if signed() && id.matches('[a-f0-9]{32}') && me(request.resource.data.owner)
-      && request.resource.data.keys().hasOnly(['owner','title']) && text(request.resource.data.title,90);
+      && request.resource.data.keys().hasOnly(['owner','title']) && text(request.resource.data.title,2000);
    match /members/{uid} {
     allow create: if me(uid) && exists(/databases/$(db)/documents/rooms/$(id))
       && request.resource.data.keys().hasOnly(['alias']) && text(request.resource.data.alias,50);
@@ -29,27 +29,27 @@ service cloud.firestore {
    }
    match /notices/{notice} {
     allow read: if member();
-    allow create: if teacher() && first(6000);
+    allow create: if teacher() && first(850000);
    }
    match /tasks/{task} {
     allow read: if member();
-    allow create: if teacher() && first(50000);
+    allow create: if teacher() && first(850000);
     function enrolled(){return member() && exists(/databases/$(db)/documents/rooms/$(id)/tasks/$(task));}
     match /answers/{uid} {
      allow read: if teacher() || me(uid);
-     allow create: if enrolled() && me(uid) && first(50000);
-     allow update: if enrolled() && me(uid) && next(50000);
+     allow create: if enrolled() && me(uid) && first(850000);
+     allow update: if enrolled() && me(uid) && next(850000);
     }
     match /reviews/{uid} {
      allow read: if teacher() || me(uid);
-     allow create: if teacher() && first(4000);
-     allow update: if teacher() && next(4000);
+     allow create: if teacher() && first(850000);
+     allow update: if teacher() && next(850000);
     }
    }
    match /board/shared {
     allow read: if member();
-    allow create: if member() && first(50000);
-    allow update: if member() && next(50000);
+    allow create: if member() && first(850000);
+    allow update: if member() && next(850000);
    }
   }
  }

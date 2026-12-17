@@ -230,9 +230,17 @@ export function AppShell({ route, dark, onToggleTheme, focusMode = false, childr
                     <LogOut size={15} /> Sign out
                   </button>
                 ) : (
-                  <button type="button" role="menuitem" onClick={() => { setProfileMenuOpen(false); navigateTo('/login') }}>
-                    <LogIn size={15} /> Sign in to sync
-                  </button>
+                  <>
+                    <button type="button" role="menuitem" onClick={() => { setProfileMenuOpen(false); navigateTo('/login') }}>
+                      <LogIn size={15} /> Log in
+                    </button>
+                    <button type="button" role="menuitem" onClick={() => { setProfileMenuOpen(false); navigateTo('/signup') }}>
+                      <UserRound size={15} /> Sign up
+                    </button>
+                    <button type="button" role="menuitem" onClick={() => { setProfileMenuOpen(false); navigateTo('/forgot-password') }}>
+                      <UserRound size={15} /> Forgot password
+                    </button>
+                  </>
                 )}
               </div>
             )}
@@ -281,15 +289,40 @@ export function AppShell({ route, dark, onToggleTheme, focusMode = false, childr
               <kbd>Ctrl K</kbd>
             </button>
 
-            <button
-              type="button"
-              className={`cl-sync-pill ${learning.dirty ? 'is-dirty' : ''}`}
-              title={userAddress ? `Cloud sync: ${syncLabel}` : 'Guest mode: saved on this device'}
-              onClick={() => navigateTo(userAddress ? '/settings' : '/login')}
-            >
-              <Cloud size={14} />
-              <span className="syncLink">{userAddress ? syncStatus : 'Guest'}</span>
-            </button>
+            {userAddress ? (
+              <button
+                type="button"
+                className={`cl-sync-pill ${learning.dirty ? 'is-dirty' : ''}`}
+                title={`Cloud sync: ${syncLabel}`}
+                onClick={() => navigateTo('/settings')}
+              >
+                <Cloud size={14} />
+                <span className="syncLink">{syncStatus}</span>
+              </button>
+            ) : (
+              <div className="cl-topbar-auth">
+                <a
+                  href="#/login"
+                  className="cl-auth-login-link"
+                  onClick={e => {
+                    e.preventDefault()
+                    navigateTo('/login')
+                  }}
+                >
+                  Log in
+                </a>
+                <a
+                  href="#/signup"
+                  className="cl-auth-signup-link"
+                  onClick={e => {
+                    e.preventDefault()
+                    navigateTo('/signup')
+                  }}
+                >
+                  Sign up
+                </a>
+              </div>
+            )}
 
             <div className="cl-notif-wrap">
               <button

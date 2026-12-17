@@ -66,20 +66,18 @@ function safeURL(value: string) {
 }
 
 function validProgram(p: Program): Program {
-  if (!p || !languages.includes(p.language) || typeof p.source !== 'string' || typeof p.input !== 'string' || p.source.length > 16000 || p.input.length > 4096) {
+  if (!p || !languages.includes(p.language) || typeof p.source !== 'string' || typeof p.input !== 'string') {
     throw Error('Invalid shared program')
   }
   const files = p.files || {}
   const ext = { python: 'py', java: 'java', c: 'h', cpp: 'hpp' }[p.language]
   if (
-    Object.keys(files).length > 6 ||
     Object.entries(files).some(
       ([k, v]) =>
         !/^[a-zA-Z][a-zA-Z0-9_]{0,38}\.[a-z]+$/.test(k) ||
         k.split('.')[1] !== ext ||
         /^main\./i.test(k) ||
-        typeof v !== 'string' ||
-        v.length > 16000
+        typeof v !== 'string'
     )
   ) {
     throw Error('Invalid helper file')
@@ -97,9 +95,9 @@ function packet(raw: string) {
 }
 
 function parseCases(text: string): Test[] {
-  const rows = JSON.parse(text)
-  if (!Array.isArray(rows) || rows.length < 1 || rows.length > 6 || rows.some(t => !t || typeof t.input !== 'string' || typeof t.output !== 'string' || t.input.length > 4096 || t.output.length > 4096)) {
-    throw Error('Use 1–6 JSON objects with input and output strings.')
+  const rows = JSON.parse(text || '[]')
+  if (!Array.isArray(rows) || rows.some(t => !t || typeof t.input !== 'string' || typeof t.output !== 'string')) {
+    throw Error('Use a JSON array of { "input": "...", "output": "..." } objects (or [] for no automated checks).')
   }
   return rows.map(({ input, output }) => ({ input, output }))
 }
@@ -323,7 +321,7 @@ function ClassroomDesk({
     if (owner) {
       setRoster(Object.fromEntries((await list(root + '/members')).map(x => [x.key, String(x.data.alias)])))
     }
-    if (!learning.state.rooms.includes(key) && learning.state.rooms.length < 60) {
+    if (!learning.state.rooms.includes(key) && learning.state.rooms.length < 500) {
       learning.state.rooms.push(key)
       learning.commit()
       document.dispatchEvent(new Event('lens-save'))
@@ -520,7 +518,6 @@ function ClassroomDesk({
             <input
               id="create-room-name"
               className="cl-input"
-              maxLength={90}
               placeholder="e.g. CS101 · Autumn"
               autoFocus
               value={className}
@@ -579,13 +576,15 @@ function ClassroomDesk({
             </Button>
             {!teacher && (
               <>
-                <Button
-                  variant="secondary"
-                  disabled={busy || task.starter.language !== program.language}
-                  onClick={() => act(() => runChecks(validProgram(program)))}
-                >
-                  Test editor
-                </Button>
+                {task.cases.length > 0 && (
+                  <Button
+                    variant="secondary"
+                    disabled={busy || task.starter.language !== program.language}
+                    onClick={() => act(() => runChecks(validProgram(program)))}
+                  >
+                    Test editor
+                  </Button>
+                )}
                 <Button
                   variant="primary"
                   disabled={busy || !program.source || task.starter.language !== program.language}
@@ -715,7 +714,7 @@ function ClassroomDesk({
                     <Scoring review={review} />
                     <label>
                       Feedback
-                      <textarea className="cl-input" name="comment" required maxLength={1000} rows={3} defaultValue={review?.comment} />
+                      <textarea className="cl-input" name="comment" required rows={3} defaultValue={review?.comment} />
                     </label>
                     <Button type="submit" variant="primary" disabled={busy}>
                       Save review
@@ -887,18 +886,18 @@ function ClassroomDesk({
               </p>
               <div className="cl-dialog-form">
                 <label className="cl-field-label" htmlFor="assign-title">Assignment title</label>
-                <input id="assign-title" className="cl-input" maxLength={100} value={taskTitle} onChange={e => setTaskTitle(e.target.value)} />
+                <input id="assign-title" className="cl-input" value={taskTitle} onChange={e => setTaskTitle(e.target.value)} />
 
                 <label className="cl-field-label" htmlFor="assign-desc">Instructions</label>
-                <textarea id="assign-desc" className="cl-input" maxLength={2000} rows={3} value={description} onChange={e => setDescription(e.target.value)} />
+                <textarea id="assign-desc" className="cl-input" rows={3} value={description} onChange={e => setDescription(e.target.value)} />
 
                 <label className="cl-field-label" htmlFor="assign-hint">Hint (optional)</label>
-                <input id="assign-hint" className="cl-input" maxLength={500} value={hint} onChange={e => setHint(e.target.value)} />
+                <input id="assign-hint" className="cl-input" value={hint} onChange={e => setHint(e.target.value)} />
 
                 <label className="cl-field-label" htmlFor="assign-due">Deadline (optional)</label>
                 <input id="assign-due" className="cl-input" type="datetime-local" value={due} onChange={e => setDue(e.target.value)} />
 
-                <label className="cl-field-label" htmlFor="assign-cases">Test cases (JSON · 1–6 input/output pairs)</label>
+                <label className="cl-field-label" htmlFor="assign-cases">Test cases (JSON · optional array of input/output pairs)</label>
                 <textarea id="assign-cases" className="cl-code-textarea" rows={4} value={cases} onChange={e => setCases(e.target.value)} />
 
                 <div className="cl-work-actions">
@@ -955,9 +954,9 @@ function ClassroomDesk({
                 <summary>Post an announcement</summary>
                 <div className="cl-dialog-form">
                   <label className="cl-field-label" htmlFor="class-msg">Message</label>
-                  <textarea id="class-msg" className="cl-input" maxLength={1400} rows={3} value={message} onChange={e => setMessage(e.target.value)} />
+                  <textarea id="class-msg" className="cl-input" rows={3} value={message} onChange={e => setMessage(e.target.value)} />
                   <label className="cl-field-label" htmlFor="class-link">Resource URL (HTTPS optional)</label>
-                  <input id="class-link" className="cl-input" type="url" maxLength={1000} value={link} onChange={e => setLink(e.target.value)} />
+                  <input id="class-link" className="cl-input" type="url" value={link} onChange={e => setLink(e.target.value)} />
                   <Button
                     variant="primary"
                     size="sm"

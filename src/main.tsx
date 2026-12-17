@@ -149,20 +149,36 @@ function App() {
     navigateTo(`/lab/syntax/${next.language}`)
   }
 
-  function saveProjectCopy(name: string) {
+  function saveProjectCopy(name: string, overwriteIndex?: number): { ok: boolean; error?: string } {
     const s = learning.state
-    if (s.projects.length >= 20 || program.source.length > 16000 || program.input.length > 4096) return
-    s.projects.unshift({
+    if (!program.source.trim()) return { ok: false, error: 'Write some code in the editor before saving.' }
+    if (program.source.length > 16000 || program.input.length > 4096) {
+      return { ok: false, error: 'Program exceeds 16,000 source chars or 4,096 input chars.' }
+    }
+    const entry = {
       name: name.slice(0, 60),
       files: program.files || {},
       language: program.language,
       source: program.source,
       input: program.input,
       time: Date.now()
-    })
+    }
+    if (overwriteIndex !== undefined && s.projects[overwriteIndex]) {
+      s.projects[overwriteIndex] = entry
+    } else {
+      if (s.projects.length >= 20) {
+        return {
+          ok: false,
+          error: '20-program cloud sync limit reached. Choose an existing program to overwrite or delete one in My Work.'
+        }
+      }
+      s.projects.unshift(entry)
+    }
     learning.commit()
+    if (learning.address) void window.accountSync?.flush().catch(() => {})
     document.dispatchEvent(new Event('lens-save'))
     bumpTick(t => t + 1)
+    return { ok: true }
   }
 
   window.lab = {
@@ -235,7 +251,13 @@ function App() {
               onUpdateProgram={updateProgram}
               onLoadProgram={loadProgram}
               onSetRows={setRows}
-              onSaveDraft={() => savePlayProgram(program)}
+              onSaveDraft={() => {
+                savePlayProgram(program)
+                if (program.name) {
+                  const idx = learning.state.projects.findIndex(p => p.name === program.name && p.language === program.language)
+                  if (idx >= 0) saveProjectCopy(program.name, idx)
+                }
+              }}
               onSaveProject={saveProjectCopy}
               focusMode={focusMode}
               onToggleFocus={() => setFocusMode(f => !f)}
@@ -319,7 +341,13 @@ function Root() {
     init()
     const change = () => setMode(authPage())
     window.addEventListener('hashchange', change)
-    return () => window.removeEventListener('hashchange', change)
+    window.addEventListener('popstate', change)
+    window.addEventListener('codelens-navigate', change)
+    return () => {
+      window.removeEventListener('hashchange', change)
+      window.removeEventListener('popstate', change)
+      window.removeEventListener('codelens-navigate', change)
+    }
   }, [])
 
   useEffect(() => {

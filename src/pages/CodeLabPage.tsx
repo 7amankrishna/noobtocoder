@@ -72,7 +72,7 @@ interface CodeLabPageProps {
   onLoadProgram: (p: Program, sampleIndex: number, patternIndex?: number, autoplay?: boolean) => void
   onSetRows: (r: number) => void
   onSaveDraft: () => void
-  onSaveProject: (name: string) => void
+  onSaveProject: (name: string, overwriteIndex?: number) => { ok: boolean; error?: string }
   focusMode: boolean
   onToggleFocus: () => void
   reviewStep: number
@@ -123,6 +123,8 @@ export function CodeLabPage({
   const [helperError, setHelperError] = useState('')
   const [saveDialog, setSaveDialog] = useState(false)
   const [projectTitle, setProjectTitle] = useState('')
+  const [overwriteIdx, setOverwriteIdx] = useState<string>('')
+  const [saveError, setSaveError] = useState('')
 
   useEffect(() => {
     learning.write('split', String(split))
@@ -496,6 +498,9 @@ export function CodeLabPage({
                 aria-label="Save copy"
                 onClick={() => {
                   setProjectTitle((program.name || files[language]).slice(0, 60))
+                  const existing = program.name ? learning.state.projects.findIndex(p => p.name === program.name) : -1
+                  setOverwriteIdx(existing >= 0 ? String(existing) : '')
+                  setSaveError('')
                   setSaveDialog(true)
                 }}
               >
@@ -797,12 +802,25 @@ export function CodeLabPage({
           onSubmit={e => {
             e.preventDefault()
             if (!projectTitle.trim()) return
-            onSaveProject(projectTitle.trim())
+            const idx = overwriteIdx !== '' ? Number(overwriteIdx) : undefined
+            const res = onSaveProject(projectTitle.trim(), idx)
+            if (!res.ok) {
+              setSaveError(res.error || 'Could not save program.')
+              return
+            }
             setSaveDialog(false)
-            setHint('Saved copy "' + projectTitle.trim() + '" to My Work.')
+            setHint(
+              learning.address
+                ? `Saved "${projectTitle.trim()}" (${learning.state.projects.length}/20) · Syncing to Firestore`
+                : `Saved "${projectTitle.trim()}" (${learning.state.projects.length}/20) on this device`
+            )
           }}
           className="cl-dialog-form"
         >
+          <p>
+            {learning.state.projects.length} / 20 programs used
+            {learning.address ? ' · Synced with Firebase Firestore.' : ' · Sign in to sync across devices.'}
+          </p>
           <label className="cl-field-label" htmlFor="save-proj-name">Program title</label>
           <input
             id="save-proj-name"
@@ -810,8 +828,34 @@ export function CodeLabPage({
             maxLength={60}
             autoFocus
             value={projectTitle}
-            onChange={e => setProjectTitle(e.target.value)}
+            onChange={e => { setProjectTitle(e.target.value); setSaveError('') }}
           />
+          {learning.state.projects.length > 0 && (
+            <>
+              <label className="cl-field-label" htmlFor="save-overwrite-select">Save mode</label>
+              <select
+                id="save-overwrite-select"
+                className="cl-select"
+                value={overwriteIdx}
+                onChange={e => {
+                  setOverwriteIdx(e.target.value)
+                  setSaveError('')
+                  if (e.target.value !== '') {
+                    const p = learning.state.projects[Number(e.target.value)]
+                    if (p) setProjectTitle(p.name)
+                  }
+                }}
+              >
+                <option value="">Save as new program ({learning.state.projects.length}/20)</option>
+                {learning.state.projects.map((p, idx) => (
+                  <option key={idx} value={String(idx)}>
+                    Overwrite: {p.name} ({labels[p.language]})
+                  </option>
+                ))}
+              </select>
+            </>
+          )}
+          {saveError && <p className="cl-text-error">{saveError}</p>}
           <div className="cl-dialog-actions">
             <Button type="button" variant="secondary" onClick={() => setSaveDialog(false)}>Cancel</Button>
             <Button type="submit" variant="primary" disabled={!projectTitle.trim() || !program.source.trim()}>

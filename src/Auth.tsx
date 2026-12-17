@@ -103,26 +103,51 @@ export default function Auth({ mode }: { mode: Mode }) {
   return (
     <main className="access">
       <section className="accessForm">
-        <a className="accessBrand" href="#/welcome">
+        <a
+          className="accessBrand"
+          href="#/welcome"
+          onClick={e => {
+            e.preventDefault()
+            navigateTo('/welcome')
+          }}
+        >
           <BrandMark size={26} />
           <span>CodeLens</span>
         </a>
         <div className="accessBody">
-          <a className="backLink" href={forgot ? '#/login' : '#/home'}>
+          <a
+            className="backLink"
+            href={forgot ? '#/login' : '#/home'}
+            onClick={e => {
+              e.preventDefault()
+              navigateTo(forgot ? '/login' : '/home')
+            }}
+          >
             <ArrowLeft size={15} />
             {forgot ? 'Back to login' : 'Back to workspace'}
           </a>
           {sent ? (
-            <div role="status">
+            <div role="status" className="cl-sent-box">
               <MailCheck size={32} />
               <h1>Check your inbox.</h1>
               <p>
                 If an account exists for <strong>{email}</strong>, you’ll receive a password reset link. Check your spam folder too.
               </p>
-              <a href="#/login">Return to login</a>
-              <button type="button" className="cl-btn cl-btn-secondary" onClick={() => confirm(false)}>
-                Use another email
-              </button>
+              <div className="cl-sent-actions">
+                <a
+                  href="#/login"
+                  className="cl-btn cl-btn-primary cl-btn-md"
+                  onClick={e => {
+                    e.preventDefault()
+                    navigateTo('/login')
+                  }}
+                >
+                  Return to login
+                </a>
+                <button type="button" className="cl-btn cl-btn-secondary cl-btn-md" onClick={() => confirm(false)}>
+                  Use another email
+                </button>
+              </div>
             </div>
           ) : (
             <>
@@ -160,7 +185,17 @@ export default function Auth({ mode }: { mode: Mode }) {
                     <>
                       <div className="accessRow">
                         <label htmlFor="password">Password</label>
-                        {!signup && <a href="#/forgot-password">Forgot password?</a>}
+                        {!signup && (
+                          <a
+                            href="#/forgot-password"
+                            onClick={e => {
+                              e.preventDefault()
+                              navigateTo('/forgot-password')
+                            }}
+                          >
+                            Forgot password?
+                          </a>
+                        )}
                       </div>
                       <div className="passField">
                         <input
@@ -219,13 +254,29 @@ export default function Auth({ mode }: { mode: Mode }) {
               </form>
               {!forgot && (
                 <p className="switchPage">
-                  {signup ? 'Already have an account?' : 'New to CodeLens?'} <a href={signup ? '#/login' : '#/signup'}>{signup ? 'Log in' : 'Sign up'}</a>
+                  {signup ? 'Already have an account?' : 'New to CodeLens?'}{' '}
+                  <a
+                    href={signup ? '#/login' : '#/signup'}
+                    onClick={e => {
+                      e.preventDefault()
+                      navigateTo(signup ? '/login' : '/signup')
+                    }}
+                  >
+                    {signup ? 'Log in' : 'Sign up'}
+                  </a>
                 </p>
               )}
             </>
           )}
         </div>
-        <a className="guestEntry" href="#/lab/syntax">
+        <a
+          className="guestEntry"
+          href="#/lab/syntax"
+          onClick={e => {
+            e.preventDefault()
+            navigateTo('/lab/syntax')
+          }}
+        >
           Continue as guest <ArrowRight size={15} />
         </a>
       </section>

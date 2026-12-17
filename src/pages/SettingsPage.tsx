@@ -118,10 +118,16 @@ export function SettingsPage({
           ) : (
             <div className="cl-work-actions">
               <Button variant="primary" onClick={() => navigateTo('/login')}>
-                <LogIn size={15} /> Log in or Sign up
+                <LogIn size={15} /> Log in
+              </Button>
+              <Button variant="secondary" onClick={() => navigateTo('/signup')}>
+                Sign up
+              </Button>
+              <Button variant="ghost" onClick={() => navigateTo('/forgot-password')}>
+                Forgot password?
               </Button>
               <Button variant="secondary" onClick={() => navigateTo('/work')}>
-                <Cloud size={15} /> Manage backups in My Work
+                <Cloud size={15} /> Backups in My Work
               </Button>
             </div>
           )}

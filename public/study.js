@@ -28,7 +28,7 @@ function validateState(s){
      typeof p.input==='string'&&p.input.length<=4096&&['python','java','c','cpp'].includes(p.language)&&Number.isSafeInteger(p.time)))
    throw Error('Invalid learning data or project limits exceeded.')
  s.rooms??=[]
- if(!Array.isArray(s.rooms)||s.rooms.length>60||s.rooms.some(x=>typeof x!=='string'||!/^[a-f0-9]{32}$/.test(x)))throw Error('Invalid classroom links')
+ if(!Array.isArray(s.rooms)||s.rooms.length>500||s.rooms.some(x=>typeof x!=='string'||!/^[a-f0-9]{32}$/.test(x)))throw Error('Invalid classroom links')
  for(const p of s.projects){
   const ext={python:'py',java:'java',c:'h',cpp:'hpp'}[p.language]
   if(p.files&&(!(typeof p.files==='object')||Array.isArray(p.files)||Object.keys(p.files).length>6||Object.entries(p.files).some(([k,v])=>!/^[a-zA-Z][a-zA-Z0-9_]{0,38}\.[a-z]+$/.test(k)||/^main\./i.test(k)||k.split('.')[1]!==ext||typeof v!=='string'||v.length>16000)))throw Error('Invalid helper files')
