@@ -384,7 +384,7 @@ function LessonWorkspace({
   }
 
   function startTrace(mode: 'run' | 'trace' = 'trace', onFinish?: (r: Recording) => void) {
-    if (engine === 'runtime' && !allowSend(mode === 'trace')) return
+    if (engine === 'server' && !allowSend(mode === 'trace')) return
     t.run(program, mode, onFinish)
   }
 
@@ -606,7 +606,7 @@ function LessonWorkspace({
               <Stage
                 source={program.source}
                 walk={() => onOpenInLab(program, lessonId)}
-                native={engine !== 'model'}
+                native={engine === 'server'}
                 activeLine={lines[(t.s?.sourceLine || 0) - 1] || ''}
                 t={t}
                 pattern={false}

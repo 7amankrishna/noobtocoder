@@ -63,7 +63,7 @@ function Functions({lang,open,close}:{lang:Lang;open:Props['open'];close:()=>voi
  const program={language:l,source,input:''}
  async function run(){
   clear();const c=job.current=new AbortController()
-  try{const r=await submit(program,'run','teaching',c.signal,result);if(!c.signal.aborted)result(r.error||r.output)}catch(e){if(!c.signal.aborted)result(String(e))}
+  try{const r=await submit(program,'run','teacher',c.signal,result);if(!c.signal.aborted)result(r.error||r.output)}catch(e){if(!c.signal.aborted)result(String(e))}
  }
  return <><header><b>Function Explorer</b><button onClick={()=>{clear();close()}}>Close</button></header><section>
  <aside><select aria-label="Function language" value={l} onChange={e=>{clear();set(e.target.value as Lang)}}>{languages.map(v=><option key={v} value={v}>{labels[v]}</option>)}</select>

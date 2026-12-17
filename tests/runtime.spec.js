@@ -11,7 +11,7 @@ test('real runtime suite',async({page})=>{
  const errors=[]
  page.on('pageerror',e=>errors.push(e.message))
  await page.goto(url)
- await expect(page.getByLabel('Execution engine')).toHaveValue('runtime')
+ await expect(page.getByLabel('Mode')).toHaveValue('teacher')
  for(const [language,title,source,stdin,want] of samples){
   if(language==='java')continue
   await page.getByLabel('Language',{exact:true}).selectOption(language)

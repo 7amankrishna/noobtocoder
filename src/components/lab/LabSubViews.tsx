@@ -62,7 +62,7 @@ export function FunctionExplorerView({
     setBusy(true)
     const c = (job.current = new AbortController())
     try {
-      const r = await submit(program, 'run', 'teaching', c.signal, setOut)
+      const r = await submit(program, 'run', 'teacher', c.signal, setOut)
       if (!c.signal.aborted) setOut(r.error || r.output)
     } catch (e) {
       if (!c.signal.aborted) setOut(String(e))
