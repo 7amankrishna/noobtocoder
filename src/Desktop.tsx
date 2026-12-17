@@ -19,7 +19,7 @@ export function Desktop({page,go,studio,settings,lang,open,graph,save,lesson}:Pr
  ['Practice problems',Target,()=>studio(1),undefined,'Practice'],['Saved programs',Folder,()=>studio(2)],['Compare languages',GitCompare,()=>setCompare(true)],['Function Explorer',FunctionSquare,()=>explorer.current?.showModal()],
  ['Roadmaps',Route,()=>studio(0),undefined,'Learning'],['Loop walkthrough',SquareTerminal,()=>open({language:'python',source:loop,input:''})],["Data structures",Network,()=>structures.current?.showModal()],["Dijkstra lab",Network,graph],['Tutor',MessageCircle,()=>studio(4)],
  ['Classes',School,()=>studio(6),undefined,'Classroom'],['Assignments & grades',ClipboardList,()=>{go('home');setTimeout(()=>document.getElementById('agenda')?.scrollIntoView({block:'center'}),80)}],
- ['Settings',Settings,settings,undefined,'Account'],['Profile',UserRound,()=>go('profile'),'profile'],[learning.address||'Guest account',GraduationCap,()=>studio(5)]]
+ ['Settings',Settings,settings,undefined,'Account'],['Profile',UserRound,()=>go('profile'),'profile'],[learning.address||'Log in to sync',GraduationCap,()=>learning.address?studio(5):(location.hash='/login')]]
  const choices=commands.concat(topics.map((name,i)=>[labels[lang]+' / '+name,BookOpen,()=>lesson(i)] as typeof commands[number])).filter(([name])=>name.toLowerCase().includes(query.toLowerCase()))
  function show(){search('');palette.current?.showModal()}
  function choose(fn:()=>void){palette.current?.close();fn()}

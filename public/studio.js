@@ -187,43 +187,27 @@
    for(const key of Object.keys(fresh()))s[key]=data[key]
    refreshCompletion();notify('Workspace restored.');update()
   })
-  if(window.firebaseClient && !learning.address){
-   desk.insertAdjacentHTML('beforeend','<div id="authBox">Checking Firebase configuration…</div>')
-   const box=$('authBox')
-   window.firebaseClient().then(f=>{
-    if(!box.isConnected)return
-    if(!f.configured){
-     box.textContent='Guest mode · Firebase is not connected yet. Use Export workspace to back up progress and projects.'
-     return
-    }
-    box.innerHTML='<h3>Firebase account</h3><p>Guest progress stays separate. Export it before signing in to transfer it. Your session lasts until you reload or sign out.</p><div class="row"><input id="mail" aria-label="Email" placeholder="Email" type="email" required autocomplete="email"><input aria-label="Password" placeholder="Password" id="secret" type="password" autocomplete="current-password"><button id="signin">Sign in</button><button id="signup">Create account</button><button id="resetPassword">Reset password</button></div>'
-    box.innerHTML+= '<button id="reveal" aria-pressed="false">Show password</button><p>For a new account, use at least six characters. Your class may require a stronger password.</p>'
-    $('reveal').onclick=()=>{
-     const show=$('secret').type==='password'
-     $('secret').type=show?'text':'password'
-     $('reveal').setAttribute('aria-pressed',String(show))
-     $('reveal').textContent=show?'Hide password':'Show password'
-    }
-    if(f.googleEnabled)box.insertAdjacentHTML('beforeend','<button id="google">Continue with Google</button>')
-    desk.prepend(box)
-    for(const action of ['signin','signup','resetPassword','google']){
-     const button=$(action)
-     if(!button)continue
-     button.onclick=guard(async()=>{
-     let email=$('mail').value.trim()
-     if(action==='google')email=await f.googleLogin()
-     else{
-      if(!$('mail').validity.valid)return notify('Enter a valid email address.')
-      if(action==='resetPassword'){await f.reset(email);notify('Check your email for reset instructions.');return}
-      if(!$('secret').value||action==='signup'&&$('secret').value.length<6)return notify('Enter your password. New accounts require at least six characters.')
-      await f.login(email,$('secret').value,action==='signup')
-     }
-     try{learning.enter(email,await f.loadProfile()||fresh())}catch(e){await f.logout();throw e}
-     cloud={load:async()=>await f.loadProfile()||fresh(),save:f.saveProfile,logout:f.logout}
-     switchWorkspace();notify('Signed in. Save progress and project copies here before leaving.')
-     })
-    }
-   }).catch(()=>box.textContent='Could not load Firebase. Guest work is still available.')
+  if(window.firebaseClient&&!learning.address){
+   const box=document.createElement('section')
+   box.id='authBox'
+   box.innerHTML='<div><h3>Keep your progress</h3><p>Sync lessons, challenges and saved projects across devices.</p></div><div class="row"><button id="signin">Log in</button><button id="signup">Sign up</button><button id="resetPassword">Forgot password?</button></div>'
+   desk.prepend(box)
+   for(const [id,page] of [['signin','login'],['signup','signup'],['resetPassword','forgot-password']]){
+    $(id).onclick=()=>{modal.close();location.hash='/'+page}
+   }
+   return
+  }
+  if(window.firebaseClient&&learning.address){
+   desk.insertAdjacentHTML('afterbegin','<h3>Cloud sync</h3><p>Lessons, practice results and saved projects sync automatically. Save editor drafts in Projects before leaving.</p><div class="row"><button id="upload" class="accent">Save to cloud</button><button id="reloadCloud">Reload cloud copy</button><button id="logout">Sign out</button></div>')
+   $('upload').onclick=guard(async()=>{notify('Saving…');await window.accountSync.flush();notify('Cloud save confirmed.')})
+   $('reloadCloud').onclick=guard(async()=>{
+    if(!confirm('Replace unsynced progress and session drafts with the cloud copy?'))return
+    await window.accountSync.reload();location.reload()
+   })
+   $('logout').onclick=guard(async()=>{
+    if(!confirm('Sign out? Unsaved editor drafts will be cleared.'))return
+    await window.accountSync.logout();location.replace('#/welcome');location.reload()
+   })
    return
   }
   if(!window.firebaseClient&&(!settings?.url||!settings.key)){

@@ -1,3 +1,4 @@
+import {AccountLink} from './Auth'
 import {useState,useEffect} from 'react'
 import {Braces,House,BookOpen,SquareTerminal,School,UserRound,ArrowRight,ChevronRight,FolderOpen,Route,Settings,CheckCircle2,Circle,ClipboardList,MessageSquareText,Moon,Sun,GraduationCap} from 'lucide-react'
 import {labels,languages,learning,type Lang} from './model'
@@ -98,7 +99,7 @@ export default function Mobile({page,lang,go,studio,lesson,settings,dark,theme}:
  const preferences=<><h2>Workspace</h2><div className="options">{['Student','Teacher'].map((r,i)=><button key={r} aria-pressed={teacher===!!i} onClick={()=>{setRole(!!i);learning.write('role',r.toLowerCase())}}>{r}</button>)}</div>
  <h2>Learning language</h2><div className="options">{languages.map(x=><button key={x} aria-pressed={l===x} onClick={()=>{choose(x);learning.write('v2-lang',x)}}>{labels[x]}</button>)}</div></>
  return <main className={'mobilePage '+(intro?'landing':profile?'preferences':'agendaPage')}>
- <div className="mobileHead"><span className="wordmark"><img src="/mark.svg" alt=""/>CodeLens</span><button onClick={theme} aria-label="Change theme">{dark?<Sun/>:<Moon/>}</button></div>
+ <div className="mobileHead"><span className="wordmark"><img src="/mark.svg" alt=""/>CodeLens</span><AccountLink mobile/><button onClick={theme} aria-label="Change theme">{dark?<Sun/>:<Moon/>}</button></div>
  {intro?<div className="intro">{!step?<><h1>Understand code.<br/><em>Not just syntax.</em></h1><p>Follow each instruction, watch values change and see how your program gets its answer.</p>
  <div className="onboarding desktopOnly"><small>Python · Step {position} / 3</small>
  <pre>{['value = 4','value += '+amount,'print(value)'].map((line,i)=><code key={i} aria-current={position===i+1?'step':undefined}>{i+1}     {line}</code>)}</pre>
@@ -107,11 +108,11 @@ export default function Mobile({page,lang,go,studio,lesson,settings,dark,theme}:
  <button onClick={()=>seek(position%3+1)}>{position===3?'Replay':'Next'}</button></div></div>
  <div className="formula">{['Input','Logic','Output'].map((k,j)=><div key={k}><small>{k}</small>{j===1?<button aria-label="Change the amount added" onClick={()=>add(amount%9+1)}>+ {amount}</button>:<b>{j===0?4:4+amount}</b>}</div>)}</div><small>Change the middle value to try another sum.</small>
  <button className="solid" onClick={()=>advance(1)}>Get started <ArrowRight/></button>
- <button onClick={()=>studio(5)}>Sign in or restore progress</button><button className="desktopOnly" onClick={()=>go('lab')}>Explore as guest <ArrowRight/></button><button onClick={()=>studio(0)}>My learning</button></>:<><h1>Make it your own.</h1>{preferences}<p>You can change these preferences in Profile. Class permissions depend on who created the class.</p><button className="solid" onClick={()=>go('home')}>Continue <ArrowRight/></button></>}</div>:
+ <button onClick={()=>learning.address?studio(5):(location.hash='/login')}>{learning.address?'Cloud save & account':'Log in to sync progress'}</button><button className="desktopOnly" onClick={()=>go('lab')}>Explore as guest <ArrowRight/></button><button onClick={()=>studio(0)}>My learning</button></>:<><h1>Make it your own.</h1>{preferences}<p>You can change these preferences in Profile. Class permissions depend on who created the class.</p><button className="solid" onClick={()=>go('home')}>Continue <ArrowRight/></button></>}</div>:
  profile?<><div className="personal"><h1>Profile & settings</h1><p>{learning.address||'Guest · This browser'}</p>
  <button className="entry" onClick={()=>studio(5)}><UserRound/>{learning.address?'Cloud save & account':'Account & backups'}<ChevronRight/></button>
- {preferences}
- <button className="entry desktopOnly" onClick={()=>go('welcome')}><House/>Welcome & setup<ChevronRight/></button></div><div className="progressList"><h2>Lesson progress</h2>
+ {!learning.address&&<a className="profileLogin" href="#/login">Log in to sync your progress</a>}{preferences}
+ <button className="entry desktopOnly"  onClick={()=>go('welcome')}><House/>Welcome & setup<ChevronRight/></button></div><div className="progressList"><h2>Lesson progress</h2>
  {languages.map(x=>{
  const count=topics.filter((_,i)=>learning.read('master:'+x+':'+i)==='yes').length
  return <button key={x} className="entry" onClick={()=>lesson(x,lastLesson(x))}><BookOpen/><span>{labels[x]} · {count} / {topics.length}<small>{topics[lastLesson(x)]}</small></span><ChevronRight/></button>

@@ -1,0 +1,87 @@
+import {useEffect,useState} from 'react'
+import {ArrowLeft,ArrowRight,Check,Cloud,Eye,EyeOff,MailCheck} from 'lucide-react'
+import {authenticate,enabled,hasGuestWork,useSyncStatus} from './session'
+import {learning} from './model'
+import './auth.css'
+
+const titles={login:'Welcome back.',signup:'Create your account.','forgot-password':'Reset your password.'}
+type Mode=keyof typeof titles
+export function authPage(){
+ const key=location.hash.slice(2)
+ return Object.hasOwn(titles,key)?key as Mode:null
+}
+function humanError(e:unknown){
+ const code=(e as {code?:string})?.code||''
+ if(/invalid-credential|user-not-found|wrong-password/.test(code))return 'We couldn’t sign you in. Check your email and password or reset your password.'
+ if(code==='auth/email-already-in-use')return 'This email is already registered. Log in or reset your password.'
+ if(code==='auth/invalid-email')return 'Enter a valid email address.'
+ if(/weak-password|password-does-not-meet-requirements/.test(code))return 'Try a stronger password with mixed letters, numbers and a symbol.'
+ if(code==='auth/too-many-requests')return 'Too many attempts. Please wait before trying again.'
+ if(/popup/.test(code))return 'Google sign-in didn’t finish. Allow pop-ups and try again.'
+ if(e instanceof Error&&/^(Combined projects|Account created|Workspace too large)/.test(e.message))return e.message
+ return 'We couldn’t reach your account. Check your connection and try again.'
+}
+export function AccountLink({mobile=false}:{mobile?:boolean}){
+ const state=useSyncStatus()
+ if(learning.address)return <button className="syncLink" title={learning.address+' · Manage account'} onClick={()=>document.dispatchEvent(new Event('account-open'))}><Cloud/>{state}</button>
+ return <div className={'authLinks '+(mobile?'handheld':'')}><a href="#/login">Log in</a><a href="#/signup">Sign up</a></div>
+}
+export default function Auth({mode}:{mode:Mode}){
+ const signup=mode==='signup',forgot=mode==='forgot-password'
+ const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[repeat,setRepeat]=useState('')
+ const [show,reveal]=useState(false),[carry,copy]=useState(false),[busy,wait]=useState(false),[sent,confirm]=useState(false),[error,fail]=useState('')
+ useEffect(()=>{document.title=titles[mode]+' · CodeLens';window.scrollTo(0,0)},[mode])
+ const guest=hasGuestWork()
+ async function submit(google=false){
+  if(busy||!enabled)return
+  fail('')
+  if(!google&&signup&&password!==repeat){fail('Passwords don’t match. Please re-enter them.');return}
+  wait(true)
+  try{
+   if(forgot){
+    const f=await import('./firebase')
+    try{await f.reset(email.trim())}catch(e){if((e as {code?:string}).code!=='auth/user-not-found')throw e}
+    confirm(true)
+   }else{
+    await authenticate(google?'google':signup?'signup':'login',email.trim(),password,carry)
+    location.replace('#/home')
+   }
+  }catch(e){fail(humanError(e))}finally{wait(false)}
+ }
+ return <main className="access">
+ <section className="accessForm">
+ <a className="accessBrand" href="#/welcome"><img src="/mark.svg" alt=""/>CodeLens</a>
+ <div className="accessBody">
+ <a className="backLink" href={forgot?'#/login':'#/home'}><ArrowLeft/>{forgot?'Back to login':'Back to workspace'}</a>
+ {sent?<div role="status"><MailCheck size={32}/><h1>Check your inbox.</h1><p>If an account exists for <strong>{email}</strong>, you’ll receive a password reset link. Check your spam folder too.</p><a href="#/login">Return to login</a><button onClick={()=>confirm(false)}>Use another email</button></div>:<>
+ <h1>{titles[mode]}</h1>
+ <p>{forgot?'Enter your account email and we’ll send you a reset link.':signup?'Save lessons, practice results and projects across your devices.':'Log in to continue your lessons and open your saved projects.'}</p>
+ {!enabled&&<p className="accessNotice" role="status">Cloud accounts are unavailable on this build. You can keep learning on this device as a guest.</p>}
+ <form onSubmit={e=>{e.preventDefault();submit()}}>
+ <fieldset disabled={busy||!enabled}>
+ <label htmlFor="email">Email address</label>
+ <input autoComplete="email" type="email" required id="email" value={email} placeholder="you@example.com" onChange={e=>setEmail(e.target.value)}/>
+ {!forgot&&<>
+ <div className="accessRow"><label htmlFor="password">Password</label>{!signup&&<a href="#/forgot-password">Forgot password?</a>}</div>
+ <div className="passField"><input id="password" required autoComplete={signup?'new-password':'current-password'} minLength={signup?8:1} type={show?'text':'password'} value={password} onChange={e=>setPassword(e.target.value)}/><button type="button" aria-label={show?'Hide password':'Show password'} onClick={()=>reveal(!show)}>{show?<EyeOff/>:<Eye/>}</button></div>
+ {signup&&<><small>Use at least 8 characters.</small><label htmlFor="repeat">Confirm password</label><input id="repeat" required type={show?'text':'password'} autoComplete="new-password" value={repeat} onChange={e=>setRepeat(e.target.value)}/></>}
+ {guest&&<label className="carry"><input type="checkbox" checked={carry} onChange={e=>copy(e.target.checked)}/>Copy this device’s guest progress and saved projects into my account.</label>}
+ </>}
+ {error&&<p className="accessError" role="alert">{error}</p>}
+ <button className="accessSubmit">{busy?'Please wait…':forgot?'Send reset link':signup?'Create account':'Log in'}<ArrowRight/></button>
+ {!forgot&&enabled&&import.meta.env.VITE_FIREBASE_GOOGLE==='1'&&import.meta.env.VITE_FIREBASE_EMULATOR!=='1'&&<button className="googleAccess" type="button" onClick={()=>submit(true)}>Continue with Google</button>}
+ </fieldset></form>
+ {!forgot&&<p className="switchPage">{signup?'Already have an account?':'New to CodeLens?'} <a href={signup?'#/login':'#/signup'}>{signup?'Log in':'Sign up'}</a></p>}
+ </>}
+ </div>
+ <a className="guestEntry" href="#/syntax/python">Continue as guest <ArrowRight/></a>
+ </section>
+ <aside className="accessAside" aria-label="Learning preview">
+ <div><small>PYTHON   /   LOOP WALKTHROUGH</small>
+ <h2>Follow the code,<br/><em>one step at a time.</em></h2>
+ <div className="accessCode"><code>numbers = [2, 4, 6, 8]</code><code>total = 0</code><code>for n in numbers:</code><code>    total += n</code></div>
+ <div className="accessTrace">{[2,4,6,8].map((n,i)=><span key={n} className={i===1?'current':''}>{n}</span>)}<ArrowRight/> <b>total = 6</b></div>
+ <p><Check/>Iteration 2 of 4 · Add 4 to the previous total of 2.</p>
+ </div></aside>
+ </main>
+}

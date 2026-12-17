@@ -13,9 +13,11 @@ export interface Step {
 }
 export interface Program{files?:Record<string,string>;source:string;language:Lang;input:string;name?:string}
 export interface Recording{notice?:string;diagnostics?:string;events:Step[];output:string;error:string}
+type WorkspaceData={rooms:string[];mastery:string[];completed:number[];solved:number[];attempts:Record<string,number>;projects:Program[];goal:string}
 declare global {
  interface Window {
-  catalog:{lesson:(l:Lang,i:number,p?:number,n?:number)=>string;lessons:string[][];patterns:string[];learning:{state:{rooms:string[]};commit:()=>void;read:(k:string)=>string|null;write:(k:string,v:string)=>void;dirty:boolean;address:string;warning:string}}
+  accountSync:{flush:()=>Promise<void>;reload:()=>Promise<void>;logout:()=>Promise<void>}
+  catalog:{fresh:()=>WorkspaceData;validateState:(x:unknown)=>WorkspaceData;lesson:(l:Lang,i:number,p?:number,n?:number)=>string;lessons:string[][];patterns:string[];learning:{state:WorkspaceData;enter:(email:string,s:WorkspaceData)=>void;leave:()=>void;saved:()=>void;commit:()=>void;read:(k:string)=>string|null;write:(k:string,v:string)=>void;dirty:boolean;address:string;warning:string}}
   firebaseClient:()=>Promise<typeof import('./firebase')>
   studioView:(id:number,p:Program,step:number)=>void
   lab:{draft:(p:Program,step?:number)=>void;lessonAt:(l:Lang,i:number)=>void;pause:()=>void;open:(p:Program)=>void;learn:(i:number)=>void;reset:()=>void}

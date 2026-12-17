@@ -17,6 +17,8 @@ import './atelier.css'
 import './desktop.css'
 import {Desktop,loop} from './Desktop'
 import './workspace.css'
+import Auth,{authPage,AccountLink} from './Auth'
+import {restore} from './session'
 const Roadmap=lazy(()=>import('./Roadmap'))
 const Classroom=lazy(()=>import('./Classroom'))
 window.firebaseClient=()=>import('./firebase')
@@ -161,6 +163,7 @@ function App(){
  useEffect(()=>{
   if(!hub&&!course&&!real&&p.source===example(l,11)){t.run(p,'preview');paused(true)}
   const pop=()=>{
+   if(authPage()){close();settings.current?.close();return}
    const next=currentPage()
    close();settings.current?.close()
    if(next==='home'||next==='profile'||next==='welcome'){setPage(next);t.pause();expand(false);return}
@@ -213,6 +216,11 @@ function App(){
    if(entry){t.pause();setReviewCursor.current=entry.step}
   })
  },[walkthrough])
+ useEffect(()=>{
+  function account(){openStudio(5)}
+  document.addEventListener('account-open',account)
+  return ()=>document.removeEventListener('account-open',account)
+ })
  const previewLabel=preview&&t.s?.eventType==='output'&&!t.playing?'Example paused':''
  return <div className={'shell '+(expanded?'focus ':'')+(course?'course ':'')} style={{'--split':split+'%','--size':font+'px'} as CSSProperties}>
  {!expanded&&page!=='welcome'&&<Dock page={page} go={go} studio={openStudio}/>}
@@ -225,7 +233,7 @@ function App(){
  <button aria-current={page==='lab'?'page':undefined} onClick={()=>go('lab')}><Braces/>Syntax in Action</button>
  <button onClick={()=>openStudio(6)}><School/>Classes</button>
  </nav>
- <div className="account"><button title="Theme" aria-label="Toggle theme" onClick={changeTheme}>{dark?<Sun/>:<Moon/>}</button>
+ <div className="account"><AccountLink/><button title="Theme" aria-label="Toggle theme" onClick={changeTheme}>{dark?<Sun/>:<Moon/>}</button>
  <button aria-label="Settings and syntax guide" onClick={()=>settings.current?.showModal()}><SlidersHorizontal/></button>
  <button className="desktopOnly" title="Profile" aria-current={page==='profile'?'page':undefined} aria-label="Profile" onClick={()=>go('profile')}><UserRound/></button>
  <button onClick={()=>openStudio(0)}><GraduationCap/> My learning{learning.dirty?' •':''}</button></div></header>}
@@ -291,5 +299,27 @@ function App(){
  {!course&&learning.read('previous:'+l)&&<button style={{float:'none'}} onClick={()=>{const old=learning.read('previous:'+l)!;settings.current?.close();navigate(false,l,0,{language:l,source:old,files:JSON.parse(learning.read('previous:'+l+':files')||'{}'),input:learning.read('previous:'+l+':input')||''})}}>Restore previous playground draft</button>}
  <a href="/classic.html">Open classic workspace</a></dialog></div>
 }
-createRoot(document.getElementById('root')!).render(<App/>)
+function Root(){
+ const [mode,page]=useState(authPage)
+ const [stage,setStage]=useState<'loading'|'ready'|'error'>('loading')
+ function init(){
+  setStage('loading')
+  restore().then(()=>setStage('ready')).catch(()=>setStage('error'))
+ }
+ useEffect(()=>{
+  init()
+  const change=()=>page(authPage())
+  window.addEventListener('hashchange',change)
+  return ()=>window.removeEventListener('hashchange',change)
+ },[])
+ useEffect(()=>{
+  if(stage==='ready'&&mode&&learning.address)location.replace('#/home')
+  if(mode)document.documentElement.dataset.theme=learning.read('theme')==='night'?'night':'day'
+ },[stage,mode])
+ if(stage==='error')return <main className="accessBody"><h1>Progress unavailable</h1><p>We couldn’t load your cloud workspace. Check your connection and try again.</p><button onClick={init}>Try again</button><button onClick={async()=>{await window.accountSync.logout();location.reload()}}>Continue as guest</button></main>
+ if(stage==='loading')return <p role="status" className="accessBody">Opening CodeLens…</p>
+ if(mode&&!learning.address)return <Auth key={mode} mode={mode}/>
+ return <App/>
+}
+createRoot(document.getElementById('root')!).render(<Root/>)
 

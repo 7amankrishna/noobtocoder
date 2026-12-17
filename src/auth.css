@@ -1,0 +1,59 @@
+.authLinks,.authLinks a,.accessBrand,.accessRow,.guestEntry,.backLink,.accessTrace,.accessAside p,.access .carry{display:flex;align-items:center;gap:10px}
+.authLinks a,.access a{text-decoration:none;color:var(--green);font-weight:600}
+.authLinks{padding-right:10px;margin-right:6px;border-right:1px solid var(--edge);font-size:13px}
+.authLinks a{min-height:34px;padding:0 8px}
+.authLinks a:last-child{border:1px solid var(--edge);border-radius:6px}
+.authLinks a:hover,.access a:hover{text-decoration:underline}
+.access{min-height:100dvh;display:grid;grid-template-columns:1.06fr 1fr;background:var(--paper);font:15px/1.5 Geist,sans-serif}
+.accessForm{padding:30px clamp(24px,5vw,96px);display:flex;flex-direction:column;gap:36px;min-width:0}
+.access .accessBrand{font:29px 'Instrument Serif',serif;color:var(--ink);width:max-content}
+.accessBrand img{width:30px}
+.accessBody{width:min(100%,410px);margin:auto;overflow-wrap:anywhere}
+.access h1,.access h2{font:400 clamp(38px,3.6vw,54px)/1.08 'Instrument Serif',serif;margin:20px 0 10px;letter-spacing:-.02em}
+.access p{margin:0 0 22px;color:var(--soft)}
+.access fieldset{margin:0;padding:0;border:0;min-width:0}
+.access label,.accessRow,.backLink,.guestEntry,.access .switchPage{font-size:14px}
+.access label{display:block;font-weight:550}
+.access fieldset>label,.accessRow{margin:16px 0 6px}
+.accessRow{justify-content:space-between}
+.access input:not([type=checkbox]){width:100%;height:45px;padding:10px 13px;color:var(--ink);background:var(--paper);border:1px solid var(--edge);border-radius:7px}
+.access input:focus{outline:2px solid var(--green);outline-offset:1px}
+.access .carry{align-items:flex-start;font-weight:400}
+.carry input{accent-color:var(--green);flex:none;width:16px;height:16px}
+.passField{position:relative}
+.access .passField input{padding-right:48px}
+.passField button{position:absolute;right:1px;top:1px;height:43px;width:44px;color:var(--soft)}
+.access small{display:block;color:var(--soft);margin-top:6px}
+.access :is(.accessSubmit,.googleAccess){width:100%;margin:20px 0 0;height:46px;border:1px solid var(--edge)}
+.access .accessSubmit,.access .accessSubmit:hover:not(:disabled){background:var(--green);color:var(--paper)}
+.access .switchPage{text-align:center;margin:20px 0 0}
+.access .accessError,.access .accessNotice{padding:12px;margin:12px 0 0;border-left:3px solid #B74942;background:var(--bg);color:var(--ink);font-size:14px}
+.access .accessNotice{border-color:#B49A65}
+.accessAside{background:#183D32;color:#F3F1EB;display:grid;place-items:center;padding:5vw}
+[data-theme=night] .accessAside{background:#141C18}
+.accessAside>div{width:min(100%,450px)}
+.accessAside small,.accessAside em,.accessAside p{color:#A9C9AC}
+.accessAside small{font:12px var(--mono);letter-spacing:1px}
+.accessAside p{font-size:13px}
+.accessCode{padding:18px 0;margin:38px 0 24px;border-block:1px solid #A9C9AC55;counter-reset:line}
+.accessCode code{white-space:pre;display:block;font:14px/2.3 var(--mono);padding-left:12px}
+.accessCode code:before{counter-increment:line;content:counter(line);margin-right:22px;color:#A4B0A6}
+.accessCode code:last-child{box-shadow:inset 3px 0 #B49A65;background:#B49A651A}
+.accessTrace{font:15px var(--mono);margin-bottom:20px}
+.accessTrace span{display:grid;place-items:center;border:1px solid #A9C9AC;border-radius:6px;width:44px;height:44px}
+.accessTrace .current{background:#B49A65;border-color:#B49A65;color:#141C18}
+.accessTrace b{margin-left:auto}
+@media(max-width:900px){
+.access{grid-template-columns:1fr}
+.accessAside{display:none}
+.accessForm{gap:24px;padding:24px}
+.access input{font-size:16px}
+}
+@media(max-width:800px){
+.account .authLinks,.account .syncLink{display:none}
+.mobileHead .authLinks,.mobileHead .syncLink{margin-left:auto;margin-right:0;padding:0;border:0;gap:2px}
+.mobileHead .authLinks a{padding:0 6px;min-height:40px}
+.mobileHead .wordmark{font-size:19px}
+.mobileHead .syncLink{padding:6px;font-size:12px}
+}
+.profileLogin{display:inline-block;color:var(--green);margin:14px 0;font-weight:550}

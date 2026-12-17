@@ -12,11 +12,13 @@ for(const width of [390,1366])test('teacher assigns, student submits, teacher pu
   await p.goto('http://localhost:5173/#/syntax/python')
   await button(p,'Classes').click()
   await button(p,'Open account').click()
-  await p.locator('#mail').fill(role+Date.now()+'@example.test')
-  await p.locator('#secret').fill('local-test-only')
   await p.locator('#signup').click()
-  await expect(p.locator('#upload')).toBeVisible({timeout:15000})
-  await button(p,'Classroom').click()
+  await p.locator('#email').fill(role+Date.now()+'@example.test')
+  await p.locator('#password').fill('local-test-only')
+  await p.locator('#repeat').fill('local-test-only')
+  await button(p,'Create account').click()
+  await expect(p.locator('.syncLink:visible')).toHaveText('Synced',{timeout:15000})
+  await button(p,'Classes').click()
   return p
  }
  const t=await join('teacher')

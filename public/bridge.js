@@ -4,7 +4,7 @@ const read=k=>learning.read(k),save=(k,v)=>learning.write(k,v)
 const code={value:''},lang={value:'python',selectedOptions:[{textContent:'Python'}]},examples={value:'1'}
 let events=[],cursor=0,tab=1
 const eventAt=()=>events[cursor-1],pause=()=>window.lab.pause()
-window.catalog={lessons,lesson,patterns,learning}
+window.catalog={lessons,lesson,patterns,learning,fresh,validateState}
 window.launchStudio=(s,tabIndex)=>{
  window.currentProgram={language:s.language,source:s.source,input:s.input,files:s.files||{}}
  window.currentBaseline=s.baseline;code.value=s.source;lang.value=s.language;lang.selectedOptions[0].textContent=s.label
@@ -13,3 +13,4 @@ window.launchStudio=(s,tabIndex)=>{
  $('learningButton').click()
  $('studioTabs').children[tabIndex].click()
 }
+

@@ -12,7 +12,7 @@ The main URL opens the coding lab. Use the CodeLens logo or Home for the daily p
 
 ## Classroom
 
-Sign in through My learning → Account. See [Firebase setup](MOBILE.md) for operator requirements.
+Use Log in or Sign up in the header. Select the sync indicator to manage your account. See [Firebase setup](MOBILE.md) for operator requirements.
 Teachers start with code in the lab, then create or open a class, post a resource and assign the code with its checks. Students join with a class code and open the starter. Expand Problem above the editor for instructions, hints and expected output. Return to assignment reopens the class to test and submit the current editor. Teachers can open submitted programs for visual review, return to the class and publish scores and feedback. The editor link to the assignment lasts for the current session.
 
 ## Browser checks

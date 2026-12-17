@@ -1,5 +1,5 @@
 import {initializeApp} from 'firebase/app'
-import {GoogleAuthProvider,browserPopupRedirectResolver,signInWithPopup,initializeAuth,inMemoryPersistence,connectAuthEmulator,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,sendPasswordResetEmail} from 'firebase/auth'
+import {GoogleAuthProvider,browserPopupRedirectResolver,signInWithPopup,initializeAuth,browserSessionPersistence,connectAuthEmulator,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,sendPasswordResetEmail} from 'firebase/auth'
 import {getFirestore,connectFirestoreEmulator,doc,getDoc,runTransaction,collection,getDocs,onSnapshot} from 'firebase/firestore'
 const env=import.meta.env
 const test=env.DEV && env.VITE_FIREBASE_EMULATOR==='1' && location.hostname==='localhost'
@@ -7,12 +7,14 @@ const config=test?{apiKey:'demo',projectId:'demo-codelens',appId:'demo'}:{
  authDomain:env.VITE_FIREBASE_PROJECT_ID+'.firebaseapp.com',apiKey:env.VITE_FIREBASE_API_KEY,projectId:env.VITE_FIREBASE_PROJECT_ID,appId:env.VITE_FIREBASE_APP_ID}
 export const configured=!!(config.apiKey&&config.projectId&&config.appId)
 const app=configured?initializeApp(config):null
-const auth=app?initializeAuth(app,{persistence:inMemoryPersistence}):null
+const auth=app?initializeAuth(app,{persistence:browserSessionPersistence}):null
 const db=app?getFirestore(app):null
 if(test&&db&&auth){
  connectAuthEmulator(auth,'http://localhost:9099',{disableWarnings:true})
  connectFirestoreEmulator(db,'localhost',8085)
 }
+export const ready=()=>auth!.authStateReady()
+export const email=()=>auth?.currentUser?.email
 export const uid=()=>auth?.currentUser?.uid
 export const googleEnabled=configured&&env.VITE_FIREBASE_GOOGLE==='1'&&!test
 export async function googleLogin(){
