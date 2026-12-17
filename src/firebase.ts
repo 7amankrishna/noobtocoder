@@ -16,7 +16,7 @@ if(test&&db&&auth){
 export const ready=()=>auth!.authStateReady()
 export const email=()=>auth?.currentUser?.email
 export const uid=()=>auth?.currentUser?.uid
-export const googleEnabled=configured&&env.VITE_FIREBASE_GOOGLE==='1'&&!test
+// Google sign-in is available whenever Firebase is configured. The provider must also be enabled in the Firebase console.\nexport const googleEnabled=configured&&!test
 export async function googleLogin(){
  if(!googleEnabled)throw Error('Google sign-in is disabled.')
  const result=await signInWithPopup(auth!,new GoogleAuthProvider(),browserPopupRedirectResolver)
