@@ -19,10 +19,46 @@ export function allowSend(trace:boolean){
  const base=endpoint(trace)||endpoint(false)
  return !base||confirm('Execute in a disposable sandbox? This sends your program and input to '+base+'.')
 }
+// One shared teaching worker per page: the engine loads once and is reused by every run.
+// Requests are matched by id; cancel or timeout terminates the worker and a fresh one is created on the next run.
+const pending=new Map<number,(r:any)=>void>()
+let teachingWorkerInstance:Worker|null=null,requestSeq=0
+function teachingWorker():Worker{
+ if(!teachingWorkerInstance){
+  const w=new Worker('/worker.js')
+  w.onmessage=({data})=>pending.get(data.id)?.(data)
+  w.onerror=e=>{for(const f of [...pending.values()])f({id:-1,error:e.message||'Runtime worker unavailable',failed:true});pending.clear();teachingWorkerInstance=null;w.terminate()}
+  teachingWorkerInstance=w
+ }
+ return teachingWorkerInstance
+}
+export function resetTeachingWorker(){
+ teachingWorkerInstance?.terminate();teachingWorkerInstance=null;pending.clear()
+}
+function teachingRun(p:Program,tracing:boolean,signal:AbortSignal,progress:(s:string)=>void):Promise<Recording>{
+ return new Promise((resolve,reject)=>{
+  const id=++requestSeq
+  let timer:number
+  const finish=()=>{clearTimeout(timer);pending.delete(id);signal.removeEventListener('abort',abort)}
+  function abort(){finish();resetTeachingWorker();reject(Error('Cancelled'))}
+  function limit(){clearTimeout(timer);timer=window.setTimeout(()=>{finish();resetTeachingWorker();reject(Error('Timeout · worker stopped. Check the loop or shorten the program.'))},3000)}
+  signal.addEventListener('abort',abort,{once:true})
+  pending.set(id,(r:any)=>{
+   finish()
+   if(r.failed){reject(Error(r.error));return}
+   if(r.error)r.error='Step model · '+r.error+' Switch to Runtime for language diagnostics.'
+   resolve({...blank,output:r.output||'',error:r.error,events:r.events||[],traceTruncated:!!r.traceTruncated} as Recording)
+  })
+  progress(tracing?'Recording teaching steps…':'Running…')
+  limit()
+  teachingWorker().postMessage({id,language:p.language,source:p.source,input:p.input,files:p.files,mode:tracing?'trace':'run'})
+ })
+}
 export async function submit(p:Program,mode:Operation,engine:Engine,signal:AbortSignal,progress:(s:string)=>void):Promise<Recording>{
  const teaching=engine==='model',tracing=mode!=='run',lang=p.language
- const url=engine!=='runtime'?'':endpoint(tracing)||endpoint(false)
  if(teaching&&Object.keys(p.files||{}).length)return {...blank,error:'Select Runtime to execute a multi-file project.'}
+ if(teaching)return teachingRun(p,tracing,signal,progress)
+ const url=engine!=='runtime'?'':endpoint(tracing)||endpoint(false)
  if(!teaching&&!url&&lang==='java')return (await import('./java')).java(p,tracing,signal,progress)
  if(url){
   const detailed=tracing&&!!endpoint(true)
@@ -35,14 +71,14 @@ export async function submit(p:Program,mode:Operation,engine:Engine,signal:Abort
   return tracing?outputOnly(r,'Output only · this service has no debugger endpoint.'):{...blank,output:r.output,error:r.error,diagnostics:r.stderr}
  }
  return new Promise((resolve,reject)=>{
-  const w=teaching?new Worker('/worker.js'):new Worker(new URL('./wasi.worker.js',import.meta.url),{type:'module'})
+  const w=new Worker(new URL('./wasi.worker.js',import.meta.url),{type:'module'})
   let id:number
   function end(){clearTimeout(id);w.terminate();signal.removeEventListener('abort',abort)}
   function abort(){end();reject(Error('Cancelled'))}
   signal.addEventListener('abort',abort,{once:true})
   function limit(ms:number){clearTimeout(id);id=window.setTimeout(()=>{end();reject(Error('Timeout · worker stopped. Check the loop or shorten the program.'))},ms)}
   progress(teaching?'Recording teaching steps…':'Loading '+builds[lang].local+'…')
-  limit(teaching?3000:45000)
+  limit(45000)
   w.onerror=e=>{end();reject(Error(e.message||'Runtime worker unavailable'))}
   w.onmessage=({data:r})=>{
    if(r.phase){progress(r.phase==='running'?'Executing…':'Compiling and linking…');limit(r.phase==='running'?5000:18000);return}
