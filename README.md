@@ -10,11 +10,22 @@ Follow your own program through the editor, the values it changes and the text i
 
 Use Node 22.12+, npm and Python 3.11+ with build-time access to GitHub. Install with `npm ci` and start `npm run dev`. Open the URL Vite prints. Build with `npm run build` and preview with `npm run preview`. Alternatively `docker compose up --build web` serves the production build on http://localhost:8000. Serving public/ directly only exposes legacy assets.
 
-- **Syntax in Action** at `/#/syntax/python` is a free editor. Click a line number to set a breakpoint. Ctrl or Command + Enter visualizes. Outside inputs, Space plays and pauses. Left and right arrows step. The two double-chevron controls jump between recorded passes. The overflow menu includes line, iteration and function navigation.
-- Click a variable for its value history. Click printed text to return to the step that emitted it. Grid marks spaces and newline operations. Try the pattern presets and reverse challenge in Examples.
-- **Learn Programming** at `/#/learn/python/0` provides 26 labs per language with prediction, replay, edits, assignments and transfer. Compare languages runs the original examples in separate workers. See [coverage](COVERAGE.md) for unfinished topics.
-- Mobile layouts switch between code and trace by tab or horizontal swipe. The current line appears above the trace. Settings include editor size and reduced motion. The diagonal arrows toggle focus mode.
-- **My learning** provides paths, 12 practice tasks, projects, comparisons, achievements, trace guidance, optional local AI, export and cloud accounts. Guest work stays on this device. Choose Path for 49 programs per language in seven stages, including 16 specialist examples and seven editable function checkpoints with three cases each. Use + File in Syntax in Action for Python modules, Java helper classes, C headers and C++ headers. [Firebase setup](CLOUD.md) enables account sync and Classroom. Classic drafts are still available at /classic.html.
+- **Home** at `/#/` surfaces your current lesson, language progress across Python, Java, C and C++, recent saved programs and upcoming classroom assignments.
+- **Learn** at `/#/learn` and `/#/learn/python/0` provides a structured 7-stage curriculum (49 programs per language, including 26 guided lessons and 23 specialist examples/checkpoints) with prediction, replay, notes and an optional collapsible Contextual Tutor.
+- **Code Lab** at `/#/lab` (plus `/#/lab/syntax`, `/#/lab/loops`, `/#/lab/functions`, `/#/lab/data-structures`, `/#/lab/algorithms`, `/#/lab/compare` and `/#/syntax/python`) is a resizable IDE with breakpoints, execution playback, variable/memory inspection, pattern grids, helper files (`+ File`) and a collapsible Contextual Tutor.
+- **Practice** at `/#/practice` combines 12 core coding challenges and 7 editable function checkpoints with difficulty, topic, language and completion filters.
+- **My Work** at `/#/work` manages saved programs, helper files, JSON export/restore backups and cloud sync.
+- **Classroom** at `/#/classroom` provides dedicated URL-addressable class, assignment, live board, submission and grading workflows backed by [Firebase](CLOUD.md).
+- **Settings** at `/#/settings` configures role, default language, Emerald & Champagne light/dark theme, editor size, indent width, reduced motion and runtime documentation. Classic drafts remain available at `/classic.html`.
+
+## Customizing the UI & Design System
+
+The interface is organized around centralized configuration files so visual and navigation updates stay localized:
+
+- **Design tokens & themes:** `src/design/tokens.css` defines all Emerald & Champagne light/dark palette tokens, typography (`Fraunces`, `Inter`, `JetBrains Mono`), spacing, corner radii and shell dimensions; `src/design/theme.ts` exposes JS/SVG/CodeMirror colors.
+- **Navigation & tools:** `src/config/navigation.ts` defines the 6 desktop sidebar items, 5 mobile bottom navigation items, Code Lab sub-tools and mobile More links.
+- **Routes:** `src/router.ts` parses and updates URL-addressable routes (`/` through `/settings`).
+- **Curriculum stages:** `src/config/curriculum.ts` organizes the 7 stages and language tracks.
 
 ## Firebase configuration
 
@@ -111,5 +122,5 @@ WASI targets a 32-bit sandbox. Standard library coverage differs from Linux, par
 
 ## Engineering notes
 
-- Vite, React and strict TypeScript. Lazy CodeMirror 6, course and comparison modules. Local DM Sans and JetBrains Mono, custom CSS, SVG and Web Animations.
+- Vite, React and strict TypeScript. Lazy CodeMirror 6, course, curriculum and lab modules. Local Fraunces, Inter and JetBrains Mono, centralized CSS tokens (`src/design/tokens.css`), SVG and Web Animations.
 - [Plan](V2_PLAN.md) · [Architecture](ARCHITECTURE.md) · [API](API.md) · [Verification](TESTING.md) · [Deployment](DEPLOYMENT.md) · [Roadmap](ROADMAP.md) · [Progress](PROGRESS.md)

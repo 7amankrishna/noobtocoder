@@ -1,0 +1,122 @@
+import { languages, learning, type Lang } from './model'
+import type { LabTool, PrimarySection } from './config/navigation'
+
+export type AuthRoute = 'login' | 'signup' | 'forgot-password'
+
+export interface AppRoute {
+  section: PrimarySection
+  language: Lang
+  lessonId?: number
+  labTool: LabTool
+  challengeId?: string
+  classId?: string
+  assignmentId?: string
+  authMode?: AuthRoute
+}
+
+const AUTH_ROUTES = new Set<AuthRoute>(['login', 'signup', 'forgot-password'])
+const LAB_TOOLS = new Set<LabTool>(['syntax', 'functions', 'loops', 'data-structures', 'algorithms', 'compare'])
+
+export function defaultLang(): Lang {
+  return languages.find(v => v === learning.read('v2-lang')) || 'python'
+}
+
+export function resumeLesson(lang: Lang): number {
+  const n = Number(learning.read('resume:' + lang))
+  return Number.isInteger(n) && n >= 0 ? n : 0
+}
+
+function rawRoutePath(): string {
+  if (location.hash.startsWith('#')) {
+    const h = location.hash.slice(1)
+    return h.startsWith('/') ? h : '/' + h
+  }
+  const p = location.pathname
+  if (p && p !== '/' && p !== '/index.html') return p
+  return '/'
+}
+
+export function parseRoute(): AppRoute {
+  const raw = rawRoutePath()
+  const parts = raw.split('/').filter(Boolean)
+  const head = parts[0] || ''
+  const lang = defaultLang()
+
+  if (AUTH_ROUTES.has(head as AuthRoute)) {
+    return { section: 'home', language: lang, labTool: 'syntax', authMode: head as AuthRoute }
+  }
+
+  if (head === 'welcome') {
+    return { section: 'welcome', language: lang, labTool: 'syntax' }
+  }
+
+  if (head === '' || head === 'home') {
+    if (
+      !location.hash &&
+      (!learning.read('v3-mode') || !!learning.read('started')) &&
+      typeof matchMedia === 'function' &&
+      matchMedia('(max-width: 800px)').matches &&
+      !learning.read('started')
+    ) {
+      return { section: 'welcome', language: lang, labTool: 'syntax' }
+    }
+    return { section: 'home', language: lang, labTool: 'syntax' }
+  }
+
+  if (head === 'learn') {
+    const l = languages.find(v => v === parts[1])
+    if (!l) return { section: 'learn', language: lang, labTool: 'syntax' }
+    const lessonId = parts[2] !== undefined && /^\d+$/.test(parts[2]) ? Number(parts[2]) : undefined
+    return { section: 'learn', language: l, lessonId, labTool: 'syntax' }
+  }
+
+  if (head === 'syntax') {
+    const l = languages.find(v => v === parts[1]) || lang
+    return { section: 'lab', language: l, labTool: 'syntax' }
+  }
+
+  if (head === 'lab') {
+    const second = parts[1]
+    const tool = LAB_TOOLS.has(second as LabTool) ? (second as LabTool) : 'syntax'
+    const l = languages.find(v => v === parts[2]) || languages.find(v => v === second) || lang
+    return { section: 'lab', language: l, labTool: tool }
+  }
+
+  if (head === 'practice') {
+    return { section: 'practice', language: lang, labTool: 'syntax', challengeId: parts[1] }
+  }
+
+  if (head === 'work' || head === 'projects') {
+    return { section: 'work', language: lang, labTool: 'syntax' }
+  }
+
+  if (head === 'classroom') {
+    const classId = parts[1]
+    const assignmentId = parts[2] === 'assignments' ? parts[3] : undefined
+    return { section: 'classroom', language: lang, labTool: 'syntax', classId, assignmentId }
+  }
+
+  if (head === 'settings' || head === 'profile') {
+    return { section: 'settings', language: lang, labTool: 'syntax' }
+  }
+
+  if (head === 'more') {
+    return { section: 'more', language: lang, labTool: 'syntax' }
+  }
+
+  return { section: 'home', language: lang, labTool: 'syntax' }
+}
+
+export function routeToHash(path: string): string {
+  const normalized = path.startsWith('/') ? path : '/' + path
+  return '#' + normalized
+}
+
+export function navigateTo(path: string, replace = false) {
+  const target = routeToHash(path)
+  if (location.hash === target) return
+  if (replace) history.replaceState(null, '', target)
+  else history.pushState(null, '', target)
+  window.dispatchEvent(new Event('codelens-navigate'))
+  window.scrollTo(0, 0)
+}

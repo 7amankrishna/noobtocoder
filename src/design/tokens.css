@@ -1,0 +1,203 @@
+/* ==========================================================================
+   CodeLens Design Tokens — Emerald & Champagne
+   Edit this single file to adjust colors, typography, spacing, radii,
+   and layout geometry across the entire application.
+   ========================================================================== */
+
+@import '@fontsource-variable/fraunces/index.css';
+@import '@fontsource-variable/fraunces/wght-italic.css';
+@import '@fontsource-variable/inter/index.css';
+@import '@fontsource-variable/jetbrains-mono/index.css';
+
+:root {
+  color-scheme: light;
+
+  /* --- Palette primitives --- */
+  --cl-deep-forest: #0E2E24;
+  --cl-midnight-evergreen: #081F19;
+  --cl-emerald: #1F6F5B;
+  --cl-rich-emerald: #258367;
+  --cl-soft-sage: #B9D5C8;
+  --cl-sage-surface: #E7F0EB;
+  --cl-warm-ivory: #F5F2EA;
+  --cl-porcelain: #FCFAF5;
+  --cl-warm-sand: #E8DCC7;
+  --cl-sand-surface: #F2EBE0;
+  --cl-champagne-gold: #D4A853;
+  --cl-champagne-hover: #DFB564;
+  --cl-antique-brass: #A88A50;
+  --cl-primary-ink: #18251F;
+  --cl-muted-stone: #68736C;
+  --cl-subtle-border: #DEDCD2;
+  --cl-editor-charcoal: #17221F;
+  --cl-editor-surface: #1E2C28;
+
+  /* --- Semantic surface & text tokens --- */
+  --surface-canvas: var(--cl-warm-ivory);
+  --surface-elevated: var(--cl-porcelain);
+  --surface-secondary: var(--cl-warm-sand);
+  --surface-sand-note: var(--cl-sand-surface);
+  --surface-sage-note: var(--cl-sage-surface);
+  --surface-sidebar: var(--cl-deep-forest);
+  --surface-sidebar-deep: var(--cl-midnight-evergreen);
+  --surface-hero: var(--cl-deep-forest);
+  --surface-editor: var(--cl-editor-charcoal);
+  --surface-editor-bar: var(--cl-editor-surface);
+  --surface-hover: rgba(24, 37, 31, 0.045);
+  --surface-selected: rgba(31, 111, 91, 0.11);
+
+  --text-primary: var(--cl-primary-ink);
+  --text-secondary: var(--cl-muted-stone);
+  --text-on-dark: #F1EEE5;
+  --text-on-dark-muted: #A8B9AE;
+  --text-on-emerald: #FCFAF5;
+  --text-on-gold: #18251F;
+
+  --accent-primary: var(--cl-emerald);
+  --accent-primary-hover: var(--cl-rich-emerald);
+  --accent-soft: var(--cl-soft-sage);
+  --accent-gold: var(--cl-champagne-gold);
+  --accent-gold-hover: var(--cl-champagne-hover);
+  --accent-brass: var(--cl-antique-brass);
+
+  --border-subtle: var(--cl-subtle-border);
+  --border-strong: #C5C2B6;
+  --border-on-dark: rgba(185, 213, 200, 0.16);
+  --dot-grid: #D5D2C6;
+
+  /* --- Semantic status colors --- */
+  --status-success: #1F6F5B;
+  --status-success-bg: #E5F2EC;
+  --status-warning: #8D6620;
+  --status-warning-bg: #F6ECD7;
+  --status-error: #A63A32;
+  --status-error-bg: #FBEAE8;
+
+  /* --- Legacy aliases for stage/canvas compatibility --- */
+  --bg: var(--surface-canvas);
+  --paper: var(--surface-elevated);
+  --ink: var(--text-primary);
+  --soft: var(--text-secondary);
+  --edge: var(--border-subtle);
+  --green: var(--accent-primary);
+  --pale: var(--surface-sage-note);
+  --peach: var(--surface-sand-note);
+  --rust: var(--status-warning);
+  --orange: var(--accent-primary);
+  --black: var(--surface-editor);
+  --dot: var(--dot-grid);
+
+  /* --- Typography --- */
+  --font-serif: 'Fraunces Variable', 'Fraunces', Georgia, serif;
+  --font-sans: 'Inter Variable', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
+
+  --text-hero: clamp(2.125rem, 2.8vw, 2.625rem);
+  --text-page: clamp(1.625rem, 2.1vw, 2rem);
+  --text-section: 1.1875rem;
+  --text-body: 0.9375rem;
+  --text-nav: 0.875rem;
+  --text-meta: 0.75rem;
+  --text-code: 0.875rem;
+
+  /* --- Spacing & Radii (4px / 8px system, 8-12px radii) --- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+
+  /* --- Layout Shell Dimensions --- */
+  --sidebar-width: 224px;
+  --sidebar-collapsed-width: 64px;
+  --topbar-height: 58px;
+  --mobile-nav-height: 64px;
+  --content-max-width: 1280px;
+
+  /* --- Elevation & Motion --- */
+  --shadow-sm: 0 1px 2px rgba(14, 46, 36, 0.05);
+  --shadow-md: 0 6px 20px rgba(14, 46, 36, 0.08);
+  --shadow-lg: 0 16px 40px rgba(8, 31, 25, 0.16);
+  --transition-fast: 150ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+:root[data-theme='night'] {
+  color-scheme: dark;
+
+  --surface-canvas: #0C1915;
+  --surface-elevated: #142820;
+  --surface-secondary: #1C3329;
+  --surface-sand-note: #232A1F;
+  --surface-sage-note: #173127;
+  --surface-sidebar: #081F19;
+  --surface-sidebar-deep: #061712;
+  --surface-hero: #0E261E;
+  --surface-editor: #0E1916;
+  --surface-editor-bar: #13231E;
+  --surface-hover: rgba(241, 238, 229, 0.055);
+  --surface-selected: rgba(58, 155, 122, 0.18);
+
+  --text-primary: #F1EEE5;
+  --text-secondary: #A8B9AE;
+  --text-on-dark: #F1EEE5;
+  --text-on-dark-muted: #A8B9AE;
+  --text-on-emerald: #081F19;
+  --text-on-gold: #18251F;
+
+  --accent-primary: #3A9B7A;
+  --accent-primary-hover: #48AD8B;
+  --accent-soft: #264A3B;
+  --accent-gold: #D4A853;
+  --accent-gold-hover: #DFB564;
+  --accent-brass: #C29F5E;
+
+  --border-subtle: #2D4438;
+  --border-strong: #3C5949;
+  --border-on-dark: rgba(168, 185, 174, 0.16);
+  --dot-grid: #273D32;
+
+  --status-success: #5BC29D;
+  --status-success-bg: #153629;
+  --status-warning: #E1B968;
+  --status-warning-bg: #2E2819;
+  --status-error: #F08A80;
+  --status-error-bg: #361E1C;
+
+  --bg: var(--surface-canvas);
+  --paper: var(--surface-elevated);
+  --ink: var(--text-primary);
+  --soft: var(--text-secondary);
+  --edge: var(--border-subtle);
+  --green: var(--accent-primary);
+  --pale: var(--surface-sage-note);
+  --peach: var(--surface-sand-note);
+  --rust: var(--status-warning);
+  --orange: var(--accent-primary);
+  --black: var(--surface-editor);
+  --dot: var(--dot-grid);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.2);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.28);
+  --shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.42);
+}
+
+:root[data-motion='off'] *,
+:root[data-motion='off'] *::before,
+:root[data-motion='off'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

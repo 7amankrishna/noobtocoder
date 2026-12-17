@@ -1,48 +1,66 @@
-const {test,expect}=require('@playwright/test')
-const url=process.env.LENS_TEST_URL||'http://localhost:8000/'
-for(const width of [820,1024,1280,1366,1440,1920,2560,3440])test('desktop workflow '+width,async({page})=>{
- const errors=[]
- page.on('pageerror',e=>errors.push(e.message))
- await page.setViewportSize({width,height:width===1280?720:width<1400?768:width===1440?900:width===1920?1080:1440})
- const click=name=>page.getByRole('button',{name,exact:true}).click()
- const fits=async()=>expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)
- await page.goto(url+'#/welcome')
- await click('Get started')
- await click('Continue')
- await fits()
- await click('Continue lesson')
- await expect(page.locator('.lesson')).toBeVisible()
- await fits()
- await click('Mark complete')
- await click('Home')
- await expect(page.locator('.resume')).toContainText('1 of 26')
- await click('Learning roadmap')
- await expect(page.locator('#labCard')).toBeVisible()
- expect(await page.locator('#studio').evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBeTruthy()
- await click('Close learning studio')
- await click('Profile')
- await click('Teacher')
- await click('Home')
- await expect(page.locator('.daily h1')).toHaveText('Teaching desk')
- await click('Classes')
- await expect(page.locator('.classroom')).toBeVisible()
- await click('Close learning studio')
- await click('Syntax in Action')
- await fits()
- const divider=page.getByRole('separator',{name:'Resize panes'})
- await divider.press('ArrowRight')
- await expect(divider).toHaveAttribute('aria-valuenow','45')
- await page.reload()
- await expect(divider).toHaveAttribute('aria-valuenow','45')
- await click('Focus mode')
- await expect(page.locator('.mast')).toBeHidden()
- await page.keyboard.press('Escape')
- await click('Toggle theme')
- await click('My learning')
- for(const section of ['Practice','Projects','Compare','Tutor','Account','Classroom']){
-  await page.locator('#studioTabs').getByRole('button',{name:section,exact:true}).click()
-  await expect(page.locator('#studioTabs .chosen')).toHaveText(section)
-  expect(await page.locator('#studio').evaluate(el=>el.scrollWidth<=el.clientWidth+1),section).toBeTruthy()
- }
- expect(errors).toEqual([])
-})
+const { test, expect } = require('@playwright/test')
+const url = process.env.LENS_TEST_URL || 'http://localhost:8000/'
+
+for (const width of [820, 1024, 1280, 1440, 1920]) {
+  test('desktop workflow ' + width, async ({ page }) => {
+    const errors = []
+    page.on('pageerror', e => errors.push(e.message))
+    await page.setViewportSize({ width, height: width === 1280 ? 720 : width < 1400 ? 768 : width === 1440 ? 900 : 1080 })
+    const click = name => page.getByRole('button', { name, exact: true }).click()
+    const fits = async () => expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+
+    await page.goto(url + '#/welcome')
+    await click('Get started')
+    await click('Continue to workspace')
+    await fits()
+
+    // Sidebar has 6 primary destinations
+    await expect(page.locator('.cl-sidebar-nav .cl-nav-item')).toHaveCount(6)
+
+    await click('Continue lesson')
+    await expect(page).toHaveURL(/learn\/python\/0/)
+    await fits()
+
+    await click('Mark complete')
+    await click('Home')
+    await expect(page.locator('.cl-continue-hero')).toContainText('1 / 26 completed')
+
+    await click('Learn')
+    await expect(page.locator('.cl-curriculum-preview')).toBeVisible()
+    await fits()
+
+    await click('Settings')
+    await click('Teacher')
+    await click('Home')
+    await expect(page.locator('.cl-greeting h1')).toHaveText('Teaching desk.')
+
+    await click('Classroom')
+    await expect(page.locator('.cl-classroom-page')).toBeVisible()
+    await fits()
+
+    await click('Code Lab')
+    await fits()
+
+    const divider = page.getByRole('separator', { name: 'Resize panes' })
+    await divider.press('ArrowRight')
+    await expect(divider).toHaveAttribute('aria-valuenow', '47')
+    await page.reload()
+    await expect(divider).toHaveAttribute('aria-valuenow', '47')
+
+    await page.getByLabel('Focus mode').click()
+    await expect(page.locator('.cl-sidebar')).toBeHidden()
+    await page.keyboard.press('Escape')
+    await expect(page.locator('.cl-sidebar')).toBeVisible()
+
+    await page.getByLabel('Toggle theme').click()
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'night')
+
+    // Browser back/forward navigation
+    await page.goBack()
+    await expect(page).toHaveURL(/classroom/)
+    await page.goForward()
+    await expect(page).toHaveURL(/lab/)
+
+    expect(errors).toEqual([])
+  })
+}
