@@ -18,7 +18,7 @@ Password recovery uses the Firebase-hosted reset link and its configured email t
 
 1. Register a Firebase web app, enable Email/Password and create a Firestore database. Deploy the repository's firestore.rules to the intended project using the Firebase console or the Firebase CLI. Review any existing shared-project rules before replacing them.
 2. In the Vercel Vite project, set VITE_FIREBASE_API_KEY, VITE_FIREBASE_APP_ID and VITE_FIREBASE_PROJECT_ID from the web app config. Use only public web configuration. Keep admin credentials out of the browser and repo.
-3. Add the actual deployment hostname under Firebase Authentication authorized domains. To enable Google sign-in, enable that provider and set VITE_FIREBASE_GOOGLE=1. The app uses the project's default firebaseapp.com auth domain.
+3. Add the actual deployment hostname under Firebase Authentication authorized domains and enable Google under Firebase Authentication → Sign-in method. The Google button appears automatically when Firebase is configured (and is hidden for the Auth Emulator). The app uses the project's default firebaseapp.com auth domain.
 4. Redeploy after changing build variables. The Vite build runs npm run build and serves dist. It needs Python 3 and access to pinned runtime downloads. Keep the separate sandbox headers in vercel.json.
 5. Check sign-in, cloud save, refresh and sign-in again on the deployed domain. Verify the Synced indicator in the tab after reloading. Confirm password reset delivery with a test account. Save a project copy before switching sessions. Class writes are immediate. Opening the agenda reads assignments and submission status from Firestore, so Firestore usage grows with class size.
 
