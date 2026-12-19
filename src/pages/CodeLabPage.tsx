@@ -23,6 +23,7 @@ import { useTrace } from '../useTrace'
 import { Stage, type StageTab } from '../Stage'
 import { Playback } from '../Playback'
 import { TutorPanel } from '../components/lab/TutorPanel'
+import { StandardInputPanel, useStandardInput } from '../components/lab/StandardInput'
 import { CompareLabView, FunctionExplorerView, StructuresLabView } from '../components/lab/LabSubViews'
 import { Button, SmallDialog } from '../components/ui/Primitives'
 import { classTarget } from '../Mobile'
@@ -55,21 +56,6 @@ def shortest(start):
                 heapq.heappush(heap, (dist[nxt], nxt))
     return dist
 print(shortest('A'))`
-
-function needsStandardInput(language: Lang, source: string) {
-  const code = language === 'python'
-    ? source.replace(/#[^\n]*/g, '')
-    : source.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '')
-
-  if (language === 'python') return /\binput\s*\(|\bsys\s*\.\s*stdin\b/.test(code)
-  if (language === 'java') {
-    return /\bSystem\s*\.\s*in\b|\bSystem\s*\.\s*console\s*\(\s*\)\s*\.\s*readLine\s*\(|\b(?:nextInt|nextLine|nextDouble|nextLong|nextFloat|nextBoolean)\s*\(/.test(code)
-  }
-  if (language === 'c') {
-    return /\bscanf(?:_[a-z]+)?\s*\(|\bgetchar\s*\(|\bfgets\s*\([^)]*\bstdin\b|\bread\s*\(\s*0\s*,/.test(code)
-  }
-  return /\b(?:std\s*::\s*)?cin\b|\bgetline\s*\(\s*(?:std\s*::\s*)?cin\b|\bscanf\s*\(|\bgetchar\s*\(/.test(code)
-}
 
 interface CodeLabPageProps {
   tool: LabTool
@@ -127,8 +113,6 @@ export function CodeLabPage({
 
   const [file, setFile] = useState('')
   const [grid, setGrid] = useState(false)
-  const [showInput, setShowInput] = useState(true)
-  const [inputReadyFor, setInputReadyFor] = useState('')
   const [hint, setHint] = useState('')
   const [target, setTarget] = useState<string | null>(null)
   const [tutorOpen, setTutorOpen] = useState(false)
@@ -227,7 +211,6 @@ export function CodeLabPage({
   useEffect(() => () => trial.current?.terminate(), [])
 
   const lines = useMemo(() => program.source.split('\n'), [program.source])
-  const inputKey = JSON.stringify([language, program.source])
   const baseline =
     pattern >= 0
       ? lesson(language, 0, pattern, rows)
@@ -237,23 +220,24 @@ export function CodeLabPage({
       ? DIJKSTRA_PROGRAM
       : example(language, sample)
 
-  function start(mode: 'run' | 'trace' = 'trace', onFinish?: (r: Recording) => void) {
-    if (needsStandardInput(language, program.source)) {
-      setShowInput(true)
-      if (!program.input && inputReadyFor !== inputKey) {
-        setHint('This program reads input. Enter values below, then choose Run or Visualize again.')
-        if (matchMedia('(max-width: 800px)').matches) setMobileTab('editor')
-        requestAnimationFrame(() => document.getElementById('standard-input')?.focus())
-        return
-      }
-    }
+  const input = useStandardInput(
+    program, version,
+    value => {
+      t.clear()
+      onUpdateProgram({ ...program, input: value })
+    },
+    execute
+  )
+  const start = input.requestRun
+
+  function execute(next: Program, mode: 'run' | 'trace', onFinish?: (r: Recording) => void) {
     if (engine === 'server' && !allowSend(mode === 'trace')) {
       onFinish?.({ events: [], output: '', error: 'Cancelled' })
       return
     }
     setHint(engine === 'teacher' ? 'Teacher · offline' : real ? runtimeLabel(language) : 'Server · disabled')
     setFile('')
-    t.run(program, mode, r => {
+    t.run(next, mode, r => {
       if (mode === 'trace' && reviewStep && r.events.length) {
         t.pause()
         setReviewCursor.current = Math.min(reviewStep, r.events.length)
@@ -558,6 +542,8 @@ export function CodeLabPage({
             </div>
           </div>
 
+          <StandardInputPanel input={input} />
+
           {target !== null && (
             <div className="target">
               <pre>{target}</pre>
@@ -709,27 +695,8 @@ export function CodeLabPage({
                   ))}
                 </div>
 
-                {showInput && (
-                  <textarea
-                    id="standard-input"
-                    aria-label="Standard input"
-                    placeholder="One value per line"
-                    value={program.input}
-                    onFocus={() => {
-                      setInputReadyFor(inputKey)
-                      setHint('Input box ready. Enter values, then choose Run or Visualize again.')
-                    }}
-                    onChange={e => {
-                      t.clear()
-                      setInputReadyFor(inputKey)
-                      setHint('Input saved. Choose Run or Visualize to proceed.')
-                      onUpdateProgram({ ...program, input: e.target.value })
-                    }}
-                  />
-                )}
-
                 <div className="sourceFoot">
-                  <button type="button" aria-expanded={showInput} onClick={() => setShowInput(!showInput)}>
+                  <button type="button" aria-controls="standard-input" aria-expanded={input.visible} onClick={input.toggle}>
                     <TerminalSquare size={14} /> Input{program.input ? ' •' : ''}
                     <ChevronDown size={14} />
                   </button>
@@ -901,3 +868,4 @@ export function CodeLabPage({
     </div>
   )
 }
+

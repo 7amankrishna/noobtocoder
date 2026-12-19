@@ -21,6 +21,7 @@ import { navigateTo } from '../router'
 import { Stage } from '../Stage'
 import { Playback } from '../Playback'
 import { TutorPanel } from '../components/lab/TutorPanel'
+import { StandardInputPanel, useStandardInput } from '../components/lab/StandardInput'
 import { Button, LanguageBadge, ProgressBar } from '../components/ui/Primitives'
 import type { EditorHandle } from '../Editor'
 
@@ -383,10 +384,19 @@ function LessonWorkspace({
     learning.write(id + ':input', next.input)
   }
 
-  function startTrace(mode: 'run' | 'trace' = 'trace', onFinish?: (r: Recording) => void) {
-    if (engine === 'server' && !allowSend(mode === 'trace')) return
-    t.run(program, mode, onFinish)
-  }
+  const input = useStandardInput(
+    program, version,
+    value => {
+      t.clear()
+      setProgram({ ...program, input: value })
+      learning.write(`course:${language}:${lessonId}:input`, value)
+    },
+    (next: Program, mode: 'run' | 'trace', onFinish?: (r: Recording) => void) => {
+      if (engine === 'server' && !allowSend(mode === 'trace')) return
+      t.run(next, mode, onFinish)
+    }
+  )
+  const startTrace = input.requestRun
 
   async function handlePredict(e: React.FormEvent) {
     e.preventDefault()
@@ -576,6 +586,9 @@ function LessonWorkspace({
                 >
                   Reset example
                 </Button>
+                <Button variant="ghost" size="sm" aria-expanded={input.visible} onClick={input.toggle}>
+                  Input
+                </Button>
                 <Button variant="secondary" size="sm" onClick={() => startTrace('run')}>
                   <Play size={14} /> Run
                 </Button>
@@ -585,6 +598,7 @@ function LessonWorkspace({
               </div>
             </div>
 
+            <StandardInputPanel input={input} />
             <div className="cl-lesson-panes">
               <div className="sourcePane">
                 <Suspense fallback={<div className="loading">Loading editor…</div>}>

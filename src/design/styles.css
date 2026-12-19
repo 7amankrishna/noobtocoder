@@ -3703,3 +3703,58 @@ kbd {
   .structureLab { grid-template-columns: 1fr; }
   .cl-rubric-grid { grid-template-columns: 1fr; }
 }
+
+/* Standard input must remain outside the clipped editor/mobile tab panes. */
+.cl-standard-input {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 10px 0 14px;
+  padding: 12px 14px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+}
+.cl-standard-input-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.cl-standard-input p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.cl-standard-input-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+.cl-standard-input-row textarea {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 64px;
+  resize: vertical;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--surface-canvas);
+  color: var(--text-primary);
+  font: 15px/1.5 var(--font-mono);
+  scroll-margin-block: 80px;
+}
+.cl-standard-input-row textarea:focus {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+.cl-standard-input-row .cl-btn { flex-shrink: 0; }
+@media (max-width: 800px) {
+  .cl-standard-input-row { flex-direction: column; }
+  .cl-standard-input-row textarea { font-size: 16px; }
+  .cl-standard-input-row .cl-btn { width: 100%; min-height: 44px; }
+}

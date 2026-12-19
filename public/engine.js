@@ -1569,7 +1569,7 @@ function execute(opts) {
   class JLinkedHashMap extends JHashMap {}
   class JScanner {
     constructor(text) { this.text = text; this.pos = 0; this.delim = /\s+/; this.closed = false }
-    _skip() { while (this.pos < this.text.length && this.delim.test(this.text[this.pos]) && this.text[this.pos] === ' ') this.pos++ }
+    _skip() { while (this.pos < this.text.length && this.delim.test(this.text[this.pos])) this.pos++ }
     next() { this._skip(); if (this.pos >= this.text.length) fail('NoSuchElementException'); const m = this.text.slice(this.pos).match(new RegExp('^[^' + (this.delim.source === '\\s+' ? '\\s' : this.delim.source) + ']+')); if (!m) fail('NoSuchElementException'); this.pos += m[0].length; return m[0] }
     nextLine() { if (this.pos >= this.text.length) fail('NoSuchElementException'); const nl = this.text.indexOf('\n', this.pos); if (nl < 0) { const s = this.text.slice(this.pos); this.pos = this.text.length; return s } const s = this.text.slice(this.pos, nl); this.pos = nl + 1; return s }
     nextInt() { const t = this.next(); const n = parseInt(t, 10); if (isNaN(n)) fail('InputMismatchException: ' + t); return n }
