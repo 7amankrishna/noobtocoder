@@ -217,7 +217,7 @@ function App() {
 
   return (
     <div style={{ '--size': font + 'px' } as CSSProperties}>
-      <AppShell route={route} dark={dark} onToggleTheme={toggleTheme} focusMode={focusMode}>
+      <AppShell route={route} dark={dark} onToggleTheme={toggleTheme} focusMode={focusMode || (route.section === 'code' && (!!route.codeTopic || route.codeView === 'placement'))}>
         <Suspense fallback={<div className="cl-page-loading">Loading workspace…</div>}>
           {route.section === 'home' && <HomePage />}
 

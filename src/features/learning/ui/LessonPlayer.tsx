@@ -3,24 +3,16 @@
  * Intro (lesson + Voice Tutor) → adaptive exercise set → celebratory summary.
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
-import {
-  ArrowLeft,
-  Check,
-  CheckCircle2,
-  ChevronRight,
-  Flame,
-  Lightbulb,
-  Sparkles,
-  XCircle
-} from 'lucide-react'
+import { ArrowLeft, Check, CheckCircle2, ChevronRight, Flame, Lightbulb, Sparkles, XCircle } from 'lucide-react'
 import type { Exercise } from '../types'
-import { FORMAT_LABELS, LEVEL_NAMES, type Lang, type TopicContent } from '../types'
+import { LEVEL_NAMES, type Lang, type TopicContent } from '../types'
 import { loadTopic } from '../curriculum'
 import { checkExercise, outputMatches, type CheckResult, type ExerciseAnswer } from '../grading'
 import { pickExercises } from '../mastery'
 import { store, topicMastery } from '../store'
 import { submitAnswer, saveVoice, useCodeLookState, type GradeOutcome } from '../useCodeLook'
-import { ExerciseCard } from './ExerciseCard'
+import { Source } from './Walkthrough'
+import { ExerciseCard, isReady } from './ExerciseCard'
 import { VoiceTutorBar } from './VoiceTutorBar'
 
 export interface LessonPlayerProps {
@@ -55,6 +47,7 @@ export function LessonPlayer({ lang, topicId, onExit, onOpenTopic, topicIds }: L
   const abortRef = useRef<AbortController | null>(null)
 
   const mastery = topicMastery(state, lang, topicId)
+  const [resume, setResume] = useState<Exercise[]>([])
   const [ordered, setOrdered] = useState<Exercise[]>([])
   const sessionStartLevel = useRef(mastery.level)
   const exercise: Exercise | undefined = ordered[index]
@@ -63,17 +56,20 @@ export function LessonPlayer({ lang, topicId, onExit, onOpenTopic, topicIds }: L
     let alive = true
     setScreen('loading')
     loadTopic(lang, topicId)
-      .then(t => {
+      .then((t) => {
         if (!alive) return
         setTopic(t)
         const level = topicMastery(store.read(), lang, topicId).level
         sessionStartLevel.current = level
-        setOrdered(pickExercises(t.exercises, level, t.exercises.length))
+        const round = pickExercises(t.exercises, level, t.exercises.length)
+        const unseen = round.filter((e) => !store.read().seen[e.id])
+        setOrdered(round)
+        setResume(unseen.length < round.length ? unseen : [])
         setScreen('intro')
         setIndex(0)
         resetExercise()
       })
-      .catch(e => {
+      .catch((e) => {
         if (!alive) return
         setError(String(e.message || e))
         setScreen('error')
@@ -103,7 +99,7 @@ export function LessonPlayer({ lang, topicId, onExit, onOpenTopic, topicIds }: L
   }
 
   function revealHint() {
-    setHints(h => Math.min(2, h + 1))
+    setHints((h) => Math.min(2, h + 1))
     setFirstTry(false)
   }
 
@@ -124,7 +120,7 @@ export function LessonPlayer({ lang, topicId, onExit, onOpenTopic, topicIds }: L
   }
 
   async function runCodeCases(ex: Extract<Exercise, { format: 'code' }>) {
-    const source = answer?.kind === 'text' ? answer.text : ex.starter ?? ''
+    const source = answer?.kind === 'text' ? answer.text : (ex.starter ?? '')
     if (!source.trim()) {
       showToast('Write your program first')
       return
@@ -132,9 +128,10 @@ export function LessonPlayer({ lang, topicId, onExit, onOpenTopic, topicIds }: L
     setRunning(true)
     setCaseStates(ex.cases.map(() => 'idle'))
     try {
-      const { submit } = await import('../../../runtime')
       const ctrl = new AbortController()
       abortRef.current = ctrl
+      const { submit } = await import('../../../runtime')
+      if (ctrl.signal.aborted) return
       const states: ('pass' | 'fail')[] = []
       let why = ''
       for (let i = 0; i < ex.cases.length; i++) {
@@ -142,18 +139,31 @@ export function LessonPlayer({ lang, topicId, onExit, onOpenTopic, topicIds }: L
         let out = ''
         let err = ''
         try {
-          const rec = await submit({ language: lang, source, input: c.input, files: {} }, 'run', 'teacher', ctrl.signal, () => {})
+          const rec = await submit(
+            { language: lang, source, input: c.input, files: {} },
+            'run',
+            'teacher',
+            ctrl.signal,
+            () => {},
+          )
           out = rec.output
           err = rec.error
         } catch (e) {
           err = String((e as Error).message || e)
         }
+        if (ctrl.signal.aborted) return
         const pass = !err && outputMatches(out, c.output)
         states.push(pass ? 'pass' : 'fail')
         if (!pass && !why) why = err ? err.slice(0, 160) : `Expected:\n${c.output}\nGot:\n${out || '(nothing)'}`
         setCaseStates([...states, ...ex.cases.slice(states.length).map(() => 'idle' as const)])
       }
-      finish({ ok: states.every(s => s === 'pass'), parts: states.map(s => s === 'pass'), why: states.every(s => s === 'pass') ? undefined : why })
+      finish({
+        ok: states.every((s) => s === 'pass'),
+        parts: states.map((s) => s === 'pass'),
+        why: states.every((s) => s === 'pass') ? undefined : why,
+      })
+    } catch {
+      showToast('Runner unavailable. Please try again.')
     } finally {
       setRunning(false)
       abortRef.current = null
@@ -165,17 +175,17 @@ export function LessonPlayer({ lang, topicId, onExit, onOpenTopic, topicIds }: L
     const out = submitAnswer(lang, topicId, exercise, r, {
       firstTryCorrect: r.ok && firstTry && hints === 0,
       hintsUsed: hints,
-      attempts
+      attempts,
     })
     setResult(r)
     setOutcome(out)
     setChecked(true)
     if (!r.ok) setFirstTry(false)
     if (r.ok) {
-      setSessionCorrect(c => c + 1)
+      setSessionCorrect((c) => c + 1)
       const gained = out.award.xp + out.bonusXp
-      setSessionXp(x => x + gained)
-      if (gained > 0) showToast(`+${gained} XP`)
+      setSessionXp((x) => x + gained)
+
       if (out.topicCompleted) showToast('🏆 Topic complete · +75 XP')
       for (const a of out.achievements) showToast(`🏅 Achievement: ${a}`)
     }
@@ -187,16 +197,16 @@ export function LessonPlayer({ lang, topicId, onExit, onOpenTopic, topicIds }: L
     const out = submitAnswer(lang, topicId, exercise, r, {
       firstTryCorrect: ok && firstTry && hints === 0,
       hintsUsed: hints,
-      attempts
+      attempts,
     })
     setResult(r)
     setOutcome(out)
     setSelfGraded(true)
     if (ok) {
-      setSessionCorrect(c => c + 1)
+      setSessionCorrect((c) => c + 1)
       const gained = out.award.xp + out.bonusXp
-      setSessionXp(x => x + gained)
-      if (gained > 0) showToast(`+${gained} XP`)
+      setSessionXp((x) => x + gained)
+
       for (const a of out.achievements) showToast(`🏅 Achievement: ${a}`)
     }
   }
@@ -204,7 +214,7 @@ export function LessonPlayer({ lang, topicId, onExit, onOpenTopic, topicIds }: L
   function onNext() {
     if (!topic) return
     if (index + 1 < ordered.length) {
-      setIndex(i => i + 1)
+      setIndex((i) => i + 1)
       resetExercise()
     } else {
       setScreen('summary')
@@ -212,15 +222,54 @@ export function LessonPlayer({ lang, topicId, onExit, onOpenTopic, topicIds }: L
   }
 
   function onRetry() {
-    setAttempts(a => a + 1)
+    setCaseStates([])
+    setAttempts((a) => a + 1)
     setChecked(false)
     setResult(null)
     setOutcome(null)
     setSelfGraded(false)
   }
 
+  useEffect(() => {
+    window.scrollTo(0, 0)
+    document.querySelector<HTMLElement>('.ck-exercise h2')?.focus({ preventScroll: true })
+  }, [index, screen])
+
+  useEffect(() => {
+    const target = checked ? '.ck-feedback' : hints ? '.ck-hints' : '.ck-exercise'
+    const element = document.querySelector(target)
+    if (!element) return
+    if (checked || hints) {
+      // Fixed controls are outside the scroll container. Keep feedback above them.
+      const bounds = element.getBoundingClientRect()
+      const edge =
+        (document.querySelector('.ck-actionbar')?.getBoundingClientRect().top ?? window.innerHeight) - 20
+      if (bounds.bottom > edge || bounds.top < 0)
+        window.scrollBy(0, Math.min(bounds.top - 16, bounds.bottom - edge))
+    } else if (screen === 'exercise') {
+      window.scrollTo(0, 0)
+    }
+  }, [checked, hints, selfGraded, screen])
+
   /* ---------------- render ---------------- */
 
+  useEffect(() => {
+    const viewport = window.visualViewport
+    const bar = document.querySelector<HTMLElement>('.ck-player')
+    if (!viewport || !bar) return
+    function align() {
+      if (!viewport || !bar) return
+      const inset = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop)
+      bar.style.setProperty('--keyboard', viewport.scale === 1 ? inset + 'px' : '0px')
+    }
+    align()
+    viewport.addEventListener('resize', align)
+    viewport.addEventListener('scroll', align)
+    return () => {
+      viewport.removeEventListener('resize', align)
+      viewport.removeEventListener('scroll', align)
+    }
+  }, [])
   const voiceSettings = state.profile.voice
   const narrationText = useMemo(() => {
     if (!topic) return ''
@@ -228,7 +277,8 @@ export function LessonPlayer({ lang, topicId, onExit, onOpenTopic, topicIds }: L
     return [l.summary, ...(l.paragraphs || []), l.example?.narration || ''].filter(Boolean).join(' ')
   }, [topic])
 
-  const progressPct = topic && ordered.length ? Math.round(((index + (checked ? 1 : 0)) / ordered.length) * 100) : 0
+  const progressPct =
+    topic && ordered.length ? Math.round(((index + (checked ? 1 : 0)) / ordered.length) * 100) : 0
 
   return (
     <div className="ck-player">
@@ -242,15 +292,21 @@ export function LessonPlayer({ lang, topicId, onExit, onOpenTopic, topicIds }: L
         <button type="button" className="ck-back" onClick={onExit} aria-label="Back to the learning path">
           <ArrowLeft size={17} />
         </button>
-        <div className="ck-bar" aria-label="Lesson progress">
+        <div
+          className="ck-bar"
+          role="progressbar"
+          aria-valuenow={screen === 'intro' ? 0 : screen === 'summary' ? 100 : progressPct}
+          aria-label="Lesson progress"
+        >
           <i style={{ width: `${screen === 'intro' ? 4 : screen === 'summary' ? 100 : progressPct}%` }} />
         </div>
-        <span className="ck-chip ck-chip-gold">
-          <Sparkles size={12} /> {state.profile.xp} XP
-        </span>
-        <span className="ck-chip">
-          <Flame size={12} /> {state.profile.streak}
-        </span>
+        <strong>
+          {screen === 'exercise'
+            ? `${index + 1} of ${ordered.length}`
+            : screen === 'summary'
+              ? 'Complete'
+              : 'Introduction'}
+        </strong>
       </div>
 
       {screen === 'loading' && <div className="ck-lesson">Loading lesson…</div>}
@@ -258,14 +314,24 @@ export function LessonPlayer({ lang, topicId, onExit, onOpenTopic, topicIds }: L
         <div className="ck-lesson">
           <h1>Could not load this lesson</h1>
           <p>{error}</p>
-          <button type="button" className="ck-btn ck-btn-primary" onClick={onExit}>Back to the path</button>
+          <button type="button" className="ck-btn ck-btn-primary" onClick={onExit}>
+            Back to the path
+          </button>
         </div>
       )}
 
       {screen === 'intro' && topic && (
         <>
+          <VoiceTutorBar
+            text={narrationText}
+            settings={voiceSettings}
+            onSettings={(s) => saveVoice(s)}
+            label="Voice tutor"
+          />
           <article className="ck-lesson">
-            <span className="ck-chip ck-chip-outline">{LEVEL_NAMES[mastery.level]} stage · {topic.title}</span>
+            <span className="ck-chip ck-chip-outline">
+              {LEVEL_NAMES[mastery.level]} stage · {topic.title}
+            </span>
             <h1>{topic.lesson.title}</h1>
             <p className="ck-summary">{topic.lesson.summary}</p>
             {topic.lesson.paragraphs.map((p, i) => (
@@ -273,7 +339,7 @@ export function LessonPlayer({ lang, topicId, onExit, onOpenTopic, topicIds }: L
             ))}
             {topic.lesson.example && (
               <div className="ck-example">
-                <pre>{topic.lesson.example.code}</pre>
+                <Source code={topic.lesson.example.code} lang={lang} />
                 {topic.lesson.example.output !== undefined && (
                   <div className="ck-example-out">Output → {topic.lesson.example.output}</div>
                 )}
@@ -295,39 +361,51 @@ export function LessonPlayer({ lang, topicId, onExit, onOpenTopic, topicIds }: L
               </ul>
             )}
           </article>
-          <VoiceTutorBar
-            text={narrationText}
-            settings={voiceSettings}
-            onSettings={s => saveVoice(s)}
-            label="Voice Tutor · lesson narration"
-          />
           <div className="ck-actionbar">
-            <button type="button" className="ck-btn ck-btn-primary" onClick={() => setScreen('exercise')}>
-              Start {ordered.length} exercises <ChevronRight size={17} />
+            <button
+              type="button"
+              className={resume.length ? 'ck-btn ck-btn-ghost' : 'ck-btn ck-btn-primary'}
+              onClick={() => setScreen('exercise')}
+            >
+              {resume.length ? 'Restart lesson' : `Start ${ordered.length} exercises`} <ChevronRight size={17} />
             </button>
+            {!!resume.length && (
+              <button
+                className="ck-btn ck-btn-primary"
+                onClick={() => {
+                  setOrdered(resume)
+                  setScreen('exercise')
+                }}
+              >
+                Resume · {resume.length} left
+              </button>
+            )}
           </div>
         </>
       )}
 
       {screen === 'exercise' && exercise && (
         <>
-          <div className="ck-player-top" style={{ marginTop: 4 }}>
-            <span className="ck-chip ck-chip-outline">{index + 1} of {ordered.length}</span>
-            <span className="ck-level">{LEVEL_NAMES[exercise.level]} · {exercise.level}/5</span>
-            <span className="ck-spacer" style={{ flex: 1 }} />
-            <span className="ck-chip">{FORMAT_LABELS[exercise.format]}</span>
-          </div>
-
+          <VoiceTutorBar
+            text={
+              checked
+                ? exercise.explanation
+                : hints > 1
+                  ? exercise.hint2 || exercise.hint
+                  : hints
+                    ? exercise.hint
+                    : exercise.prompt
+            }
+            settings={voiceSettings}
+            onSettings={saveVoice}
+          />
           <ExerciseCard
             exercise={exercise}
             lang={lang}
             answer={answer}
-            checked={checked}
+            checked={checked || running}
             result={result}
-            onAnswer={a => {
-              setAnswer(a)
-              if (!checked && attempts === 1 && result === null) setFirstTry(v => v)
-            }}
+            onAnswer={setAnswer}
             caseStates={caseStates}
           />
 
@@ -347,7 +425,7 @@ export function LessonPlayer({ lang, topicId, onExit, onOpenTopic, topicIds }: L
           )}
 
           {checked && result && !selfGraded && (
-            <div className={`ck-feedback ${result.ok ? 'is-good' : 'is-bad'}`}>
+            <div role="status" className={`ck-feedback ${result.ok ? 'is-good' : 'is-bad'}`}>
               <h3>
                 {result.ok ? <CheckCircle2 size={20} /> : <XCircle size={20} />}
                 {result.ok ? (firstTry && hints === 0 ? 'Correct — first try!' : 'Correct!') : 'Not quite'}
@@ -359,22 +437,36 @@ export function LessonPlayer({ lang, topicId, onExit, onOpenTopic, topicIds }: L
               )}
               {result.ok && outcome && (outcome.award.xp > 0 || outcome.bonusXp > 0) && (
                 <p>
-                  <span className="ck-chip ck-chip-gold">
-                    +{outcome.award.xp + outcome.bonusXp} XP
-                  </span>{' '}
-                  <small style={{ color: 'var(--ck-ink-soft)' }}>{[...outcome.award.reasons, ...outcome.bonusReasons].join(' · ')}</small>
+                  <span className="ck-chip ck-chip-gold">+{outcome.award.xp + outcome.bonusXp} XP</span>{' '}
+                  <small style={{ color: 'var(--ck-ink-soft)' }}>
+                    {[...outcome.award.reasons, ...outcome.bonusReasons].join(' · ')}
+                  </small>
                 </p>
               )}
-              {!result.ok && <p><small style={{ color: 'var(--ck-ink-soft)' }}>This one goes to your Mistake Notebook for daily revision.</small></p>}
+              {!result.ok && (
+                <p>
+                  <small style={{ color: 'var(--ck-ink-soft)' }}>
+                    This one goes to your Mistake Notebook for daily revision.
+                  </small>
+                </p>
+              )}
             </div>
           )}
 
           {checked && exercise.format === 'explain' && !selfGraded && (
             <div className="ck-feedback is-good">
-              <h3><CheckCircle2 size={20} /> Compare your explanation</h3>
-              <p>Read the model answer above, then grade yourself honestly — self-assessment is a developer skill.</p>
+              <h3>
+                <CheckCircle2 size={20} /> Compare your explanation
+              </h3>
+              <p>
+                Read the model answer above, then grade yourself honestly — self-assessment is a developer skill.
+              </p>
               <div style={{ display: 'flex', gap: 10, marginTop: 10, flexWrap: 'wrap' }}>
-                <button type="button" className="ck-btn ck-btn-primary ck-btn-sm" onClick={() => onSelfGrade(true)}>
+                <button
+                  type="button"
+                  className="ck-btn ck-btn-primary ck-btn-sm"
+                  onClick={() => onSelfGrade(true)}
+                >
                   My explanation matches
                 </button>
                 <button type="button" className="ck-btn ck-btn-ghost ck-btn-sm" onClick={() => onSelfGrade(false)}>
@@ -386,14 +478,20 @@ export function LessonPlayer({ lang, topicId, onExit, onOpenTopic, topicIds }: L
 
           {!checked && (
             <div className="ck-actionbar">
-              <button type="button" className="ck-btn ck-btn-ghost" onClick={revealHint} disabled={hints >= 2 || (!exercise.hint2 && hints >= 1)}>
-                <Lightbulb size={16} /> Hint {hints > 0 ? `(${hints}/2)` : ''}
+              <button
+                type="button"
+                className="ck-btn ck-btn-ghost"
+                onClick={revealHint}
+                disabled={hints >= 2 || (!exercise.hint2 && hints >= 1)}
+              >
+                <Lightbulb size={16} />{' '}
+                {hints === 0 ? 'Hint' : hints === 1 && exercise.hint2 ? 'Example' : 'Hint shown'}
               </button>
               <button
                 type="button"
                 className="ck-btn ck-btn-primary"
                 onClick={onCheck}
-                disabled={running || !answer}
+                disabled={running || !isReady(exercise, answer)}
               >
                 {running ? 'Running your code…' : 'Check answer'}
               </button>
@@ -407,7 +505,12 @@ export function LessonPlayer({ lang, topicId, onExit, onOpenTopic, topicIds }: L
                   Try again
                 </button>
               )}
-              <button type="button" className="ck-btn ck-btn-primary" onClick={onNext} disabled={exercise.format === 'explain' && !selfGraded}>
+              <button
+                type="button"
+                className="ck-btn ck-btn-primary"
+                onClick={onNext}
+                disabled={exercise.format === 'explain' && !selfGraded}
+              >
                 {index + 1 < ordered.length ? 'Continue' : 'Finish lesson'} <ChevronRight size={17} />
               </button>
             </div>
@@ -419,14 +522,20 @@ export function LessonPlayer({ lang, topicId, onExit, onOpenTopic, topicIds }: L
         <div className="ck-summary-card">
           <span className="ck-chip ck-chip-gold">Lesson complete</span>
           <h1>Nicely done! 🌿</h1>
-          <p style={{ color: 'var(--ck-ink-soft)' }}>{topic.title} · you solved {sessionCorrect} of {ordered.length}</p>
+          <p style={{ color: 'var(--ck-ink-soft)' }}>
+            {topic.title} · you solved {sessionCorrect} of {ordered.length}
+          </p>
           <div className="ck-xp-award">
             +{sessionXp} <small>XP this session</small>
           </div>
           <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap', marginTop: 8 }}>
             <span className="ck-chip">Mastery {Math.round(mastery.mastery)}%</span>
-            <span className="ck-chip ck-chip-fern">Level {mastery.level} · {LEVEL_NAMES[mastery.level]}</span>
-            <span className="ck-chip"><Flame size={12} /> {state.profile.streak}-day streak</span>
+            <span className="ck-chip ck-chip-fern">
+              Level {mastery.level} · {LEVEL_NAMES[mastery.level]}
+            </span>
+            <span className="ck-chip">
+              <Flame size={12} /> {state.profile.streak}-day streak
+            </span>
           </div>
           {outcome?.topicCompleted && (
             <p style={{ marginTop: 12 }}>

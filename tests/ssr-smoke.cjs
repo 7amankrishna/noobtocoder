@@ -89,7 +89,8 @@ async function main() {
 
     // 1. hub — learn view
     const hub = renderToString(React.createElement(CodeLookPage, { language: 'python', view: 'learn' }))
-    check('hub/learn', hub, ['Learn to think in code', 'Total XP', 'Achievements'])
+    check('hub/learn', hub, ['My learning', 'Learning sections', 'progress'])
+    check('hub/progress', renderToString(React.createElement(CodeLookPage, {language:'python',view:'progress'})), ['Total XP','Achievements','Daily goal'])
 
     // 1b. full LearnView with a real manifest from disk
     const { LearnView } = await server.ssrLoadModule('/src/features/learning/CodeLookPage.tsx')
@@ -98,7 +99,7 @@ async function main() {
     const learnFull = renderToString(React.createElement(LearnView, {
       lang: 'python', manifest, state: learnState, onOpenTopic: () => {}, onPlacement: () => {}
     }))
-    check('learn-view', learnFull, ['placement assessment', 'The learning path', 'Foundation', 'Independent developer', 'Values, variables and output'])
+    check('learn-view', learnFull, ['placement test', 'Learning path', 'Start lesson', 'Foundation', 'Independent developer', 'Values, variables and output'])
 
     // 2. hub — practice + explore views
     const practice = renderToString(React.createElement(CodeLookPage, { language: 'python', view: 'practice' }))

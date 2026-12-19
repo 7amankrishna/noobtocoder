@@ -8,7 +8,7 @@ import { ArrowLeft, CheckCircle2, ChevronRight, GraduationCap, XCircle } from 'l
 import type { Lang, PlacementContent, PlacementQuestion } from '../types'
 import { loadPlacement } from '../curriculum'
 import { checkExercise, type CheckResult, type ExerciseAnswer } from '../grading'
-import { ExerciseCard } from './ExerciseCard'
+import { ExerciseCard, isReady } from './ExerciseCard'
 
 export interface PlacementTestProps {
   lang: Lang
@@ -121,7 +121,7 @@ export function PlacementTest({ lang, mode, onFinish, onExit }: PlacementTestPro
 
       {!checked ? (
         <div className="ck-actionbar">
-          <button type="button" className="ck-btn ck-btn-primary" onClick={onCheck} disabled={!answer}>
+          <button type="button" className="ck-btn ck-btn-primary" onClick={onCheck} disabled={!isReady(question,answer)}>
             Check answer <ChevronRight size={16} />
           </button>
         </div>
@@ -150,7 +150,7 @@ export function PlacementSummary({ mode, result, stageTitles, onExit }: Placemen
         <span className="ck-chip ck-chip-gold">{mode === 'placement' ? 'Placement complete' : 'Assessment complete'}</span>
         <h1>{result.score}%</h1>
         <div className="ck-xp-award">
-          +200 <small>XP for completing a mastery assessment</small>
+          +200 <small>XP for completing the assessment</small>
         </div>
         <div className="ck-placement-result">
           {Object.entries(result.stages).map(([stage, s]) => {

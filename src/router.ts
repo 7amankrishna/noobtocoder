@@ -2,7 +2,7 @@ import { languages, learning, type Lang } from './model'
 import type { LabTool, PrimarySection } from './config/navigation'
 
 export type AuthRoute = 'login' | 'signup' | 'forgot-password'
-export type CodeLookView = 'learn' | 'practice' | 'explore' | 'placement'
+export type CodeLookView = 'learn' | 'practice' | 'explore' | 'placement' | 'progress'
 
 export interface AppRoute {
   section: PrimarySection
@@ -76,8 +76,8 @@ export function parseRoute(): AppRoute {
       const l = languages.find(x => x === parts[2]) || lang
       return { section: 'code', language: l, labTool: 'syntax', codeView: 'placement' }
     }
-    if (v === 'practice' || v === 'explore') {
-      return { section: 'code', language: lang, labTool: 'syntax', codeView: v }
+    if (v === 'practice' || v === 'explore' || v === 'progress') {
+      return { section: 'code', language: languages.find(x => x === parts[2]) || lang, labTool: 'syntax', codeView: v }
     }
     return { section: 'code', language: lang, labTool: 'syntax', codeView: 'learn' }
   }
