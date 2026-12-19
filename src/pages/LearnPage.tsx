@@ -586,9 +586,11 @@ function LessonWorkspace({
                 >
                   Reset example
                 </Button>
-                <Button variant="ghost" size="sm" aria-expanded={input.visible} onClick={input.toggle}>
-                  Input
-                </Button>
+                {input.required && (
+                  <Button variant="ghost" size="sm" aria-controls="standard-input" onClick={input.focus}>
+                    Input
+                  </Button>
+                )}
                 <Button variant="secondary" size="sm" onClick={() => startTrace('run')}>
                   <Play size={14} /> Run
                 </Button>

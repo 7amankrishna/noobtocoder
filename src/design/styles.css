@@ -3758,3 +3758,30 @@ kbd {
   .cl-standard-input-row textarea { font-size: 16px; }
   .cl-standard-input-row .cl-btn { width: 100%; min-height: 44px; }
 }
+
+.cl-standard-input-label {
+  overflow-wrap: anywhere;
+  align-items: flex-start;
+}
+.cl-standard-input-label svg { flex-shrink: 0; margin-top: 2px; }
+.cl-standard-input-prompts {
+  font-size: 13px;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+.cl-standard-input-prompts ol { margin: 4px 0 0; padding-left: 20px; }
+
+@media (max-width: 800px) {
+  /* Put the input directly below the active editor/visualization pane,
+     before playback controls, rather than above the editor. */
+  .cl-ide-shell, .cl-lesson-sandbox {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .cl-ide-shell > .cl-standard-input,
+  .cl-lesson-sandbox > .cl-standard-input { order: 1; }
+  .cl-ide-shell > .playback,
+  .cl-lesson-sandbox > .playback { order: 2; }
+  .cl-ide-shell > .cl-lab-status-bar { order: 3; }
+}

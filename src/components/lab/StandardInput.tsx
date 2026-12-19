@@ -1,27 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { TerminalSquare } from 'lucide-react'
-import type { Lang, Program, Recording } from '../../model'
+import type { Program, Recording } from '../../model'
+import { getInputPrompts } from './inputPrompts'
 import { Button } from '../ui/Primitives'
 
 type Mode = 'run' | 'trace'
 type Finish = (r: Recording) => void
-
-// Mask comments and string literals before looking for standard-input APIs.
-// Keep line breaks and whitespace so calls split across lines can still match.
-export function needsStandardInput(language: Lang, source: string): boolean {
-  const literals = language === 'python'
-    ? /"""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\[\s\S]|[^"\\\n])*"|'(?:\\[\s\S]|[^'\\\n])*'|#[^\n]*/g
-    : /\/\*[\s\S]*?\*\/|\/\/[^\n]*|"""[\s\S]*?"""|"(?:\\[\s\S]|[^"\\\n])*"|'(?:\\[\s\S]|[^'\\\n])*'/g
-  const code = source.replace(literals, match => match.replace(/[^\n]/g, ' '))
-  if (language === 'python') {
-    return /\b(?:input|raw_input)\s*\(|\bstdin\b|\bopen\s*\(\s*0\b/.test(code)
-  }
-  if (language === 'java') {
-    return /\bSystem\s*\.\s*(?:in\b|console\s*\()/.test(code)
-  }
-  const cInput = /\b(?:scanf(?:_s)?|getchar(?:_unlocked)?|gets(?:_s)?)\s*\(|\b(?:[fv]?scanf(?:_s)?|fgets|fgetc|getc|fread|getline|getdelim)\s*\([^;]*?\bstdin\b|\bread\s*\(\s*(?:0|STDIN_FILENO)\s*,/
-  return cInput.test(code) || (language === 'cpp' && /\bcin\b/.test(code))
-}
 
 function submittedInput(value: string) {
   // Enter sends the final line (including an intentionally empty line).
@@ -35,16 +19,18 @@ export function useStandardInput(
   onInput: (value: string) => void,
   execute: (p: Program, mode: Mode, onFinish?: Finish) => void
 ) {
-  const required = useMemo(
-    () => [program.source, ...Object.values(program.files || {})].some(source => needsStandardInput(program.language, source)),
+  const prompts = useMemo(
+    () => [program.source, ...Object.values(program.files || {})].flatMap(source => getInputPrompts(program.language, source)),
     [program.language, program.source, program.files]
   )
+  const required = prompts.length > 0
+  const heading = prompts[0] || 'Standard input'
+  const laterPrompts = prompts.slice(1).filter((prompt): prompt is string => !!prompt)
   const key = JSON.stringify([version, program.language, program.source, program.files])
-  const [manual, setManual] = useState(false)
   const [pending, setPending] = useState<{ key: string; mode: Mode; onFinish?: Finish } | null>(null)
   const field = useRef<HTMLTextAreaElement>(null)
   const waiting = pending?.key === key ? pending : null
-  const visible = required || manual || !!waiting
+  const visible = required
 
   useEffect(() => {
     setPending(null)
@@ -67,19 +53,16 @@ export function useStandardInput(
     const value = field.current?.value ?? program.input
     const input = submittedInput(value)
     setPending(null)
+    field.current?.blur()
     execute({ ...program, input }, waiting?.mode ?? 'run', waiting?.onFinish)
   }
 
   return {
-    required, visible, waiting, field, requestRun, submit, onInput,
+    required, visible, waiting, field, requestRun, submit, onInput, heading, laterPrompts,
     value: program.input,
-    toggle() {
-      if (required) {
-        field.current?.focus()
-        field.current?.scrollIntoView({ block: 'nearest' })
-      } else {
-        setManual(v => !v)
-      }
+    focus() {
+      field.current?.focus()
+      field.current?.scrollIntoView({ block: 'nearest' })
     }
   }
 }
@@ -96,8 +79,14 @@ export function StandardInputPanel({ input }: { input: ReturnType<typeof useStan
       }}
     >
       <label htmlFor="standard-input" className="cl-standard-input-label">
-        <TerminalSquare size={16} aria-hidden="true" /> Standard input
+        <TerminalSquare size={16} aria-hidden="true" /> {input.heading}
       </label>
+      {input.laterPrompts.length > 0 && (
+        <div className="cl-standard-input-prompts">
+          <span>Additional prompts (in code order):</span>
+          <ol>{input.laterPrompts.map((prompt, index) => <li key={index}>{prompt}</li>)}</ol>
+        </div>
+      )}
       <p id="standard-input-help" role="status">
         {input.waiting ? 'Waiting for input. ' : ''}
         Enter values separated by spaces or lines. Enter submits; Shift+Enter adds a line.
@@ -105,7 +94,6 @@ export function StandardInputPanel({ input }: { input: ReturnType<typeof useStan
       <div className="cl-standard-input-row">
         <textarea
           id="standard-input"
-          aria-label="Standard input"
           aria-describedby="standard-input-help"
           ref={input.field}
           placeholder="Type program input here…"

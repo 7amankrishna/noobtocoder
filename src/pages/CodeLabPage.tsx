@@ -247,6 +247,9 @@ export function CodeLabPage({
     })
     if (matchMedia('(max-width: 800px)').matches) {
       setMobileTab(mode === 'run' ? 'console' : 'visualize')
+      requestAnimationFrame(() => {
+        document.querySelector('.cl-lab-regions')?.scrollIntoView({ block: 'nearest' })
+      })
     }
   }
 
@@ -696,10 +699,11 @@ export function CodeLabPage({
                 </div>
 
                 <div className="sourceFoot">
-                  <button type="button" aria-controls="standard-input" aria-expanded={input.visible} onClick={input.toggle}>
-                    <TerminalSquare size={14} /> Input{program.input ? ' •' : ''}
-                    <ChevronDown size={14} />
-                  </button>
+                  {input.required && (
+                    <button type="button" aria-controls="standard-input" onClick={input.focus}>
+                      <TerminalSquare size={14} /> Input{program.input ? ' •' : ''}
+                    </button>
+                  )}
                   <div className="editActions">
                     {['Undo', 'Redo', 'Indent'].map(a => (
                       <button key={a} type="button" onClick={() => editorRef.current?.action(a)}>
