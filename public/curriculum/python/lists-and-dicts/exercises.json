@@ -1,0 +1,120 @@
+{
+ "id": "lists-and-dicts",
+ "exercises": [
+  {
+   "id": "python.lists-and-dicts.quiz-1",
+   "format": "quiz",
+   "level": 2,
+   "prompt": "Which structure maps unique keys to values?",
+   "hint": "Think of a phone book that maps names to numbers.",
+   "explanation": "A dictionary stores each value behind a key and looks it up directly.",
+   "options": [
+    "Dictionary",
+    "List",
+    "String",
+    "Loop"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "python.lists-and-dicts.predict-2",
+   "format": "predict",
+   "level": 2,
+   "prompt": "What does this program print?",
+   "hint": "append adds to the end; indexing counts from zero.",
+   "explanation": "The list grows to 4 values, and nums[0] is still the first value, 3.",
+   "answer": "4 3",
+   "code": "nums = [3, 1, 2]\nnums.append(4)\nprint(len(nums), nums[0])"
+  },
+  {
+   "id": "python.lists-and-dicts.debug-3",
+   "format": "debug",
+   "level": 2,
+   "prompt": "This program should print the largest value, but it gives the wrong answer when every value is negative. Find the bug.",
+   "hint": "Track what best holds at the start — and whether any list value can beat it.",
+   "explanation": "Starting the running best at 0 silently assumes values are positive. Start from the first real value instead: best = nums[0].",
+   "hint2": "Worked example with different values: with [5, 2] the program looks right, because 0 is smaller than 5.",
+   "code": "nums = [-4, -9, -2]\nbest = 0\nfor n in nums:\n    if n > best:\n        best = n\nprint(best)",
+   "bugLine": 2,
+   "lineChoices": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "reasons": [
+    "Line 2 starts best at 0, which is larger than every negative value, so best never updates",
+    "Line 3 visits the values in the wrong order",
+    "Line 4 should use >= instead of >",
+    "Line 6 prints the wrong variable"
+   ],
+   "reasonAnswer": 0,
+   "fix": "best = nums[0]"
+  },
+  {
+   "id": "python.lists-and-dicts.match-4",
+   "format": "match",
+   "level": 3,
+   "prompt": "Match each structure to the job it does best.",
+   "hint": "Ask what question the structure answers fastest.",
+   "explanation": "Dictionaries answer \"what is behind this key?\", lists answer \"what is at this position?\", sets answer \"have we seen this before?\".",
+   "pairs": [
+    {
+     "left": "Dictionary",
+     "right": "A phone book: name → number"
+    },
+    {
+     "left": "List",
+     "right": "Scores in the order they were recorded"
+    },
+    {
+     "left": "Set",
+     "right": "Unique tags with fast membership checks"
+    }
+   ]
+  },
+  {
+   "id": "python.lists-and-dicts.code-5",
+   "format": "code",
+   "level": 3,
+   "prompt": "Read n, then n numbers on one line, and print the largest.",
+   "hint": "Keep a running best, starting from the first real value — not from 0.",
+   "explanation": "input().split() breaks the line into pieces, map(int, …) converts them, and one loop keeps the largest.",
+   "hint2": "Worked example with different values: for \"2 8\" the passes leave best at 8.",
+   "cases": [
+    {
+     "input": "4\n3 9 2 7",
+     "output": "9"
+    },
+    {
+     "input": "1\n-5",
+     "output": "-5"
+    }
+   ],
+   "stdin": true,
+   "solution": "n = int(input())\nnums = list(map(int, input().split()))\nbest = nums[0]\nfor v in nums:\n    if v > best:\n        best = v\nprint(best)"
+  },
+  {
+   "id": "python.lists-and-dicts.fill-6",
+   "format": "fill",
+   "level": 3,
+   "prompt": "Complete the lookup that prints Grace's age.",
+   "hint": "Dictionary lookup puts the key inside square brackets.",
+   "explanation": "ages[\"Grace\"] reads the value stored behind the key \"Grace\": 42.",
+   "code": "ages = {\"Ada\": 36, \"Grace\": 42}\nprint(ages{{0}})",
+   "blanks": [
+    {
+     "choices": [
+      "[\"Grace\"]",
+      "[\"Ada\"]",
+      ".keys()",
+      "[0]"
+     ],
+     "answer": "[\"Grace\"]"
+    }
+   ]
+  }
+ ]
+}

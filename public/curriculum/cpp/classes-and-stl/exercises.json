@@ -1,0 +1,73 @@
+{
+ "id": "classes-and-stl",
+ "exercises": [
+  {
+   "id": "cpp.classes-and-stl.quiz-1",
+   "format": "quiz",
+   "level": 2,
+   "prompt": "What does a class combine?",
+   "hint": "A class models one kind of thing in the problem.",
+   "explanation": "A class bundles the state (data) and behaviour (member functions) of one kind of object.",
+   "options": [
+    "Data members and the functions that operate on them",
+    "Only global variables",
+    "Loops and conditions",
+    "Two programs into one"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "cpp.classes-and-stl.predict-2",
+   "format": "predict",
+   "level": 3,
+   "prompt": "What does this program print?",
+   "hint": "Each call to increment adds one to the object’s own state.",
+   "explanation": "The constructor zeroes value; two increments make it 2; get reports 2.",
+   "answer": "2",
+   "code": "#include <iostream>\nusing namespace std;\nclass Counter {\n    int value;\npublic:\n    Counter() { value = 0; }\n    void increment() { value++; }\n    int get() { return value; }\n};\nint main() {\n    Counter c;\n    c.increment();\n    c.increment();\n    cout << c.get() << endl;\n    return 0;\n}"
+  },
+  {
+   "id": "cpp.classes-and-stl.match-3",
+   "format": "match",
+   "level": 3,
+   "prompt": "Match each STL container to the job it does best.",
+   "hint": "Ask what question the container answers fastest.",
+   "explanation": "vector answers \"what is at this position?\", map answers \"what is behind this key?\", set answers \"have we seen this?\".",
+   "pairs": [
+    {
+     "left": "vector",
+     "right": "A growable array of values in order"
+    },
+    {
+     "left": "map",
+     "right": "Key → value lookups"
+    },
+    {
+     "left": "set",
+     "right": "Uniqueness with fast membership tests"
+    }
+   ]
+  },
+  {
+   "id": "cpp.classes-and-stl.code-4",
+   "format": "code",
+   "level": 3,
+   "prompt": "Read n, then n numbers, and print the largest.",
+   "hint": "Seed the running best from the first value read.",
+   "explanation": "The first value seeds best; later values replace it only when larger — so negatives work too.",
+   "hint2": "Worked example with different values: 8 2 leaves best at 8.",
+   "cases": [
+    {
+     "input": "4\n3 9 2 7",
+     "output": "9"
+    },
+    {
+     "input": "1\n-5",
+     "output": "-5"
+    }
+   ],
+   "stdin": true,
+   "solution": "#include <iostream>\nusing namespace std;\nint main() {\n    int n;\n    cin >> n;\n    int best = 0;\n    for (int i = 0; i < n; i++) {\n        int v;\n        cin >> v;\n        if (i == 0 || v > best)\n            best = v;\n    }\n    cout << best << endl;\n    return 0;\n}"
+  }
+ ]
+}

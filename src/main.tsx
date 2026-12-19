@@ -15,6 +15,7 @@ import './design/tokens.css'
 import './design/styles.css'
 
 const LearnPage = lazy(() => import('./pages/LearnPage').then(m => ({ default: m.LearnPage })))
+const CodeLookPage = lazy(() => import('./features/learning/CodeLookPage').then(m => ({ default: m.CodeLookPage })))
 const CodeLabPage = lazy(() => import('./pages/CodeLabPage').then(m => ({ default: m.CodeLabPage })))
 const PracticePage = lazy(() => import('./pages/PracticePage').then(m => ({ default: m.PracticePage })))
 const WorkPage = lazy(() => import('./pages/WorkPage').then(m => ({ default: m.WorkPage })))
@@ -92,6 +93,7 @@ function App() {
     const titleMap: Record<AppRoute['section'], string> = {
       home: 'Home',
       learn: route.lessonId !== undefined && topics[route.lessonId] ? topics[route.lessonId] : 'Learn',
+      code: 'CodeLook',
       lab: 'Code Lab',
       practice: 'Practice',
       work: 'My Work',
@@ -218,6 +220,14 @@ function App() {
       <AppShell route={route} dark={dark} onToggleTheme={toggleTheme} focusMode={focusMode}>
         <Suspense fallback={<div className="cl-page-loading">Loading workspace…</div>}>
           {route.section === 'home' && <HomePage />}
+
+          {route.section === 'code' && (
+            <CodeLookPage
+              language={route.language}
+              view={route.codeView || 'learn'}
+              topicId={route.codeTopic}
+            />
+          )}
 
           {route.section === 'learn' && (
             <LearnPage

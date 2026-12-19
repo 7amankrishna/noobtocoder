@@ -1,0 +1,60 @@
+{
+ "id": "design-and-projects",
+ "exercises": [
+  {
+   "id": "cpp.design-and-projects.debug-1",
+   "format": "debug",
+   "level": 5,
+   "prompt": "This function should return the largest value but has an ownership bug. Find it.",
+   "hint": "What does clear() do to the memory that best points into?",
+   "explanation": "The pointer references storage inside the vector; clearing frees that storage, so the later read is a dangling reference.",
+   "hint2": "Worked example with different values: printing before clear() would show 9 correctly.",
+   "code": "int *biggest(vector<int> &v) {\n    int *best = &v[0];\n    for (int &x : v)\n        if (x > *best)\n            best = &x;\n    return best;\n}\nint main() {\n    vector<int> data = {3, 9, 2};\n    int *p = biggest(data);\n    data.clear();\n    cout << *p << endl;\n}",
+   "bugLine": 12,
+   "lineChoices": [
+    2,
+    4,
+    11,
+    12
+   ],
+   "reasons": [
+    "Line 12 reads through p after data.clear() released the storage the pointer refers to",
+    "Line 2 must use new",
+    "Line 4 should compare with >=",
+    "Line 11 should copy the vector"
+   ],
+   "reasonAnswer": 0,
+   "fix": "Use the value before clearing data, or copy it: int result = *p;"
+  },
+  {
+   "id": "cpp.design-and-projects.code-2",
+   "format": "code",
+   "level": 5,
+   "prompt": "Read n and n scores (space-separated on one line), then print the total and the best on one line.",
+   "hint": "Track two accumulators in one pass.",
+   "explanation": "One loop accumulates the total and keeps the running best.",
+   "hint2": "Worked example with different values: 4 and 6 print \"10 6\".",
+   "cases": [
+    {
+     "input": "3\n7 9 8",
+     "output": "24 9"
+    },
+    {
+     "input": "1\n5",
+     "output": "5 5"
+    }
+   ],
+   "stdin": true,
+   "solution": "#include <iostream>\nusing namespace std;\nint main() {\n    int n;\n    cin >> n;\n    int total = 0, best = 0;\n    for (int i = 0; i < n; i++) {\n        int v;\n        cin >> v;\n        total += v;\n        if (i == 0 || v > best)\n            best = v;\n    }\n    cout << total << \" \" << best << endl;\n    return 0;\n}"
+  },
+  {
+   "id": "cpp.design-and-projects.explain-3",
+   "format": "explain",
+   "level": 5,
+   "prompt": "A teammate asks you to review a class that manages a raw FILE* handle. What ownership rules do you insist on?",
+   "hint": "One owner, one release — and define what copying means.",
+   "explanation": "Owning a raw resource means every special member function must be written or deleted; RAII wrappers make this automatic.",
+   "modelAnswer": "The class should follow the Rule of Three/Five: if it owns the handle, define destructor, copy constructor, copy assignment (and move versions) or delete copying outright. The destructor calls fclose exactly once; moves transfer the handle and null the source; no two objects ever own the same handle. Better still, wrap it in a unique_ptr with a custom deleter."
+  }
+ ]
+}

@@ -1,0 +1,60 @@
+{
+ "id": "testing-and-projects",
+ "exercises": [
+  {
+   "id": "java.testing-and-projects.debug-1",
+   "format": "debug",
+   "level": 5,
+   "prompt": "This gradebook compiles but reports wrong averages. Find the bug.",
+   "hint": "Integer division happens before the result becomes a double.",
+   "explanation": "total / length is integer division; cast one operand to double first to keep the fraction.",
+   "hint2": "Worked example with different values: scores 2, 3, 5 give 3.0 instead of about 3.33.",
+   "code": "static double average(int[] scores) {\n    int total = 0;\n    for (int s : scores)\n        total += s;\n    return total / scores.length;\n}",
+   "bugLine": 5,
+   "lineChoices": [
+    1,
+    2,
+    4,
+    5
+   ],
+   "reasons": [
+    "Line 5 divides int by int, so Java throws away the fraction before the implicit conversion to double",
+    "Line 1 must return int",
+    "Line 2 should start total at 1",
+    "Line 4 adds one value too many"
+   ],
+   "reasonAnswer": 0,
+   "fix": "return (double) total / scores.length;"
+  },
+  {
+   "id": "java.testing-and-projects.code-2",
+   "format": "code",
+   "level": 5,
+   "prompt": "Read n and n scores (one per line), then print the total and the best on one line.",
+   "hint": "Track two accumulators in one pass.",
+   "explanation": "One loop accumulates the total and keeps the running best.",
+   "hint2": "Worked example with different values: 4 and 6 print \"10 6\".",
+   "cases": [
+    {
+     "input": "3\n7\n9\n8",
+     "output": "24 9"
+    },
+    {
+     "input": "1\n5",
+     "output": "5 5"
+    }
+   ],
+   "stdin": true,
+   "solution": "import java.util.Scanner;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        int n = in.nextInt();\n        int total = 0;\n        int best = 0;\n        for (int i = 0; i < n; i++) {\n            int v = in.nextInt();\n            total += v;\n            if (i == 0 || v > best)\n                best = v;\n        }\n        System.out.println(total + \" \" + best);\n    }\n}"
+  },
+  {
+   "id": "java.testing-and-projects.explain-3",
+   "format": "explain",
+   "level": 5,
+   "prompt": "A project works in production but tests fail after a refactor. What is your plan?",
+   "hint": "Contract vs accident: which changed?",
+   "explanation": "Tests failing after a refactor signal either a real regression or over-specified tests; decide deliberately which it is.",
+   "modelAnswer": "First determine whether the refactor changed behaviour or the tests encoded an accident: run the failing test alone, inspect the first failing assertion, and compare with the intended contract. If behaviour changed accidentally, fix the code and add a regression test. If the tests pinned an implementation detail, update them deliberately — and record why in the commit."
+  }
+ ]
+}

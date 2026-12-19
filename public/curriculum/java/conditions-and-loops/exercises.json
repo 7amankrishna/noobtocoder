@@ -1,0 +1,70 @@
+{
+ "id": "conditions-and-loops",
+ "exercises": [
+  {
+   "id": "java.conditions-and-loops.quiz-1",
+   "format": "quiz",
+   "level": 2,
+   "prompt": "Which comparison correctly tests text equality in Java?",
+   "hint": "Strings are objects, not primitives.",
+   "explanation": "== checks whether two references point at the same object; .equals() compares the characters.",
+   "options": [
+    "a.equals(b)",
+    "a == b",
+    "a = b",
+    "a.compare(b) == 1"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "java.conditions-and-loops.predict-2",
+   "format": "predict",
+   "level": 2,
+   "prompt": "What does this program print?",
+   "hint": "Check each comparison, then combine with &&.",
+   "explanation": "7 is between 5 and 10, so both conditions hold and yes is printed.",
+   "answer": "yes",
+   "code": "public class Main {\n    public static void main(String[] args) {\n        int x = 7;\n        if (x > 5 && x < 10) {\n            System.out.println(\"yes\");\n        } else {\n            System.out.println(\"no\");\n        }\n    }\n}"
+  },
+  {
+   "id": "java.conditions-and-loops.arrange-3",
+   "format": "arrange",
+   "level": 2,
+   "prompt": "Arrange these lines into a loop that prints 3, 2, 1.",
+   "hint": "The loop must move toward its stopping condition.",
+   "explanation": "i decrements each pass; the loop stops when i reaches 0.",
+   "lines": [
+    "int i = 3;",
+    "while (i > 0) {",
+    "    System.out.println(i);",
+    "    i--;",
+    "}"
+   ]
+  },
+  {
+   "id": "java.conditions-and-loops.code-4",
+   "format": "code",
+   "level": 3,
+   "prompt": "Read a number and print POSITIVE, NEGATIVE or ZERO.",
+   "hint": "Three outcomes need two conditions and a final else.",
+   "explanation": "The if handles positives, else if handles negatives, and the else catches exactly zero.",
+   "hint2": "Worked example with different values: input -8 prints NEGATIVE.",
+   "cases": [
+    {
+     "input": "5",
+     "output": "POSITIVE"
+    },
+    {
+     "input": "-3",
+     "output": "NEGATIVE"
+    },
+    {
+     "input": "0",
+     "output": "ZERO"
+    }
+   ],
+   "stdin": true,
+   "solution": "import java.util.Scanner;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        int n = in.nextInt();\n        if (n > 0) {\n            System.out.println(\"POSITIVE\");\n        } else if (n < 0) {\n            System.out.println(\"NEGATIVE\");\n        } else {\n            System.out.println(\"ZERO\");\n        }\n    }\n}"
+  }
+ ]
+}

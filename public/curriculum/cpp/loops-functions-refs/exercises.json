@@ -1,0 +1,99 @@
+{
+ "id": "loops-functions-refs",
+ "exercises": [
+  {
+   "id": "cpp.loops-functions-refs.predict-1",
+   "format": "predict",
+   "level": 2,
+   "prompt": "What does this program print?",
+   "hint": "The loop runs for i = 1 up to and including 5.",
+   "explanation": "1 + 2 + 3 + 4 + 5 = 15.",
+   "code": "#include <iostream>\nusing namespace std;\nint main() {\n    int total = 0;\n    for (int i = 1; i <= 5; i++)\n        total += i;\n    cout << total << endl;\n    return 0;\n}",
+   "answer": "15",
+   "choices": [
+    "10",
+    "15",
+    "20",
+    "5"
+   ]
+  },
+  {
+   "id": "cpp.loops-functions-refs.arrange-2",
+   "format": "arrange",
+   "level": 2,
+   "prompt": "Arrange these lines into a function that doubles its argument, plus two calls.",
+   "hint": "Define the function before calling it.",
+   "explanation": "The function must exist before use; the calls print 8 and 20.",
+   "lines": [
+    "int double_it(int n) {",
+    "    return n * 2;",
+    "}",
+    "cout << double_it(4) << endl;",
+    "cout << double_it(10) << endl;"
+   ]
+  },
+  {
+   "id": "cpp.loops-functions-refs.trace-3",
+   "format": "trace",
+   "level": 3,
+   "prompt": "Watch the reference update the caller’s variable.",
+   "hint": "accumulate adds 1 + 2 + 3 into its total parameter.",
+   "explanation": "A reference parameter aliases the caller’s variable, so the function’s additions are visible after the call.",
+   "code": "int main() {\n    int sum = 0;\n    accumulate(3, sum);\n    cout << sum << endl;\n    return 0;\n}",
+   "table": [
+    {
+     "line": 2,
+     "vars": {
+      "sum": "0"
+     },
+     "note": "before the call"
+    },
+    {
+     "line": 3,
+     "vars": {
+      "sum": "6"
+     },
+     "note": "inside accumulate: 1 + 2 + 3 added through the reference"
+    },
+    {
+     "line": 4,
+     "vars": {
+      "sum": "6"
+     },
+     "note": "back in main — the change stuck"
+    }
+   ],
+   "asks": [
+    {
+     "question": "What value does sum hold right after the call returns?",
+     "answer": "6"
+    },
+    {
+     "question": "Because sum is passed by …, the function updates the caller’s own variable.",
+     "answer": "reference"
+    }
+   ]
+  },
+  {
+   "id": "cpp.loops-functions-refs.code-4",
+   "format": "code",
+   "level": 3,
+   "prompt": "Read N and print the sum 1 + 2 + … + N.",
+   "hint": "Accumulate with a running total from 1 to n.",
+   "explanation": "The loop adds each value from 1 through N into total.",
+   "hint2": "Worked example with different values: N = 4 gives 10.",
+   "cases": [
+    {
+     "input": "5",
+     "output": "15"
+    },
+    {
+     "input": "10",
+     "output": "55"
+    }
+   ],
+   "stdin": true,
+   "solution": "#include <iostream>\nusing namespace std;\nint main() {\n    int n;\n    cin >> n;\n    int total = 0;\n    for (int i = 1; i <= n; i++)\n        total += i;\n    cout << total << endl;\n    return 0;\n}"
+  }
+ ]
+}

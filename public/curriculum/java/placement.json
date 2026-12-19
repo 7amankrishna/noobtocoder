@@ -1,0 +1,141 @@
+{
+ "language": "java",
+ "title": "Java placement assessment",
+ "questions": [
+  {
+   "format": "quiz",
+   "level": 2,
+   "prompt": "What does System.out.println(x) do?",
+   "options": [
+    "Prints x and moves to a new line",
+    "Reads x from input",
+    "Deletes x",
+    "Compiles x"
+   ],
+   "answer": 0,
+   "hint": "The name says print line.",
+   "explanation": "println prints its argument and ends the line.",
+   "id": "java.placement.p1",
+   "stage": "foundation"
+  },
+  {
+   "format": "predict",
+   "answer": "8",
+   "level": 2,
+   "prompt": "What does this program print?",
+   "code": "public class Main {\n    public static void main(String[] args) {\n        int x = 2;\n        System.out.println(x + x * 3);\n    }\n}",
+   "hint": "Multiplication binds tighter than addition.",
+   "explanation": "x + x * 3 = 2 + 6 = 8.",
+   "id": "java.placement.p2",
+   "stage": "foundation"
+  },
+  {
+   "format": "quiz",
+   "level": 2,
+   "prompt": "Which tests whether two Strings hold the same characters?",
+   "options": [
+    "a.equals(b)",
+    "a == b",
+    "a = b",
+    "a.compare(b)"
+   ],
+   "answer": 0,
+   "hint": "Strings are objects.",
+   "explanation": ".equals() compares string contents.",
+   "id": "java.placement.p3",
+   "stage": "logical"
+  },
+  {
+   "format": "predict",
+   "answer": "even",
+   "level": 2,
+   "prompt": "What does this program print?",
+   "code": "public class Main {\n    public static void main(String[] args) {\n        int x = 8;\n        if (x % 2 == 0) {\n            System.out.println(\"even\");\n        } else {\n            System.out.println(\"odd\");\n        }\n    }\n}",
+   "hint": "8 divides evenly by 2.",
+   "explanation": "8 % 2 is 0, so even is printed.",
+   "id": "java.placement.p4",
+   "stage": "logical"
+  },
+  {
+   "format": "predict",
+   "answer": "10",
+   "level": 3,
+   "prompt": "What does this program print?",
+   "code": "public class Main {\n    public static void main(String[] args) {\n        int s = 0;\n        for (int i = 1; i <= 4; i++)\n            s += i;\n        System.out.println(s);\n    }\n}",
+   "hint": "The loop includes 4.",
+   "explanation": "1 + 2 + 3 + 4 = 10.",
+   "id": "java.placement.p5",
+   "stage": "solving"
+  },
+  {
+   "format": "quiz",
+   "level": 2,
+   "prompt": "For int[] a of length 3, which index is out of bounds?",
+   "options": [
+    "3",
+    "0",
+    "1",
+    "2"
+   ],
+   "answer": 0,
+   "hint": "Indices run 0 … length-1.",
+   "explanation": "Indices 0–2 are valid; a[3] throws.",
+   "id": "java.placement.p6",
+   "stage": "solving"
+  },
+  {
+   "format": "quiz",
+   "level": 2,
+   "prompt": "What does an interface provide?",
+   "options": [
+    "A contract of methods a type must implement",
+    "A loop",
+    "A variable",
+    "The main method"
+   ],
+   "answer": 0,
+   "hint": "It describes ability, not behaviour.",
+   "explanation": "Interfaces declare method signatures; classes implement them.",
+   "id": "java.placement.p7",
+   "stage": "core"
+  },
+  {
+   "format": "predict",
+   "answer": "a",
+   "level": 3,
+   "prompt": "What does this program print?",
+   "code": "public class Main {\n    public static void main(String[] args) {\n        String s = \"java\";\n        System.out.println(s.charAt(1));\n    }\n}",
+   "hint": "charAt counts from zero.",
+   "explanation": "charAt(1) is the second character: a.",
+   "id": "java.placement.p8",
+   "stage": "core"
+  },
+  {
+   "format": "quiz",
+   "level": 3,
+   "prompt": "Which collection answers key → value lookups?",
+   "options": [
+    "HashMap",
+    "ArrayList",
+    "StringBuilder",
+    "Stack trace"
+   ],
+   "answer": 0,
+   "hint": "The name says map.",
+   "explanation": "HashMap stores values behind keys.",
+   "id": "java.placement.p9",
+   "stage": "advanced"
+  },
+  {
+   "format": "predict",
+   "answer": "10",
+   "level": 3,
+   "prompt": "What does this program print?",
+   "code": "public class Main {\n    public static void main(String[] args) {\n        int n = 3;\n        System.out.println(n > 2 ? 10 : 20);\n    }\n}",
+   "hint": "The ternary takes the first value when the condition is true.",
+   "explanation": "3 > 2 is true, so the result is 10.",
+   "id": "java.placement.p10",
+   "stage": "advanced"
+  }
+ ]
+}

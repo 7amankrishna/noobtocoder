@@ -1,0 +1,90 @@
+{
+ "id": "build-and-debug",
+ "exercises": [
+  {
+   "id": "python.build-and-debug.debug-1",
+   "format": "debug",
+   "level": 5,
+   "prompt": "The average of [2, 3, 5] should be about 3.33, but this program prints 3. Find the bug.",
+   "hint": "Which division operator keeps the fraction?",
+   "explanation": "// is floor division: 10 // 3 is 3. Plain / keeps the fraction: 10 / 3 is about 3.33.",
+   "code": "nums = [2, 3, 5]\ntotal = 0\nfor n in nums:\n    total += n\navg = total // len(nums)\nprint(avg)",
+   "bugLine": 5,
+   "lineChoices": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "reasons": [
+    "Line 5 uses //, which throws away the fractional part of the average",
+    "Line 2 should start total at 1",
+    "Line 4 adds one value too many",
+    "Line 6 prints the sum instead of the average"
+   ],
+   "reasonAnswer": 0,
+   "fix": "avg = total / len(nums)"
+  },
+  {
+   "id": "python.build-and-debug.code-2",
+   "format": "code",
+   "level": 5,
+   "prompt": "Read n and n scores (one per line), then print the total and the best score on one line.",
+   "hint": "Accumulate the total and track the best in the same pass.",
+   "explanation": "One loop reads each score, adds it to total and keeps the largest in best. Two accumulators, one pass.",
+   "hint2": "Worked example with different values: scores 4 and 6 print \"10 6\".",
+   "cases": [
+    {
+     "input": "3\n7\n9\n8",
+     "output": "24 9"
+    },
+    {
+     "input": "1\n5",
+     "output": "5 5"
+    }
+   ],
+   "stdin": true,
+   "solution": "n = int(input())\ntotal = 0\nbest = 0\nfor i in range(n):\n    score = int(input())\n    total += score\n    if score > best:\n        best = score\nprint(total, best)"
+  },
+  {
+   "id": "python.build-and-debug.arrange-3",
+   "format": "arrange",
+   "level": 5,
+   "prompt": "Arrange these lines into a program that defines a function and calls it twice.",
+   "hint": "A function must be defined before it is called.",
+   "explanation": "The def block creates the function; the calls below use it with different arguments, printing 8 and 20.",
+   "lines": [
+    "def double(n):",
+    "    return n * 2",
+    "print(double(4))",
+    "print(double(10))"
+   ]
+  },
+  {
+   "id": "python.build-and-debug.explain-4",
+   "format": "explain",
+   "level": 5,
+   "prompt": "Your program works for the sample input but fails the hidden tests. Lay out your debugging plan.",
+   "hint": "Edge cases first, then find the first divergence.",
+   "explanation": "Methodical debugging beats guessing: reproduce, locate the first wrong assumption, fix, then regression-test.",
+   "modelAnswer": "Reproduce the failure with my own edge cases: empty input, one element, zeros, negatives, and the largest allowed size. Trace or print values step by step and find the first place where what actually happens diverges from what I assumed. Fix that first divergence — not the symptom — then re-run every case plus earlier inputs as a regression check."
+  },
+  {
+   "id": "python.build-and-debug.quiz-5",
+   "format": "quiz",
+   "level": 4,
+   "prompt": "A program prints an unexpected value. What should you do first?",
+   "hint": "Find where reality first differs from your expectation.",
+   "explanation": "Tracing reveals the first divergence between assumption and reality — that divergence is the bug.",
+   "options": [
+    "Trace the variables line by line and compare them with what you expected",
+    "Rewrite the whole program from scratch",
+    "Add random print statements and hope",
+    "Assume the compiler is broken"
+   ],
+   "answer": 0
+  }
+ ]
+}

@@ -1,0 +1,26 @@
+{
+ "id": "conditions-and-operators",
+ "language": "python",
+ "title": "Conditions and operators",
+ "stage": "logical",
+ "lesson": {
+  "title": "Programs that decide",
+  "summary": "Comparisons and Boolean logic turn a straight-line program into one that makes decisions.",
+  "paragraphs": [
+   "A condition is a question whose answer is True or False: x > 5, name == \"Ada\", score != 0. The if statement runs its body only when the condition is True, and the optional else body runs otherwise.",
+   "Operators combine conditions. and requires both sides to be True; or requires at least one; not flips the answer. Most real decisions are combinations: an adult is someone whose age is 18 or more.",
+   "Conditions are the heart of logical thinking: before writing code, say the rule out loud — \"if the number is greater than zero, it is positive\" — and the code almost writes itself."
+  ],
+  "narration": "A condition compares values and answers only true or false. The if statement asks the condition before running its body. In this example we compare temperature with thirty. It is greater, so the status becomes hot and that is what gets printed. When two conditions are joined with and, both must be true for the body to run.",
+  "example": {
+   "code": "temp = 35\nif temp > 30:\n    status = \"hot\"\nelse:\n    status = \"mild\"\nprint(status)",
+   "output": "hot",
+   "narration": "We store 35 in temp. The if checks whether temp is greater than 30. It is, so status becomes hot. The else body is skipped, and the program prints hot."
+  },
+  "takeaways": [
+   "A condition is a True/False question about values.",
+   "and needs both sides true; or needs at least one.",
+   "Say the rule in words before writing the if."
+  ]
+ }
+}

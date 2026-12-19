@@ -1,0 +1,26 @@
+{
+ "id": "collections-and-errors",
+ "language": "java",
+ "title": "Collections, generics and exceptions",
+ "stage": "advanced",
+ "lesson": {
+  "title": "The professional toolkit",
+  "summary": "ArrayList and HashMap replace hand-rolled storage; generics keep types safe; exceptions make failure explicit.",
+  "paragraphs": [
+   "The Collections Framework ships the structures every program needs: ArrayList for growable lists, HashMap for key → value, HashSet for uniqueness — all generic, all typed.",
+   "Generics put the type inside the angle brackets: ArrayList<Integer> holds integers and the compiler rejects anything else.",
+   "Exceptions separate the happy path from failure handling. try/catch declares what can fail and what to do about it; unchecked bugs like bad indices still surface loudly."
+  ],
+  "narration": "Real programs lean on the collections framework. An ArrayList grows as needed, a HashMap answers lookups, and generics keep the compiler checking the types you actually store. Exceptions make failure a declared possibility rather than a silent corruption.",
+  "example": {
+   "code": "import java.util.HashMap;\npublic class Main {\n    public static void main(String[] args) {\n        HashMap<String, Integer> ages = new HashMap<>();\n        ages.put(\"Ada\", 36);\n        ages.put(\"Grace\", 42);\n        System.out.println(ages.get(\"Grace\"));\n    }\n}",
+   "output": "42",
+   "narration": "The map stores each age behind a name. Looking up Grace returns forty two. Generics ensure only strings and integers enter this map."
+  },
+  "takeaways": [
+   "ArrayList, HashMap, HashSet cover most storage.",
+   "Generics make the compiler enforce element types.",
+   "try/catch makes failure explicit and recoverable."
+  ]
+ }
+}

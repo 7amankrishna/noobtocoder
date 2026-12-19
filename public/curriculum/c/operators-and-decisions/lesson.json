@@ -1,0 +1,26 @@
+{
+ "id": "operators-and-decisions",
+ "language": "c",
+ "title": "Operators and decisions",
+ "stage": "logical",
+ "lesson": {
+  "title": "Decisions in C",
+  "summary": "if, else and the comparison operators turn straight-line code into branching logic.",
+  "paragraphs": [
+   "C conditions use comparisons: >, <, >=, <=, == for equality and != for inequality. The combined operators && (and), || (or) and ! (not) build compound decisions.",
+   "A classic C trap: = assigns, == compares. Writing if (x = 5) assigns 5 and treats it as true — almost always a bug.",
+   "The ternary operator cond ? a : b is a compact one-line if/else that returns a value."
+  ],
+  "narration": "A condition in C is a question answered true or false. This example checks whether score is at least fifty. It is, so the program prints pass. Remember: one equals sign assigns a value, while two equals signs compare.",
+  "example": {
+   "code": "#include <stdio.h>\nint main(void) {\n    int score = 70;\n    if (score >= 50)\n        printf(\"pass\\n\");\n    else\n        printf(\"fail\\n\");\n    return 0;\n}",
+   "output": "pass",
+   "narration": "Score is seventy. The condition asks whether score is at least fifty. It is, so the program prints pass and skips the else branch."
+  },
+  "takeaways": [
+   "== compares; = assigns.",
+   "&& needs both sides true; || needs one.",
+   "Say the rule in English before writing the condition."
+  ]
+ }
+}

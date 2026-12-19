@@ -1,0 +1,106 @@
+{
+ "id": "efficiency-and-automation",
+ "exercises": [
+  {
+   "id": "python.efficiency-and-automation.compare-1",
+   "format": "compare",
+   "level": 4,
+   "prompt": "Inside a loop that scans n items, you must answer \"have we seen this value before?\". Which approach scales better?",
+   "hint": "Count the inner work: how many comparisons happen over n passes?",
+   "explanation": "B performs about n × n comparisons overall. A answers each membership question in about one step, so total work stays near n.",
+   "a": {
+    "label": "Solution A",
+    "code": "seen = set()\nfor x in data:\n    if x in seen:\n        print(\"again\")\n    seen.add(x)"
+   },
+   "b": {
+    "label": "Solution B",
+    "code": "history = []\nfor x in data:\n    found = False\n    for y in history:\n        if y == x:\n            found = True\n    if found:\n        print(\"again\")\n    history.append(x)"
+   },
+   "options": [
+    "A — membership in a set takes about one step, while B re-scans the whole history every pass",
+    "B — nested loops are more thorough",
+    "They always do the same amount of work",
+    "B — lists are faster than sets"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "python.efficiency-and-automation.predict-2",
+   "format": "predict",
+   "level": 4,
+   "prompt": "What does this program print?",
+   "hint": "Each pass prints a string built from i stars.",
+   "explanation": "Passes print 1, 2 and 3 stars, each on its own line.",
+   "answer": "*\n**\n***",
+   "code": "for i in range(1, 4):\n    print(\"*\" * i)"
+  },
+  {
+   "id": "python.efficiency-and-automation.debug-3",
+   "format": "debug",
+   "level": 4,
+   "prompt": "This countdown never stops. Find the bug.",
+   "hint": "Ask what each pass changes.",
+   "explanation": "A while loop repeats only while its condition holds; something in the body must move the state toward the stop.",
+   "hint2": "Worked example with different values: if the body also ran i -= 1, the prints would stop after 1.",
+   "code": "i = 5\nwhile i > 0:\n    print(i)",
+   "bugLine": 3,
+   "lineChoices": [
+    1,
+    2,
+    3
+   ],
+   "reasons": [
+    "Line 3 prints i but never changes it, so the condition stays true forever",
+    "Line 1 starts i too high",
+    "Line 2 should test i >= 0"
+   ],
+   "reasonAnswer": 0,
+   "fix": "Add i -= 1 inside the loop body."
+  },
+  {
+   "id": "python.efficiency-and-automation.explain-4",
+   "format": "explain",
+   "level": 4,
+   "prompt": "A teammate says: \"My program gives the right answer but takes forever on big inputs.\" Describe two things you would look for first.",
+   "hint": "Think about counting steps and repeated searches.",
+   "explanation": "Slow-but-correct programs usually waste work in the same two ways: too many passes, or re-answering questions a smarter structure could answer once.",
+   "modelAnswer": "1) Count how many times the expensive lines run — nested loops over the same data multiply (n outer passes × n inner passes). 2) Look for repeated work inside loops, like scanning a list linearly for membership when a set or dictionary would answer in one step. Reducing repeated work or passes helps far more than polishing syntax."
+  },
+  {
+   "id": "python.efficiency-and-automation.code-5",
+   "format": "code",
+   "level": 4,
+   "prompt": "Read n, then n numbers on one line, and print how many of them are even.",
+   "hint": "A counter behaves like a total, but adds 1 for each match.",
+   "explanation": "One pass checks each value with % 2 and counts the matches — no nested loops needed.",
+   "hint2": "Worked example with different values: \"1 1 1\" should print 0.",
+   "cases": [
+    {
+     "input": "5\n1 2 3 4 5",
+     "output": "2"
+    },
+    {
+     "input": "3\n2 4 6",
+     "output": "3"
+    }
+   ],
+   "stdin": true,
+   "solution": "n = int(input())\nnums = list(map(int, input().split()))\ncount = 0\nfor v in nums:\n    if v % 2 == 0:\n        count += 1\nprint(count)"
+  },
+  {
+   "id": "python.efficiency-and-automation.quiz-6",
+   "format": "quiz",
+   "level": 3,
+   "prompt": "Roughly how many steps does a loop nested inside a loop over n items take?",
+   "hint": "Each of the n outer passes runs n inner passes.",
+   "explanation": "n passes of n steps multiply: about n × n total steps.",
+   "options": [
+    "About n × n",
+    "About n",
+    "About 2 × n",
+    "About log n"
+   ],
+   "answer": 0
+  }
+ ]
+}

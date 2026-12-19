@@ -1,0 +1,26 @@
+{
+ "id": "build-a-c-project",
+ "language": "c",
+ "title": "Build and debug a C project",
+ "stage": "independent",
+ "lesson": {
+  "title": "Ship it carefully",
+  "summary": "Real C work is planning inputs and outputs, testing edge cases, and reading warnings like clues.",
+  "paragraphs": [
+   "Start a project by writing down the inputs, the outputs and the data that connects them. Give every variable a name that says what it means.",
+   "Edge cases matter more in C than anywhere: empty input, size zero, the maximum buffer size, negative values. Test them before the happy path feels \"done\".",
+   "Compiler warnings are free debugging. -Wall surfaces suspicious code before it becomes a crash. When a crash happens anyway, trace values with printf or a debugger and find the first wrong assumption."
+  ],
+  "narration": "Real projects combine reading input, transforming it and printing results. A clean plan names each step. Warnings from the compiler are hints, not noise. And every program deserves tests at the edges: empty input, one element, the largest allowed values.",
+  "example": {
+   "code": "#include <stdio.h>\nint main(void) {\n    int n;\n    scanf(\"%d\", &n);\n    int count = 0;\n    for (int i = 0; i < n; i++) {\n        int v;\n        scanf(\"%d\", &v);\n        if (v % 2 == 0)\n            count++;\n    }\n    printf(\"%d\\n\", count);\n    return 0;\n}",
+   "output": "2",
+   "narration": "The program reads how many numbers follow, then reads each number and counts the even ones. The count is printed at the end. One pass, clear steps."
+  },
+  "takeaways": [
+   "Plan input, output and data before coding.",
+   "Test edges first: empty, one, zero, negative, huge.",
+   "Read every compiler warning as a clue."
+  ]
+ }
+}

@@ -2,6 +2,7 @@ import { languages, learning, type Lang } from './model'
 import type { LabTool, PrimarySection } from './config/navigation'
 
 export type AuthRoute = 'login' | 'signup' | 'forgot-password'
+export type CodeLookView = 'learn' | 'practice' | 'explore' | 'placement'
 
 export interface AppRoute {
   section: PrimarySection
@@ -12,6 +13,8 @@ export interface AppRoute {
   classId?: string
   assignmentId?: string
   authMode?: AuthRoute
+  codeView?: CodeLookView
+  codeTopic?: string
 }
 
 const AUTH_ROUTES = new Set<AuthRoute>(['login', 'signup', 'forgot-password'])
@@ -61,6 +64,22 @@ export function parseRoute(): AppRoute {
       return { section: 'welcome', language: lang, labTool: 'syntax' }
     }
     return { section: 'home', language: lang, labTool: 'syntax' }
+  }
+
+  if (head === 'code') {
+    const v = parts[1]
+    if (v === 'learn') {
+      const l = languages.find(x => x === parts[2]) || lang
+      return { section: 'code', language: l, labTool: 'syntax', codeView: 'learn', codeTopic: parts[3] || undefined }
+    }
+    if (v === 'placement') {
+      const l = languages.find(x => x === parts[2]) || lang
+      return { section: 'code', language: l, labTool: 'syntax', codeView: 'placement' }
+    }
+    if (v === 'practice' || v === 'explore') {
+      return { section: 'code', language: lang, labTool: 'syntax', codeView: v }
+    }
+    return { section: 'code', language: lang, labTool: 'syntax', codeView: 'learn' }
   }
 
   if (head === 'learn') {

@@ -1,0 +1,26 @@
+{
+ "id": "conditions-and-loops",
+ "language": "java",
+ "title": "Conditions and loops",
+ "stage": "logical",
+ "lesson": {
+  "title": "Decisions and repetition, Java style",
+  "summary": "if/else decides; for/while repeat; && and || combine conditions.",
+  "paragraphs": [
+   "Java conditions must be boolean expressions — unlike C, if (x) will not compile unless x is a boolean. Comparisons return true or false.",
+   "The for loop carries its plan in one line; the enhanced for (for (int v : values)) visits each element directly.",
+   "Watch the classic trap: = assigns, == compares numbers, and .equals() compares text. \"abc\" == \"abc\" can be false for constructed strings."
+  ],
+  "narration": "This example classifies a score. Java conditions must be boolean questions. The if branch handles passes, the else handles the rest. For loops repeat a known number of times, and the enhanced for loop visits every element without index arithmetic.",
+  "example": {
+   "code": "public class Main {\n    public static void main(String[] args) {\n        int score = 70;\n        if (score >= 50) {\n            System.out.println(\"pass\");\n        } else {\n            System.out.println(\"fail\");\n        }\n    }\n}",
+   "output": "pass",
+   "narration": "Score is seventy, which is at least fifty, so the program prints pass. The else branch is skipped."
+  },
+  "takeaways": [
+   "Java conditions must be boolean.",
+   "== compares numbers; .equals() compares text.",
+   "The enhanced for visits each element directly."
+  ]
+ }
+}

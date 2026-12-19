@@ -1,0 +1,26 @@
+{
+ "id": "loops-and-functions",
+ "language": "c",
+ "title": "Loops and functions",
+ "stage": "solving",
+ "lesson": {
+  "title": "Repeat and reuse",
+  "summary": "for and while repeat work; functions name it and let you pass values in and get a result back.",
+  "paragraphs": [
+   "The C for loop carries its plan in one line: for (int i = 1; i <= 5; i++) runs the body once per value of i from 1 to 5. The while loop checks its condition before every pass.",
+   "Functions split a program into named pieces. Arguments are passed by value — the function receives a copy — so changing a parameter inside never changes the caller’s variable.",
+   "A function that calls itself is recursion. Every recursive function needs a base case: the smallest input it answers directly."
+  ],
+  "narration": "This loop adds the numbers from one to five. Total starts at zero. The loop variable i walks from one to five, and each value is added to total. After the last pass, total holds fifteen. That is accumulation: a running value that grows with each pass.",
+  "example": {
+   "code": "#include <stdio.h>\nint main(void) {\n    int total = 0;\n    for (int i = 1; i <= 5; i++)\n        total += i;\n    printf(\"%d\\n\", total);\n    return 0;\n}",
+   "output": "15",
+   "narration": "Total begins at zero. The loop runs five times, adding one, then two, then three, four and five. When the loop finishes, total holds fifteen, and the program prints it."
+  },
+  "takeaways": [
+   "for (init; condition; update) holds the whole loop plan.",
+   "Arguments are copied — pass a pointer to share and change.",
+   "Recursion needs a base case."
+  ]
+ }
+}

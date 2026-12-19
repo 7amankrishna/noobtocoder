@@ -2,6 +2,7 @@ import {
   House,
   BookOpen,
   Braces,
+  GraduationCap,
   Target,
   FolderOpen,
   School,
@@ -16,7 +17,7 @@ import {
   type LucideIcon
 } from 'lucide-react'
 
-export type PrimarySection = 'home' | 'learn' | 'lab' | 'practice' | 'work' | 'classroom' | 'settings' | 'more' | 'welcome'
+export type PrimarySection = 'home' | 'learn' | 'code' | 'lab' | 'practice' | 'work' | 'classroom' | 'settings' | 'more' | 'welcome'
 export type LabTool = 'syntax' | 'functions' | 'loops' | 'data-structures' | 'algorithms' | 'compare'
 
 export interface NavItem {
@@ -42,6 +43,7 @@ export interface LabToolItem {
  */
 export const DESKTOP_PRIMARY_NAV: NavItem[] = [
   { id: 'home', label: 'Home', path: '/', icon: House, description: 'Continue learning, progress & recent activity' },
+  { id: 'code', label: 'CodeLook', path: '/code', icon: GraduationCap, description: 'Adaptive lessons, XP, mastery & the Voice Tutor' },
   { id: 'learn', label: 'Learn', path: '/learn', icon: BookOpen, description: 'Structured curriculum across Python, Java, C & C++' },
   { id: 'lab', label: 'Code Lab', path: '/lab', icon: Braces, description: 'Interactive IDE, execution trace & visualizations' },
   { id: 'practice', label: 'Practice', path: '/practice', icon: Target, description: 'Coding exercises, checkpoints & challenges' },
@@ -61,7 +63,7 @@ export const DESKTOP_BOTTOM_NAV: NavItem[] = [
  */
 export const MOBILE_PRIMARY_NAV: NavItem[] = [
   { id: 'home', label: 'Home', path: '/', icon: House, description: 'Dashboard' },
-  { id: 'learn', label: 'Learn', path: '/learn', icon: BookOpen, description: 'Curriculum' },
+  { id: 'code', label: 'CodeLook', path: '/code', icon: GraduationCap, description: 'Adaptive lessons & XP' },
   { id: 'lab', label: 'Lab', path: '/lab', icon: Braces, description: 'Code Lab' },
   { id: 'practice', label: 'Practice', path: '/practice', icon: Target, description: 'Challenges' },
   { id: 'more', label: 'More', path: '/more', icon: Menu, description: 'My Work, Classroom & Settings' }
@@ -83,6 +85,7 @@ export const LAB_TOOLS: LabToolItem[] = [
  * Secondary destinations displayed inside the mobile "More" view.
  */
 export const MOBILE_MORE_DESTINATIONS: NavItem[] = [
+  { id: 'learn', label: 'Learn · Program library', path: '/learn', icon: BookOpen, description: 'The structured program curriculum, 49 programs per language' },
   { id: 'work', label: 'My Work', path: '/work', icon: FolderOpen, description: 'Saved programs, recent drafts & backups' },
   { id: 'classroom', label: 'Classroom', path: '/classroom', icon: School, description: 'Classes, assignments & teacher feedback' },
   { id: 'settings', label: 'Settings & Profile', path: '/settings', icon: Settings, description: 'Editor preferences, theme, account & runtime guide' }

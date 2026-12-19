@@ -1,0 +1,26 @@
+{
+ "id": "io-and-types",
+ "language": "cpp",
+ "title": "Input, output and types",
+ "stage": "foundation",
+ "lesson": {
+  "title": "Streams, values and names",
+  "summary": "cin reads, cout writes, and every name has a type the compiler checks.",
+  "paragraphs": [
+   "C++ programs start at main. cout << value sends a value to the output; cin >> name reads one in. The iostream library provides both.",
+   "Declarations give each variable a type: int for whole numbers, double for decimals, char for letters, bool for true/false, string for text.",
+   "C++ checks types at compile time. A type mismatch is caught before the program runs — one of the language’s quiet gifts."
+  ],
+  "narration": "C++ streams make input and output read like sentences. Cout writes, cin reads. Here we store a width and a height, multiply them into an area, and print the result. The type of each name is declared up front, so the compiler checks the arithmetic before the program ever runs.",
+  "example": {
+   "code": "#include <iostream>\nusing namespace std;\nint main() {\n    int width = 6;\n    int height = 7;\n    cout << width * height << endl;\n    return 0;\n}",
+   "output": "42",
+   "narration": "Width is six and height is seven. The expression width times height is calculated to forty two, and cout prints it."
+  },
+  "takeaways": [
+   "cout writes; cin reads.",
+   "Every variable has a declared type the compiler checks.",
+   "endl finishes the output line."
+  ]
+ }
+}

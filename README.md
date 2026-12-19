@@ -1,8 +1,10 @@
 # CodeLens V3
 
-[Desktop guide](DESKTOP.md) · [Classroom setup](MOBILE.md)
+[Desktop guide](DESKTOP.md) · [Classroom setup](MOBILE.md) · [CodeLook learning studio](CODELOOK.md)
 
-[Open Syntax in Action](https://noobtocoder.vercel.app/#/syntax/python) · [Learn Programming](https://noobtocoder.vercel.app/#/learn/python/0)
+[Open Syntax in Action](https://noobtocoder.vercel.app/#/syntax/python) · [Learn Programming](https://noobtocoder.vercel.app/#/code)
+
+Meet **CodeLook** at `/#/code` — the adaptive learning studio: bite-sized lessons across C, C++, Java and Python with 12 interactive exercise formats (predict the output, find the bug, arrange the code, write the program…), five adaptive difficulty levels, XP, achievements, a Mistake Notebook with spaced revision, a placement assessment and the Voice Tutor. Don't memorize code — learn to think in code. The classic program curriculum remains at `/#/learn`.
 
 Follow your own program through the editor, the values it changes and the text it prints. Choose **Python → Examples → Dijkstra · heapq** and press **Visualize**. Jump to the end for the shortest distances, then use Previous iteration to inspect `dist`. Change the B → D weight from 5 to 1. The distance to D drops from 8 to 4.
 
@@ -11,6 +13,7 @@ Follow your own program through the editor, the values it changes and the text i
 Use Node 22.12+, npm and Python 3.11+ with build-time access to GitHub. Install with `npm ci` and start `npm run dev`. Open the URL Vite prints. Build with `npm run build` and preview with `npm run preview`. Alternatively `docker compose up --build web` serves the production build on http://localhost:8000. Serving public/ directly only exposes legacy assets.
 
 - **Home** at `/#/` surfaces your current lesson, language progress across Python, Java, C and C++, recent saved programs and upcoming classroom assignments.
+- **CodeLook** at `/#/code` (plus `/#/code/learn/:lang/:topicId`, `/#/code/practice`, `/#/code/explore` and `/#/code/placement/:lang`) is the adaptive learning studio: static JSON curriculum, 12 exercise formats, adaptive difficulty (Discover → Master), XP/achievements/streaks, Mistake Notebook with spaced revision and the Voice Tutor — see [CODELOOK.md](CODELOOK.md).
 - **Learn** at `/#/learn` and `/#/learn/python/0` provides a structured 7-stage curriculum (49 programs per language, including 26 guided lessons and 23 specialist examples/checkpoints) with prediction, replay, notes and an optional collapsible Contextual Tutor.
 - **Code Lab** at `/#/lab` (plus `/#/lab/syntax`, `/#/lab/loops`, `/#/lab/functions`, `/#/lab/data-structures`, `/#/lab/algorithms`, `/#/lab/compare` and `/#/syntax/python`) is a resizable IDE with breakpoints, execution playback, variable/memory inspection, pattern grids, helper files (`+ File`) and a collapsible Contextual Tutor.
 - **Practice** at `/#/practice` combines 12 core coding challenges and 7 editable function checkpoints with difficulty, topic, language and completion filters.
