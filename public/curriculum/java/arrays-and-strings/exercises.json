@@ -1,0 +1,94 @@
+{
+ "id": "arrays-and-strings",
+ "exercises": [
+  {
+   "id": "java.arrays-and-strings.quiz-1",
+   "format": "quiz",
+   "level": 2,
+   "prompt": "For int[] a = new int[5], which index is out of bounds?",
+   "hint": "Indices start at 0.",
+   "explanation": "Indices 0–4 are valid; a[5] throws ArrayIndexOutOfBoundsException.",
+   "options": [
+    "5",
+    "0",
+    "4",
+    "2"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "java.arrays-and-strings.predict-2",
+   "format": "predict",
+   "level": 3,
+   "prompt": "What does this program print?",
+   "hint": "length counts characters; charAt counts from zero.",
+   "explanation": "\"java\" has 4 characters, and charAt(1) is the second: a.",
+   "answer": "4 a",
+   "code": "public class Main {\n    public static void main(String[] args) {\n        String s = \"java\";\n        System.out.println(s.length() + \" \" + s.charAt(1));\n    }\n}"
+  },
+  {
+   "id": "java.arrays-and-strings.trace-3",
+   "format": "trace",
+   "level": 3,
+   "prompt": "Watch the method frame and the running total.",
+   "hint": "The enhanced for visits every element once.",
+   "explanation": "Three passes add 2, 3 and 5; the return hands 10 back to the caller.",
+   "code": "static int total(int[] values) {\n    int s = 0;\n    for (int v : values)\n        s += v;\n    return s;\n}",
+   "table": [
+    {
+     "line": 2,
+     "vars": {
+      "s": "0"
+     },
+     "note": "new frame: values = {2, 3, 5}"
+    },
+    {
+     "line": 4,
+     "vars": {
+      "v": "5",
+      "s": "10"
+     },
+     "note": "after the third pass"
+    },
+    {
+     "line": 5,
+     "vars": {
+      "s": "10"
+     },
+     "note": "return resumes the caller with 10"
+    }
+   ],
+   "asks": [
+    {
+     "question": "What value is returned to the caller?",
+     "answer": "10"
+    },
+    {
+     "question": "How many times does the loop body run?",
+     "answer": "3"
+    }
+   ]
+  },
+  {
+   "id": "java.arrays-and-strings.code-4",
+   "format": "code",
+   "level": 3,
+   "prompt": "Read n, then n numbers, and print the largest.",
+   "hint": "Seed the running best from the first value read — not from 0.",
+   "explanation": "The first value seeds best; later values replace it only when larger, so all-negative input works.",
+   "hint2": "Worked example with different values: 8 2 leaves best at 8.",
+   "cases": [
+    {
+     "input": "4\n3 9 2 7",
+     "output": "9"
+    },
+    {
+     "input": "1\n-5",
+     "output": "-5"
+    }
+   ],
+   "stdin": true,
+   "solution": "import java.util.Scanner;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        int n = in.nextInt();\n        int best = 0;\n        for (int i = 0; i < n; i++) {\n            int v = in.nextInt();\n            if (i == 0 || v > best)\n                best = v;\n        }\n        System.out.println(best);\n    }\n}"
+  }
+ ]
+}

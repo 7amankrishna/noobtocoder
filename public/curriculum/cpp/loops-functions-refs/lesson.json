@@ -1,0 +1,26 @@
+{
+ "id": "loops-functions-refs",
+ "language": "cpp",
+ "title": "Loops, functions and references",
+ "stage": "solving",
+ "lesson": {
+  "title": "Reusable, precise repetition",
+  "summary": "for/while repeat; functions package; references let a function update the caller’s variable.",
+  "paragraphs": [
+   "Loops in C++ mirror C: for (init; condition; update) and while (condition). range-style thinking — \"this loop visits 1 through n\" — keeps bounds right.",
+   "Pass by value copies the argument; the function cannot change the caller’s variable. Pass by reference (int &x) aliases the original, and updates stick.",
+   "Choose deliberately: read-only inputs pass by const reference, outputs pass by reference, small values pass by value."
+  ],
+  "narration": "This function fills a variable through a reference. Because the parameter is a reference, the function reaches back and updates the caller’s own variable. That is the difference between a copy and an alias, and it is the key to writing functions that report results back.",
+  "example": {
+   "code": "#include <iostream>\nusing namespace std;\nvoid accumulate(int n, int &total) {\n    for (int i = 1; i <= n; i++)\n        total += i;\n}\nint main() {\n    int sum = 0;\n    accumulate(5, sum);\n    cout << sum << endl;\n    return 0;\n}",
+   "output": "15",
+   "narration": "Sum starts at zero. The function receives it by reference, so the loop’s additions reach the caller’s own variable. After the call, sum is fifteen."
+  },
+  "takeaways": [
+   "Pass by value copies; pass by reference aliases.",
+   "const reference passes large inputs cheaply and safely.",
+   "Bounds first: think 1 … n inclusive before writing the loop."
+  ]
+ }
+}

@@ -1,0 +1,77 @@
+{
+ "id": "memory-and-structs",
+ "exercises": [
+  {
+   "id": "c.memory-and-structs.quiz-1",
+   "format": "quiz",
+   "level": 3,
+   "prompt": "What is the proper pair for heap memory obtained with malloc?",
+   "hint": "malloc and its partner always come in pairs.",
+   "explanation": "Every malloc must be released exactly once with free — by a clear owner.",
+   "options": [
+    "free",
+    "delete",
+    "return",
+    "fclose"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "c.memory-and-structs.debug-2",
+   "format": "debug",
+   "level": 4,
+   "prompt": "This function leaks memory. Find the bug.",
+   "hint": "Who owns the allocation when nothing is found?",
+   "explanation": "When no even value exists there is nothing to hand back: release the block and return NULL so the contract is honest.",
+   "hint2": "Worked example with different values: with only odd inputs, the caller receives a pointer to garbage.",
+   "code": "int *first_even(int *a, int n) {\n    int *p = malloc(sizeof(int));\n    for (int i = 0; i < n; i++)\n        if (a[i] % 2 == 0) {\n            *p = a[i];\n            return p;\n        }\n    return p;\n}",
+   "bugLine": 7,
+   "lineChoices": [
+    2,
+    3,
+    5,
+    7
+   ],
+   "reasons": [
+    "Line 7 returns p when no even value exists, so the caller must free a value it cannot use — the allocation should be freed and NULL returned instead",
+    "Line 2 allocates the wrong type",
+    "Line 3 should scan backwards",
+    "Line 5 should copy the address, not the value"
+   ],
+   "reasonAnswer": 0,
+   "fix": "free(p);\nreturn NULL;"
+  },
+  {
+   "id": "c.memory-and-structs.compare-3",
+   "format": "compare",
+   "level": 4,
+   "prompt": "Two ways to return 1,000 values from a function. Which design is better and why?",
+   "hint": "What happens to a local variable when the function returns?",
+   "explanation": "Locals die at return, so B hands back a dangling address. A allocates on the heap and documents that the caller must free.",
+   "a": {
+    "label": "Solution A",
+    "code": "int *build(void) {\n    int *p = malloc(1000 * sizeof(int));\n    /* fill p */\n    return p;   // caller frees\n}"
+   },
+   "b": {
+    "label": "Solution B",
+    "code": "int *build(void) {\n    int local[1000];\n    /* fill local */\n    return local; // address of a local array\n}"
+   },
+   "options": [
+    "A — heap memory outlives the function; B returns an address whose stack memory is gone the moment the function returns",
+    "B — stack allocation is always safer",
+    "Both are equally safe",
+    "B — the compiler copies the array for the caller"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "c.memory-and-structs.explain-4",
+   "format": "explain",
+   "level": 4,
+   "prompt": "Explain why \"dangling pointer\" bugs are dangerous and how to avoid them.",
+   "hint": "Think about lifetime: who owns the memory and when does it end?",
+   "explanation": "Undefined behaviour from stale addresses is dangerous precisely because it is silent and delayed.",
+   "modelAnswer": "A dangling pointer still holds an address whose memory has been freed or has gone out of scope. Reading through it may appear to work, then corrupt unrelated data later — undefined behaviour that is hard to reproduce. Avoid them by freeing memory only at its single owner, setting pointers to NULL after free, never returning addresses of locals, and not using a block after ownership has been passed on."
+  }
+ ]
+}

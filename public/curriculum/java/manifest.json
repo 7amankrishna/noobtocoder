@@ -1,0 +1,122 @@
+{
+ "language": "java",
+ "title": "Java",
+ "tagline": "Application development",
+ "stages": [
+  {
+   "id": "foundation",
+   "title": "Foundation",
+   "blurb": "Variables, input, output and basic syntax",
+   "topics": [
+    "jvm-and-io"
+   ]
+  },
+  {
+   "id": "logical",
+   "title": "Logical thinking",
+   "blurb": "Conditions, operators and decision-making",
+   "topics": [
+    "conditions-and-loops"
+   ]
+  },
+  {
+   "id": "solving",
+   "title": "Problem solving",
+   "blurb": "Loops, patterns, functions and algorithms",
+   "topics": [
+    "arrays-and-strings"
+   ]
+  },
+  {
+   "id": "core",
+   "title": "Core programming",
+   "blurb": "Data structures, memory and language features",
+   "topics": [
+    "methods-and-oop"
+   ]
+  },
+  {
+   "id": "advanced",
+   "title": "Advanced programming",
+   "blurb": "Complex problems and real-world applications",
+   "topics": [
+    "collections-and-errors"
+   ]
+  },
+  {
+   "id": "independent",
+   "title": "Independent developer",
+   "blurb": "Projects, debugging and open-ended challenges",
+   "topics": [
+    "testing-and-projects"
+   ]
+  }
+ ],
+ "topics": [
+  {
+   "id": "jvm-and-io",
+   "title": "Java basics and input/output",
+   "stage": "foundation",
+   "minutes": 12,
+   "exerciseCount": 4,
+   "levels": [
+    1,
+    2
+   ]
+  },
+  {
+   "id": "conditions-and-loops",
+   "title": "Conditions and loops",
+   "stage": "logical",
+   "minutes": 14,
+   "exerciseCount": 4,
+   "levels": [
+    2,
+    3
+   ]
+  },
+  {
+   "id": "arrays-and-strings",
+   "title": "Arrays, strings and methods",
+   "stage": "solving",
+   "minutes": 16,
+   "exerciseCount": 4,
+   "levels": [
+    2,
+    3
+   ]
+  },
+  {
+   "id": "methods-and-oop",
+   "title": "OOP, interfaces and design",
+   "stage": "core",
+   "minutes": 16,
+   "exerciseCount": 4,
+   "levels": [
+    3,
+    4
+   ]
+  },
+  {
+   "id": "collections-and-errors",
+   "title": "Collections, generics and exceptions",
+   "stage": "advanced",
+   "minutes": 15,
+   "exerciseCount": 5,
+   "levels": [
+    3,
+    4
+   ]
+  },
+  {
+   "id": "testing-and-projects",
+   "title": "Testing and real projects",
+   "stage": "independent",
+   "minutes": 18,
+   "exerciseCount": 3,
+   "levels": [
+    5
+   ]
+  }
+ ]
+}

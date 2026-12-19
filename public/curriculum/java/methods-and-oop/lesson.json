@@ -1,0 +1,26 @@
+{
+ "id": "methods-and-oop",
+ "language": "java",
+ "title": "OOP, interfaces and design",
+ "stage": "core",
+ "lesson": {
+  "title": "Objects with intent",
+  "summary": "Classes model things, interfaces model contracts, and composition keeps designs flexible.",
+  "paragraphs": [
+   "A class declares fields (state) and methods (behaviour). The constructor initializes new objects; private fields with public methods protect invariants.",
+   "An interface declares what a type can do without saying how. Programming to interfaces lets implementations swap without rewriting callers.",
+   "Favour composition: build classes from other classes rather than deep inheritance chains. Inheritance models \"is a\"; composition models \"has a\"."
+  ],
+  "narration": "A class bundles state and behaviour for one kind of object. This Counter keeps its value private and exposes increment and get. Because the field is private, no outside code can corrupt it. Interfaces describe what a type can do, and programming to them keeps designs flexible.",
+  "example": {
+   "code": "public class Main {\n    static class Counter {\n        private int value = 0;\n        void increment() { value++; }\n        int get() { return value; }\n    }\n    public static void main(String[] args) {\n        Counter c = new Counter();\n        c.increment();\n        c.increment();\n        System.out.println(c.get());\n    }\n}",
+   "output": "2",
+   "narration": "The counter starts at zero. Two increments later, its getter reports two. The private field keeps the value safe."
+  },
+  "takeaways": [
+   "Private fields + public methods protect invariants.",
+   "Interfaces define contracts, not implementations.",
+   "Prefer composition over deep inheritance."
+  ]
+ }
+}

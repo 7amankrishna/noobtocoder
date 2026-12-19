@@ -47,6 +47,13 @@ function buildBreadcrumbs(route: AppRoute): { label: string; path?: string }[] {
         crumbs.push({ label: topics[route.lessonId] })
       }
       break
+    case 'code':
+      crumbs.push({ label: 'CodeLook', path: '/code' })
+      if (route.codeView === 'placement') crumbs.push({ label: 'Placement' })
+      else if (route.codeView === 'practice') crumbs.push({ label: 'Practice' })
+      else if (route.codeView === 'explore') crumbs.push({ label: 'Explore' })
+      else if (route.codeTopic) crumbs.push({ label: 'Learn', path: '/code/learn/' + route.language })
+      break
     case 'lab': {
       crumbs.push({ label: 'Code Lab', path: '/lab' })
       const tool = LAB_TOOLS.find(t => t.id === route.labTool)

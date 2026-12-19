@@ -1,0 +1,72 @@
+{
+ "id": "jvm-and-io",
+ "exercises": [
+  {
+   "id": "java.jvm-and-io.quiz-1",
+   "format": "quiz",
+   "level": 1,
+   "prompt": "Where does a Java application start running?",
+   "hint": "There is exactly one standard entry point.",
+   "explanation": "The JVM calls main first — its signature is fixed: public static void main(String[] args).",
+   "options": [
+    "In public static void main",
+    "At the top line of the file",
+    "Inside any loop",
+    "In the constructor"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "java.jvm-and-io.predict-2",
+   "format": "predict",
+   "level": 2,
+   "prompt": "What does this program print?",
+   "hint": "Multiplication binds tighter than addition.",
+   "explanation": "a * 4 is 12, plus 1 is 13.",
+   "answer": "13",
+   "code": "public class Main {\n    public static void main(String[] args) {\n        int a = 3;\n        System.out.println(a * 4 + 1);\n    }\n}"
+  },
+  {
+   "id": "java.jvm-and-io.fill-3",
+   "format": "fill",
+   "level": 2,
+   "prompt": "Complete the Scanner usage so it reads a whole number.",
+   "hint": "The method name says what it reads.",
+   "explanation": "nextInt() reads the next whole number from standard input.",
+   "code": "Scanner in = new Scanner(System.in);\nint n = in.{{0}}();",
+   "blanks": [
+    {
+     "choices": [
+      "nextInt",
+      "print",
+      "nextLine always",
+      "readInt"
+     ],
+     "answer": "nextInt"
+    }
+   ]
+  },
+  {
+   "id": "java.jvm-and-io.code-4",
+   "format": "code",
+   "level": 2,
+   "prompt": "Read a number and print its square.",
+   "hint": "Multiply the number by itself and print the result.",
+   "explanation": "n * n computes the square; System.out.println prints it on its own line.",
+   "hint2": "Worked example with different values: input 10 prints 100.",
+   "starter": "import java.util.Scanner;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        int n = in.nextInt();\n        // your code\n    }\n}",
+   "cases": [
+    {
+     "input": "5",
+     "output": "25"
+    },
+    {
+     "input": "12",
+     "output": "144"
+    }
+   ],
+   "stdin": true,
+   "solution": "import java.util.Scanner;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        int n = in.nextInt();\n        System.out.println(n * n);\n    }\n}"
+  }
+ ]
+}

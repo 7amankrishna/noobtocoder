@@ -1,0 +1,26 @@
+{
+ "id": "design-and-projects",
+ "language": "cpp",
+ "title": "Design, debug and deliver",
+ "stage": "independent",
+ "lesson": {
+  "title": "Engineering in the large",
+  "summary": "Split interfaces from implementations, test edge cases, and debug with a plan rather than hope.",
+  "paragraphs": [
+   "A maintainable C++ project separates .h interface files from .cpp implementations, keeps modules small, and lets each be tested alone.",
+   "Edge cases deserve early tests: empty containers, one element, maximum sizes. Invariants — statements that must always be true — are worth asserting.",
+   "When a bug appears, reproduce it small, inspect the first wrong assumption with a debugger, and fix the cause. Compiler warnings and sanitizers are your allies."
+  ],
+  "narration": "Real projects grow, and structure keeps them manageable. Header files describe what a module does; implementation files say how. Tests pin down behaviour at the edges. When something breaks, shrink it to the smallest failing case and watch the assumptions that fail.",
+  "example": {
+   "code": "#include <iostream>\n#include <vector>\nusing namespace std;\nint total(const vector<int> &v) {\n    int s = 0;\n    for (int x : v)\n        s += x;\n    return s;\n}\nint main() {\n    cout << total({2, 3, 5}) << \" \" << total({}) << endl;\n    return 0;\n}",
+   "output": "10 0",
+   "narration": "The function takes a vector by const reference and sums it. Passing two, three and five gives ten. An empty vector sums to zero — the edge case behaves naturally."
+  },
+  "takeaways": [
+   "Separate interface from implementation.",
+   "Test edges and state invariants early.",
+   "Reproduce bugs small; fix the first wrong assumption."
+  ]
+ }
+}

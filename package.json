@@ -6,7 +6,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "node tests/engine.cjs && node tests/learning.cjs && node tests/trace.cjs && node tests/curriculum.cjs",
+    "test": "node tests/engine.cjs && node tests/learning.cjs && node tests/trace.cjs && node tests/curriculum.cjs && node tests/codelook.cjs && node tests/ssr-smoke.cjs",
     "assets": "node scripts/java-assets.mjs && python3 scripts/runtime_assets.py",
     "prebuild": "npm run assets",
     "predev": "npm run assets"

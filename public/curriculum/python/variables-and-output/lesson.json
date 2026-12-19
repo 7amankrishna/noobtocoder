@@ -1,0 +1,26 @@
+{
+ "id": "variables-and-output",
+ "language": "python",
+ "title": "Values, variables and output",
+ "stage": "foundation",
+ "lesson": {
+  "title": "Values live behind names",
+  "summary": "A variable gives a name to a value so the program can use it later.",
+  "paragraphs": [
+   "Programs work with values: numbers like 1843, text like \"Ada\", and true/false answers. A variable gives one of these values a name so we can refer to it again — and change it — without repeating the value everywhere.",
+   "print sends a value to the output. What you print matters: text in quotes appears exactly as written, while an expression like year + 7 is calculated first and its result is printed.",
+   "Reading input works the other way round: input() returns what the learner types, always as text. Wrap it in int(...) or float(...) when you need a number to do arithmetic."
+  ],
+  "narration": "A variable is a name attached to a value. In this example we attach the text Ada to the name name, and the number 1843 to the name year. When we print name, the output shows Ada. When we print year plus seven, Python calculates first, so the output shows 1850. The name stays the same; the value behind it can change.",
+  "example": {
+   "code": "name = \"Ada\"\nyear = 1843\nprint(name)\nprint(year + 7)",
+   "output": "Ada\n1850",
+   "narration": "We create a variable called name and give it the text Ada. Then we create year and give it the number 1843. Printing name shows the text. Adding seven to year gives 1850, which is what the second print shows."
+  },
+  "takeaways": [
+   "A variable is a name attached to a value.",
+   "print evaluates expressions before printing them.",
+   "input() returns text; int(...) converts it to a number."
+  ]
+ }
+}

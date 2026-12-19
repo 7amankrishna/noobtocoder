@@ -1,0 +1,72 @@
+{
+ "id": "variables-and-io",
+ "exercises": [
+  {
+   "id": "c.variables-and-io.quiz-1",
+   "format": "quiz",
+   "level": 1,
+   "prompt": "What does #include <stdio.h> do?",
+   "hint": "printf is defined somewhere — the include file says where.",
+   "explanation": "The preprocessor copies in the standard I/O declarations so printf and scanf are known to the compiler.",
+   "options": [
+    "It brings in declarations for functions like printf and scanf",
+    "It starts the program",
+    "It creates a variable",
+    "It repeats a block of code"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "c.variables-and-io.predict-2",
+   "format": "predict",
+   "level": 2,
+   "prompt": "What does this program print?",
+   "hint": "Evaluate the expression before printing.",
+   "explanation": "a is 3, and 3 × 4 = 12.",
+   "answer": "12",
+   "code": "#include <stdio.h>\nint main(void) {\n    int a = 3;\n    printf(\"%d\\n\", a * 4);\n    return 0;\n}"
+  },
+  {
+   "id": "c.variables-and-io.fill-3",
+   "format": "fill",
+   "level": 2,
+   "prompt": "Complete the scanf call so it reads a whole number into n.",
+   "hint": "scanf stores what it reads — it needs the address of n.",
+   "explanation": "&n is the address of n, which is what scanf needs to store the value.",
+   "code": "int n;\nscanf(\"%d\", {{0}}n);",
+   "blanks": [
+    {
+     "choices": [
+      "&",
+      "*",
+      "no operator",
+      "%"
+     ],
+     "answer": "&"
+    }
+   ]
+  },
+  {
+   "id": "c.variables-and-io.code-4",
+   "format": "code",
+   "level": 2,
+   "prompt": "Read a number and print its square.",
+   "hint": "Multiply the number by itself and print with %d.",
+   "explanation": "n * n is the square; printf(\"%d\\n\", …) shows it on its own line.",
+   "hint2": "Worked example with different values: input 10 should print 100.",
+   "starter": "#include <stdio.h>\nint main(void) {\n    int n;\n    scanf(\"%d\", &n);\n    /* your code */\n    return 0;\n}",
+   "cases": [
+    {
+     "input": "5",
+     "output": "25"
+    },
+    {
+     "input": "12",
+     "output": "144"
+    }
+   ],
+   "stdin": true,
+   "solution": "#include <stdio.h>\nint main(void) {\n    int n;\n    scanf(\"%d\", &n);\n    printf(\"%d\\n\", n * n);\n    return 0;\n}"
+  }
+ ]
+}

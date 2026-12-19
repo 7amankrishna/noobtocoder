@@ -1,0 +1,141 @@
+{
+ "language": "python",
+ "title": "Python placement assessment",
+ "questions": [
+  {
+   "format": "predict",
+   "answer": "4",
+   "level": 2,
+   "prompt": "What does this program print?",
+   "code": "x = 2\nprint(x * x)",
+   "hint": "Replace x with its value.",
+   "explanation": "x is 2, and 2 × 2 is 4.",
+   "id": "python.placement.p1",
+   "stage": "foundation"
+  },
+  {
+   "format": "quiz",
+   "level": 2,
+   "prompt": "Which line stores the number 5 in a variable named count?",
+   "options": [
+    "count = 5",
+    "5 = count",
+    "print(5)",
+    "count == 5"
+   ],
+   "answer": 0,
+   "hint": "Assignment puts the value on the right behind the name on the left.",
+   "explanation": "Assignment uses a single =, name on the left and value on the right.",
+   "id": "python.placement.p2",
+   "stage": "foundation"
+  },
+  {
+   "format": "predict",
+   "answer": "small",
+   "level": 2,
+   "prompt": "What does this program print?",
+   "code": "x = 8\nif x > 10:\n    print(\"big\")\nelse:\n    print(\"small\")",
+   "hint": "Is 8 greater than 10?",
+   "explanation": "The condition is False, so the else body runs and prints small.",
+   "id": "python.placement.p3",
+   "stage": "logical"
+  },
+  {
+   "format": "quiz",
+   "level": 2,
+   "prompt": "What is the difference between = and ==?",
+   "options": [
+    "= assigns a value; == compares two values",
+    "= compares; == assigns",
+    "They do the same thing",
+    "= is only for numbers"
+   ],
+   "answer": 0,
+   "hint": "One is an action, the other is a question.",
+   "explanation": "= stores a value behind a name. == asks whether two values are equal.",
+   "id": "python.placement.p4",
+   "stage": "logical"
+  },
+  {
+   "format": "predict",
+   "answer": "6",
+   "level": 3,
+   "prompt": "What does this program print?",
+   "code": "total = 0\nfor i in range(1, 4):\n    total += i\nprint(total)",
+   "hint": "range(1, 4) visits 1, 2, 3.",
+   "explanation": "1 + 2 + 3 = 6.",
+   "id": "python.placement.p5",
+   "stage": "solving"
+  },
+  {
+   "format": "quiz",
+   "level": 2,
+   "prompt": "How many times does `for i in range(4):` run its body?",
+   "options": [
+    "4 times",
+    "3 times",
+    "5 times",
+    "Forever"
+   ],
+   "answer": 0,
+   "hint": "range(4) starts at 0 and stops before 4.",
+   "explanation": "range(4) produces 0, 1, 2, 3 — four values.",
+   "id": "python.placement.p6",
+   "stage": "solving"
+  },
+  {
+   "format": "quiz",
+   "level": 2,
+   "prompt": "Which structure maps unique keys to values?",
+   "options": [
+    "Dictionary",
+    "List",
+    "String",
+    "Loop"
+   ],
+   "answer": 0,
+   "hint": "Think of a phone book.",
+   "explanation": "A dictionary stores each value behind a key.",
+   "id": "python.placement.p7",
+   "stage": "core"
+  },
+  {
+   "format": "predict",
+   "answer": "8",
+   "level": 3,
+   "prompt": "What does this program print?",
+   "code": "nums = [4, 8, 15]\nprint(nums[1])",
+   "hint": "Indexing counts from zero.",
+   "explanation": "nums[1] is the second value: 8.",
+   "id": "python.placement.p8",
+   "stage": "core"
+  },
+  {
+   "format": "quiz",
+   "level": 3,
+   "prompt": "A loop inside a loop runs about n × n times. What do we call this when estimating speed?",
+   "options": [
+    "The growth rate of the work",
+    "A syntax error",
+    "A variable scope",
+    "A Boolean condition"
+   ],
+   "answer": 0,
+   "hint": "We describe how work grows as the input grows.",
+   "explanation": "Growth rate (complexity) describes how the number of steps grows with input size.",
+   "id": "python.placement.p9",
+   "stage": "advanced"
+  },
+  {
+   "format": "predict",
+   "answer": "True",
+   "level": 3,
+   "prompt": "What does this program print?",
+   "code": "seen = set()\nseen.add(3)\nprint(3 in seen)",
+   "hint": "A set remembers what was added.",
+   "explanation": "3 was added to the set, so the membership test prints True.",
+   "id": "python.placement.p10",
+   "stage": "advanced"
+  }
+ ]
+}

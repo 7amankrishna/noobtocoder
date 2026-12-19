@@ -1,0 +1,123 @@
+{
+ "language": "python",
+ "title": "Python",
+ "tagline": "Automation & data processing",
+ "stages": [
+  {
+   "id": "foundation",
+   "title": "Foundation",
+   "blurb": "Variables, input, output and basic syntax",
+   "topics": [
+    "variables-and-output"
+   ]
+  },
+  {
+   "id": "logical",
+   "title": "Logical thinking",
+   "blurb": "Conditions, operators and decision-making",
+   "topics": [
+    "conditions-and-operators"
+   ]
+  },
+  {
+   "id": "solving",
+   "title": "Problem solving",
+   "blurb": "Loops, patterns, functions and algorithms",
+   "topics": [
+    "loops-and-functions"
+   ]
+  },
+  {
+   "id": "core",
+   "title": "Core programming",
+   "blurb": "Data structures, memory and language features",
+   "topics": [
+    "lists-and-dicts"
+   ]
+  },
+  {
+   "id": "advanced",
+   "title": "Advanced programming",
+   "blurb": "Complex problems and real-world applications",
+   "topics": [
+    "efficiency-and-automation"
+   ]
+  },
+  {
+   "id": "independent",
+   "title": "Independent developer",
+   "blurb": "Projects, debugging and open-ended challenges",
+   "topics": [
+    "build-and-debug"
+   ]
+  }
+ ],
+ "topics": [
+  {
+   "id": "variables-and-output",
+   "title": "Values, variables and output",
+   "stage": "foundation",
+   "minutes": 12,
+   "exerciseCount": 6,
+   "levels": [
+    1,
+    2
+   ]
+  },
+  {
+   "id": "conditions-and-operators",
+   "title": "Conditions and operators",
+   "stage": "logical",
+   "minutes": 14,
+   "exerciseCount": 6,
+   "levels": [
+    2,
+    3
+   ]
+  },
+  {
+   "id": "loops-and-functions",
+   "title": "Loops, functions and recursion",
+   "stage": "solving",
+   "minutes": 16,
+   "exerciseCount": 6,
+   "levels": [
+    2,
+    3
+   ]
+  },
+  {
+   "id": "lists-and-dicts",
+   "title": "Lists, dictionaries and data structures",
+   "stage": "core",
+   "minutes": 16,
+   "exerciseCount": 6,
+   "levels": [
+    2,
+    3
+   ]
+  },
+  {
+   "id": "efficiency-and-automation",
+   "title": "Efficiency and real-world problems",
+   "stage": "advanced",
+   "minutes": 15,
+   "exerciseCount": 6,
+   "levels": [
+    3,
+    4
+   ]
+  },
+  {
+   "id": "build-and-debug",
+   "title": "Build and debug like a developer",
+   "stage": "independent",
+   "minutes": 18,
+   "exerciseCount": 5,
+   "levels": [
+    4,
+    5
+   ]
+  }
+ ]
+}

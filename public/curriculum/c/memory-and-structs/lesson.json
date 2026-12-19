@@ -1,0 +1,26 @@
+{
+ "id": "memory-and-structs",
+ "language": "c",
+ "title": "Memory and structs",
+ "stage": "advanced",
+ "lesson": {
+  "title": "Owning your memory",
+  "summary": "malloc reserves heap memory, free returns it, and structs group values into records.",
+  "paragraphs": [
+   "Stack memory disappears when a function returns. Heap memory reserved with malloc lives until free releases it — or until the program ends, if you forget.",
+   "Forgetting free causes leaks; freeing twice corrupts the heap; keeping a pointer to freed memory creates a dangling pointer. Ownership discipline — exactly one owner responsible for freeing — prevents all three.",
+   "A struct groups related values under one name, like a record: struct Point { int x; int y; }. Structs are passed by value; pass a pointer when the record is large or must be modified."
+  ],
+  "narration": "Malloc reserves a block of memory on the heap and returns a pointer to it. The program is responsible for giving that memory back with free. If you forget, the memory stays reserved — a leak. If you free twice, the allocator can corrupt. A clear owner for every block keeps the program safe.",
+  "example": {
+   "code": "#include <stdio.h>\n#include <stdlib.h>\nint main(void) {\n    int *p = malloc(sizeof(int));\n    *p = 42;\n    printf(\"%d\\n\", *p);\n    free(p);\n    return 0;\n}",
+   "output": "42",
+   "narration": "We reserve space for one integer on the heap and store forty two in it. Printing through the pointer shows forty two. Then free returns the memory to the system."
+  },
+  "takeaways": [
+   "malloc reserves; free returns; exactly one owner frees each block.",
+   "Never use memory after freeing it.",
+   "Structs group related values into one record."
+  ]
+ }
+}

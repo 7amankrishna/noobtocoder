@@ -1,0 +1,26 @@
+{
+ "id": "lists-and-dicts",
+ "language": "python",
+ "title": "Lists, dictionaries and data structures",
+ "stage": "core",
+ "lesson": {
+  "title": "Choosing how to store data",
+  "summary": "Lists keep order, dictionaries map keys to values, sets keep uniqueness — choosing the right shape is half the solution.",
+  "paragraphs": [
+   "A list stores values in order, addressed by position: nums[0] is the first, nums[-1] the last. Lists grow and shrink with append and pop, and len tells you how many values are inside.",
+   "A dictionary maps keys to values, like a phone book maps names to numbers. Lookup by key is direct: ages[\"Ada\"] returns the value stored behind that key.",
+   "Think before you store. Ordered scores want a list. Fast lookups want a dictionary. Unique tags want a set. The right structure makes the code shorter and the program faster."
+  ],
+  "narration": "A list keeps values in order. Here we store three scores and add a fourth with append. The length becomes four. The largest score is ninety. A dictionary works differently: it keeps values behind keys, so you ask for a key and get its value directly.",
+  "example": {
+   "code": "scores = [70, 85, 90]\nscores.append(75)\nbest = max(scores)\nprint(len(scores), best)",
+   "output": "4 90",
+   "narration": "Scores holds three numbers. Append adds a fourth. Length now reports four, and the largest value is ninety. The program prints both facts on one line."
+  },
+  "takeaways": [
+   "Lists store order; dictionaries store lookups.",
+   "Indexing counts from zero; -1 reads from the end.",
+   "Pick the structure that matches the question you keep asking."
+  ]
+ }
+}

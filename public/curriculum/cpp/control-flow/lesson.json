@@ -1,0 +1,26 @@
+{
+ "id": "control-flow",
+ "language": "cpp",
+ "title": "Control flow and problem solving",
+ "stage": "logical",
+ "lesson": {
+  "title": "Branches and decisions",
+  "summary": "if, else if, else and the logical operators express rules; switch handles many fixed cases.",
+  "paragraphs": [
+   "Comparisons in C++ produce bool values. Combine them with &&, || and ! to express rules precisely: (age >= 18 && age <= 65).",
+   "When a value has many fixed outcomes, switch compares it against case labels. break stops each case from falling through into the next.",
+   "Good problem solvers write the rule in words first. \"If the year is divisible by 400, or divisible by 4 and not by 100, it is a leap year\" — then code each clause."
+  ],
+  "narration": "C++ decisions use the same shape as C: a condition in parentheses and a body in braces. This example classifies a temperature. Below zero prints cold, at most twenty prints mild, above that prints hot. Writing the rule in words first keeps the branches honest.",
+  "example": {
+   "code": "#include <iostream>\nusing namespace std;\nint main() {\n    int t = 25;\n    if (t < 0)\n        cout << \"cold\" << endl;\n    else if (t <= 20)\n        cout << \"mild\" << endl;\n    else\n        cout << \"hot\" << endl;\n    return 0;\n}",
+   "output": "hot",
+   "narration": "T is twenty five. It is not below zero, and it is above twenty, so the final else runs and the program prints hot."
+  },
+  "takeaways": [
+   "&& needs both; || needs one; ! flips.",
+   "switch fits many fixed cases on one value.",
+   "State the rule in words, then translate each clause."
+  ]
+ }
+}

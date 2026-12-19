@@ -1,0 +1,26 @@
+{
+ "id": "loops-and-functions",
+ "language": "python",
+ "title": "Loops, functions and recursion",
+ "stage": "solving",
+ "lesson": {
+  "title": "Repeat with purpose",
+  "summary": "Loops repeat work; functions package work; recursion lets a function solve a problem by solving a smaller copy of itself.",
+  "paragraphs": [
+   "A for loop visits each value in a sequence. range(1, 5) produces 1, 2, 3, 4 — it stops before its end. The loop variable changes on every pass, and anything you accumulate inside keeps growing until the loop finishes.",
+   "A while loop repeats as long as its condition stays True. Something inside the body must move the condition toward False, or the loop runs forever.",
+   "A function captures a small piece of work behind a name. It receives arguments, does its job, and returns a result. Recursion is the trick of a function calling itself on a smaller input until it reaches a case it can answer directly."
+  ],
+  "narration": "This loop adds up the numbers from one to four. Total starts at zero. On the first pass i is one and total becomes one. Then two is added, then three, then four. The loop stops before five because range stops at its boundary. The final total is ten, and that is what prints.",
+  "example": {
+   "code": "total = 0\nfor i in range(1, 5):\n    total += i\nprint(total)",
+   "output": "10",
+   "narration": "We start total at zero. The loop visits one, two, three and four, adding each to total. After the loop finishes, total holds ten, and the program prints it."
+  },
+  "takeaways": [
+   "range(a, b) stops before b.",
+   "Accumulators keep a running result across loop passes.",
+   "Every recursion needs a base case that stops the descent."
+  ]
+ }
+}

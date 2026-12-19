@@ -1,0 +1,26 @@
+{
+ "id": "testing-and-projects",
+ "language": "java",
+ "title": "Testing and real projects",
+ "stage": "independent",
+ "lesson": {
+  "title": "Code you can trust",
+  "summary": "Real projects separate layers, test edge cases and automate checks so refactoring stays safe.",
+  "paragraphs": [
+   "Structure a project by responsibility: model classes hold data, services hold logic, and a small main wires them together. Each layer can be tested alone.",
+   "Tests encode intent. Name them after behaviour (\"rejects empty input\"), cover edges first, and run the whole suite before every change.",
+   "Debugging has a method: reproduce small, hypothesize, verify with the first failing assertion, fix the cause, then re-run the suite."
+  ],
+  "narration": "Trustworthy projects are tested projects. A test names one behaviour and checks it forever. When every edge case has a test, refactoring becomes safe because the suite catches regressions immediately. That is how small programs grow into real systems.",
+  "example": {
+   "code": "public class Main {\n    static int clamp(int v, int lo, int hi) {\n        if (v < lo) return lo;\n        if (v > hi) return hi;\n        return v;\n    }\n    public static void main(String[] args) {\n        System.out.println(clamp(15, 0, 10) + \" \" + clamp(-5, 0, 10) + \" \" + clamp(7, 0, 10));\n    }\n}",
+   "output": "10 0 7",
+   "narration": "Clamp limits a value to a range. Fifteen clamps to ten, negative five clamps to zero, and seven is inside the range so it stays. Three cases, one small function, clear intent."
+  },
+  "takeaways": [
+   "Separate model, logic and wiring.",
+   "Name tests after behaviour; cover edges first.",
+   "Reproduce small, fix the cause, re-run everything."
+  ]
+ }
+}

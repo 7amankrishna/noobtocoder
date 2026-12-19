@@ -1,0 +1,26 @@
+{
+ "id": "arrays-and-strings",
+ "language": "java",
+ "title": "Arrays, strings and methods",
+ "stage": "solving",
+ "lesson": {
+  "title": "Collections of values and named steps",
+  "summary": "Arrays hold many values; String offers rich text tools; methods package steps behind names.",
+  "paragraphs": [
+   "An int[] is a reference to an array object: int[] a = {2, 7, 4};. Indices run 0 … length-1, and a bad index throws ArrayIndexOutOfBoundsException at runtime.",
+   "String is immutable — every \"change\" builds a new string. length() counts characters, charAt(i) reads one, and concatenation joins with +.",
+   "A static method receives copies of its arguments and returns one result. Methods make intent visible and testing cheap."
+  ],
+  "narration": "Arrays store values in order, addressed from zero. Strings are immutable: methods return new strings rather than changing the original. Methods package a step behind a name, take arguments and return results — the basic unit of a program you can trust.",
+  "example": {
+   "code": "public class Main {\n    static int total(int[] values) {\n        int s = 0;\n        for (int v : values)\n            s += v;\n        return s;\n    }\n    public static void main(String[] args) {\n        System.out.println(total(new int[]{2, 3, 5}));\n    }\n}",
+   "output": "10",
+   "narration": "The total method visits every value in the array and adds them up. Passing two, three and five returns ten, which main prints."
+  },
+  "takeaways": [
+   "Array indices run 0 … length-1; bad ones throw.",
+   "Strings are immutable — build new ones.",
+   "Methods take arguments and return exactly one result."
+  ]
+ }
+}

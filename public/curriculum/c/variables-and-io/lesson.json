@@ -1,0 +1,26 @@
+{
+ "id": "variables-and-io",
+ "language": "c",
+ "title": "First C programs",
+ "stage": "foundation",
+ "lesson": {
+  "title": "C starts from the metal",
+  "summary": "printf shows values, scanf reads them, and every value has a declared type and a size.",
+  "paragraphs": [
+   "A C program begins at main. Statements run in order, and printf sends formatted text to the output. The %d placeholder holds a number, %c a character, %f a decimal.",
+   "scanf reads typed values into variables. The & in scanf(\"%d\", &n) means \"the address of n\" — scanf needs to know where to store what it reads.",
+   "C makes you declare the type of every variable up front: int for whole numbers, float and double for decimals, char for single characters. The declaration tells the compiler how much memory to reserve."
+  ],
+  "narration": "C declares what a variable holds before using it. Here we create an integer variable named side and store five in it. The printf statement shows the result of multiplying side by itself, so the output is twenty five. The percent d placeholder is where the number goes.",
+  "example": {
+   "code": "#include <stdio.h>\nint main(void) {\n    int side = 5;\n    printf(\"%d\\n\", side * side);\n    return 0;\n}",
+   "output": "25",
+   "narration": "We include the standard input output library so printf is available. Main creates an integer named side holding five, then prints side times side, which is twenty five."
+  },
+  "takeaways": [
+   "Every C variable has a declared type.",
+   "printf formats output; scanf reads input into an address.",
+   "%d prints whole numbers, %f prints decimals."
+  ]
+ }
+}

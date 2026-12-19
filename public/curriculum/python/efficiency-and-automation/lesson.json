@@ -1,0 +1,26 @@
+{
+ "id": "efficiency-and-automation",
+ "language": "python",
+ "title": "Efficiency and real-world problems",
+ "stage": "advanced",
+ "lesson": {
+  "title": "Work smart, not just correct",
+  "summary": "Counting steps, avoiding repeated work and breaking big problems into small ones separates a program that works from one that scales.",
+  "paragraphs": [
+   "A correct program can still be too slow. Nested loops over the same data multiply: n outer passes with n inner passes is roughly n × n steps. Before optimizing anything, count how many times the expensive lines run.",
+   "Repeated searching is the most common hidden cost. Asking \"is this value in the list?\" inside a loop scans the list every time; keeping a set or dictionary of seen values answers the same question in one step.",
+   "Real-world problems also need decomposition: split the task into read the data, transform it, and report results. Each piece can be tested alone before they are joined."
+  ],
+  "narration": "Counting how often each word appears is a classic problem. The dictionary counts holds each word behind its key. Every time we see a word we add one to its count. At the end we know red appeared twice and blue appeared once. This takes one pass through the data.",
+  "example": {
+   "code": "words = [\"red\", \"blue\", \"red\", \"green\"]\ncounts = {}\nfor w in words:\n    counts[w] = counts.get(w, 0) + 1\nprint(counts[\"red\"], counts[\"blue\"])",
+   "output": "2 1",
+   "narration": "We keep a dictionary of counts. Each pass updates one word. Looking up red at the end gives two, and blue gives one. One pass through the data answers every count at once."
+  },
+  "takeaways": [
+   "Count the work: nested loops multiply.",
+   "Sets and dictionaries replace repeated searches.",
+   "Split big problems into read, transform, report."
+  ]
+ }
+}

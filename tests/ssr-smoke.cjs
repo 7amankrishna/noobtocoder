@@ -1,0 +1,171 @@
+/**
+ * SSR smoke test for the CodeLook pages.
+ * Loads the real module graph through Vite's SSR pipeline and renders each
+ * main view with react-dom/server — catching render crashes without a browser.
+ *
+ *   node tests/ssr-smoke.cjs
+ */
+const path = require('node:path')
+const fs = require('node:fs')
+
+const root = path.join(__dirname, '..')
+
+/* ---- minimal browser shims for module-load safety ---- */
+globalThis.window = globalThis
+globalThis.location = { hash: '#/code', pathname: '/', hostname: 'localhost', search: '' }
+globalThis.history = { pushState() {}, replaceState() {} }
+globalThis.document = {
+  title: '',
+  documentElement: { dataset: {} },
+  querySelector: () => null,
+  addEventListener() {},
+  removeEventListener() {},
+  dispatchEvent() {},
+  createElement: () => ({ setAttribute() {}, style: {} })
+}
+globalThis.matchMedia = undefined
+globalThis.scrollTo = () => {}
+globalThis.navigator = { userAgent: 'node' }
+
+// window.catalog stub (normally injected by public/learning.js)
+const storage = new Map()
+const learningStub = {
+  state: { rooms: [], mastery: [], completed: [], solved: [], attempts: {}, projects: [], goal: '' },
+  enter() {}, leave() {}, saved() {}, commit() {},
+  read: k => (storage.has(k) ? storage.get(k) : null),
+  write: (k, v) => storage.set(k, String(v)),
+  dirty: false, address: '', warning: ''
+}
+globalThis.window.catalog = {
+  fresh: () => structuredClone(learningStub.state),
+  validateState: x => x,
+  lesson: () => '',
+  lessons: [[], [], [], [], [], [], [], [], [], [], []],
+  patterns: [],
+  tasks: [],
+  routes: {},
+  recommend: () => ['lesson', 0],
+  badges: () => [],
+  harness: () => '',
+  grade: () => [],
+  diffLines: () => [],
+  review: () => [],
+  learning: learningStub
+}
+
+// fetch shim: serve public/curriculum from disk
+globalThis.fetch = async url => {
+  const u = String(url).replace(/^https?:\/\/[^/]+/, '')
+  const file = path.join(root, 'public', u.replace(/^\//, ''))
+  if (!fs.existsSync(file)) return { ok: false, status: 404, json: async () => ({}) }
+  return { ok: true, status: 200, json: async () => JSON.parse(fs.readFileSync(file, 'utf8')) }
+}
+
+async function main() {
+  const { createServer } = await import('vite')
+  const React = (await import('react')).default
+  const { renderToString } = await import('react-dom/server')
+
+  const server = await createServer({
+    root,
+    configFile: path.join(root, 'vite.config.mjs'),
+    server: { middlewareMode: true, hmr: false },
+    appType: 'custom',
+    logLevel: 'error'
+  })
+
+  const failures = []
+  function check(name, html, mustInclude) {
+    const missing = mustInclude.filter(t => !html.includes(t))
+    if (missing.length) failures.push(`${name}: missing ${JSON.stringify(missing)}`)
+    else console.log(`ok ${name} (${html.length} chars)`)
+  }
+
+  try {
+    const { CodeLookPage } = await server.ssrLoadModule('/src/features/learning/CodeLookPage.tsx')
+    const { LessonPlayer } = await server.ssrLoadModule('/src/features/learning/ui/LessonPlayer.tsx')
+    const { PlacementTest } = await server.ssrLoadModule('/src/features/learning/ui/PlacementTest.tsx')
+    const { ExerciseCard } = await server.ssrLoadModule('/src/features/learning/ui/ExerciseCard.tsx')
+
+    // 1. hub — learn view
+    const hub = renderToString(React.createElement(CodeLookPage, { language: 'python', view: 'learn' }))
+    check('hub/learn', hub, ['Learn to think in code', 'Total XP', 'Achievements'])
+
+    // 1b. full LearnView with a real manifest from disk
+    const { LearnView } = await server.ssrLoadModule('/src/features/learning/CodeLookPage.tsx')
+    const manifest = JSON.parse(fs.readFileSync(path.join(root, 'public/curriculum/python/manifest.json'), 'utf8'))
+    const learnState = { profile: { xp: 0, dailyGoal: 50, dailyXp: 0, dailyDay: '', streak: 0, activeDays: 0, lastActiveDay: '', achievements: {}, counters: { bugsFixed: 0, codingSolved: 0, programsRun: 0, projects: 0, exercisesDone: 0 }, voice: { enabled: true, rate: 1, lang: 'en' }, placement: {}, version: 1 }, mastery: {}, mistakes: [], seen: {} }
+    const learnFull = renderToString(React.createElement(LearnView, {
+      lang: 'python', manifest, state: learnState, onOpenTopic: () => {}, onPlacement: () => {}
+    }))
+    check('learn-view', learnFull, ['placement assessment', 'The learning path', 'Foundation', 'Independent developer', 'Values, variables and output'])
+
+    // 2. hub — practice + explore views
+    const practice = renderToString(React.createElement(CodeLookPage, { language: 'python', view: 'practice' }))
+    check('hub/practice', practice, ['Daily revision', 'Mistake notebook', 'Mastery assessment'])
+    const explore = renderToString(React.createElement(CodeLookPage, { language: 'c', view: 'explore' }))
+    check('hub/explore', explore, ['Syntax in Action', 'Algorithm Lab'])
+
+    // 3. lesson player loading state
+    const player = renderToString(React.createElement(LessonPlayer, {
+      lang: 'python', topicId: 'variables-and-output', onExit: () => {}, onOpenTopic: () => {}, topicIds: []
+    }))
+    check('lesson-player', player, ['ck-player'])
+
+    // 4. placement test loading state
+    const placement = renderToString(React.createElement(PlacementTest, {
+      lang: 'python', mode: 'placement', onFinish: () => {}, onExit: () => {}
+    }))
+    check('placement', placement, ['ck-player'])
+
+    // 5. exercise card — every format renders
+    const base = { level: 2, prompt: 'Prompt?', hint: 'hint', explanation: 'because' }
+    const samples = [
+      { ...base, id: 's.q', format: 'quiz', options: ['a', 'b'], answer: 0 },
+      { ...base, id: 's.p', format: 'predict', code: 'x = 1', answer: '1' },
+      { ...base, id: 's.pc', format: 'predict', code: 'x = 1', answer: '1', choices: ['1', '2'] },
+      { ...base, id: 's.a', format: 'arrange', lines: ['a', 'b', 'c'] },
+      { ...base, id: 's.d', format: 'debug', code: 'l1\nl2\nl3', bugLine: 2, lineChoices: [1, 2, 3], reasons: ['r1', 'r2'], reasonAnswer: 0 },
+      { ...base, id: 's.t', format: 'trace', code: 'x = 1', table: [{ line: 1, vars: { x: '1' } }], asks: [{ question: 'q', answer: '1' }] },
+      { ...base, id: 's.f', format: 'fill', code: 'a {{0}} b', blanks: [{ choices: ['+', '-'], answer: '+' }] },
+      { ...base, id: 's.m', format: 'match', pairs: [{ left: 'L1', right: 'R1' }, { left: 'L2', right: 'R2' }] },
+      { ...base, id: 's.pp', format: 'pseudocode', pseudo: ['DO'], lines: ['a', 'b', 'c'] },
+      { ...base, id: 's.r', format: 'recursion', code: 'f()', answer: '2', choices: ['1', '2'] },
+      { ...base, id: 's.c', format: 'compare', a: { label: 'A', code: 'x' }, b: { label: 'B', code: 'y' }, options: ['o1', 'o2'], answer: 1 },
+      { ...base, id: 's.e', format: 'explain', modelAnswer: 'model answer here' },
+      { ...base, id: 's.code', format: 'code', cases: [{ input: '1', output: '2' }], solution: 'print(2)' }
+    ]
+    for (const ex of samples) {
+      const html = renderToString(React.createElement(ExerciseCard, {
+        exercise: ex, lang: 'python', answer: null, checked: false, result: null, onAnswer: () => {}
+      }))
+      if (!html.includes(ex.format === 'code' ? 'ck-editor' : 'ck-exercise')) failures.push(`exercise/${ex.format}: render broken`)
+    }
+    console.log(`ok exercise formats (${samples.length} rendered)`)
+
+    // 6. checked states render without crashing
+    for (const ex of samples) {
+      renderToString(React.createElement(ExerciseCard, {
+        exercise: ex, lang: 'python',
+        answer: { kind: 'text', text: 'x' },
+        checked: true,
+        result: { ok: false, parts: [false], why: 'no' },
+        onAnswer: () => {}
+      }))
+    }
+    console.log(`ok checked states (${samples.length} rendered)`)
+  } catch (e) {
+    failures.push('render crashed: ' + (e && e.stack ? e.stack.split('\n').slice(0, 4).join(' | ') : e))
+  } finally {
+    await server.close()
+  }
+
+  console.log(failures.length ? `ssr-smoke: ${failures.length} failures` : 'ssr-smoke: all views rendered')
+  for (const f of failures) console.log('FAIL ' + f)
+  process.exitCode = failures.length ? 1 : 0
+}
+
+main().catch(e => {
+  console.error(e)
+  process.exit(1)
+})

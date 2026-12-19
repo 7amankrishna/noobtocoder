@@ -1,0 +1,26 @@
+{
+ "id": "classes-and-stl",
+ "language": "cpp",
+ "title": "Classes and the STL",
+ "stage": "core",
+ "lesson": {
+  "title": "Objects and ready-made structures",
+  "summary": "Classes bundle data and behaviour; the STL hands you vectors, maps and algorithms that fit together.",
+  "paragraphs": [
+   "A class is a blueprint: data members hold state, member functions define behaviour, and access control says what the outside may touch. An object is one instance of that blueprint.",
+   "The Standard Library ships production-grade containers: vector for dynamic arrays, map for key → value, set for uniqueness. Each comes with iterators and algorithms.",
+   "Before writing a loop, browse the STL: find, sort, count_if and friends express intent in one line and fewer bugs."
+  ],
+  "narration": "A class bundles data and the functions that work on it. This Counter class owns one number and offers an increment method. Creating an object calls the constructor; calling increment updates that object’s own state. Objects keep related data and behaviour together.",
+  "example": {
+   "code": "#include <iostream>\nusing namespace std;\nclass Counter {\n    int value;\npublic:\n    Counter() { value = 0; }\n    void increment() { value++; }\n    int get() { return value; }\n};\nint main() {\n    Counter c;\n    c.increment();\n    c.increment();\n    cout << c.get() << endl;\n    return 0;\n}",
+   "output": "2",
+   "narration": "The Counter class stores one number privately and exposes two operations. After two increments, the getter reports two."
+  },
+  "takeaways": [
+   "Classes bundle state and behaviour.",
+   "vector, map and set cover most storage needs.",
+   "STL algorithms express intent in one line."
+  ]
+ }
+}

@@ -1,0 +1,122 @@
+{
+ "language": "c",
+ "title": "C",
+ "tagline": "Systems & embedded programming",
+ "stages": [
+  {
+   "id": "foundation",
+   "title": "Foundation",
+   "blurb": "Variables, input, output and basic syntax",
+   "topics": [
+    "variables-and-io"
+   ]
+  },
+  {
+   "id": "logical",
+   "title": "Logical thinking",
+   "blurb": "Conditions, operators and decision-making",
+   "topics": [
+    "operators-and-decisions"
+   ]
+  },
+  {
+   "id": "solving",
+   "title": "Problem solving",
+   "blurb": "Loops, patterns, functions and algorithms",
+   "topics": [
+    "loops-and-functions"
+   ]
+  },
+  {
+   "id": "core",
+   "title": "Core programming",
+   "blurb": "Data structures, memory and language features",
+   "topics": [
+    "arrays-and-pointers"
+   ]
+  },
+  {
+   "id": "advanced",
+   "title": "Advanced programming",
+   "blurb": "Complex problems and real-world applications",
+   "topics": [
+    "memory-and-structs"
+   ]
+  },
+  {
+   "id": "independent",
+   "title": "Independent developer",
+   "blurb": "Projects, debugging and open-ended challenges",
+   "topics": [
+    "build-a-c-project"
+   ]
+  }
+ ],
+ "topics": [
+  {
+   "id": "variables-and-io",
+   "title": "First C programs",
+   "stage": "foundation",
+   "minutes": 12,
+   "exerciseCount": 4,
+   "levels": [
+    1,
+    2
+   ]
+  },
+  {
+   "id": "operators-and-decisions",
+   "title": "Operators and decisions",
+   "stage": "logical",
+   "minutes": 14,
+   "exerciseCount": 5,
+   "levels": [
+    2,
+    3
+   ]
+  },
+  {
+   "id": "loops-and-functions",
+   "title": "Loops and functions",
+   "stage": "solving",
+   "minutes": 16,
+   "exerciseCount": 4,
+   "levels": [
+    2,
+    3
+   ]
+  },
+  {
+   "id": "arrays-and-pointers",
+   "title": "Arrays and pointers",
+   "stage": "core",
+   "minutes": 16,
+   "exerciseCount": 5,
+   "levels": [
+    2,
+    3
+   ]
+  },
+  {
+   "id": "memory-and-structs",
+   "title": "Memory and structs",
+   "stage": "advanced",
+   "minutes": 15,
+   "exerciseCount": 4,
+   "levels": [
+    3,
+    4
+   ]
+  },
+  {
+   "id": "build-a-c-project",
+   "title": "Build and debug a C project",
+   "stage": "independent",
+   "minutes": 18,
+   "exerciseCount": 3,
+   "levels": [
+    5
+   ]
+  }
+ ]
+}

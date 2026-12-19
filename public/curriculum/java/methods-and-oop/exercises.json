@@ -1,0 +1,75 @@
+{
+ "id": "methods-and-oop",
+ "exercises": [
+  {
+   "id": "java.methods-and-oop.quiz-1",
+   "format": "quiz",
+   "level": 3,
+   "prompt": "What does an interface define?",
+   "hint": "Interfaces describe ability, not behaviour.",
+   "explanation": "An interface lists method signatures; each implementing class supplies the behaviour.",
+   "options": [
+    "A contract of what a type can do, without saying how",
+    "The full implementation of every method",
+    "A place to store global variables",
+    "The program entry point"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "java.methods-and-oop.predict-2",
+   "format": "predict",
+   "level": 3,
+   "prompt": "What does this program print?",
+   "hint": "Each increment adds one to the object’s own private state.",
+   "explanation": "The counter starts at 0 and is incremented twice, so get() reports 2.",
+   "answer": "2",
+   "code": "public class Main {\n    static class Counter {\n        private int value = 0;\n        void increment() { value++; }\n        int get() { return value; }\n    }\n    public static void main(String[] args) {\n        Counter c = new Counter();\n        c.increment();\n        c.increment();\n        System.out.println(c.get());\n    }\n}"
+  },
+  {
+   "id": "java.methods-and-oop.match-3",
+   "format": "match",
+   "level": 3,
+   "prompt": "Match each OOP idea to its meaning.",
+   "hint": "One hides, one promises, one assembles.",
+   "explanation": "Encapsulation hides details, interfaces promise abilities, composition assembles behaviour from parts.",
+   "pairs": [
+    {
+     "left": "Encapsulation",
+     "right": "Private state guarded by public methods"
+    },
+    {
+     "left": "Interface",
+     "right": "A contract of abilities without implementation"
+    },
+    {
+     "left": "Composition",
+     "right": "Building a class from other objects it owns"
+    }
+   ]
+  },
+  {
+   "id": "java.methods-and-oop.compare-4",
+   "format": "compare",
+   "level": 4,
+   "prompt": "Two designs for a notification sender. Which scales better and why?",
+   "hint": "What changes when a third channel arrives?",
+   "explanation": "A grows by adding one implementation; B grows every class and every caller. The open/closed principle favours A.",
+   "a": {
+    "label": "Solution A",
+    "code": "interface Sender { void send(String msg); }\nclass EmailSender implements Sender { … }\nclass SmsSender implements Sender { … }"
+   },
+   "b": {
+    "label": "Solution B",
+    "code": "class Sender {\n    void sendEmail(String msg) { … }\n    void sendSms(String msg) { … }\n}"
+   },
+   "options": [
+    "A — adding a channel means one new class; callers depend on the interface, not on every method",
+    "B — one class is always simpler",
+    "They scale identically",
+    "A — because interfaces are faster at runtime"
+   ],
+   "answer": 0
+  }
+ ]
+}

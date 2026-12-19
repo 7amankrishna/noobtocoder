@@ -1,0 +1,52 @@
+{
+ "id": "modern-cpp",
+ "exercises": [
+  {
+   "id": "cpp.modern-cpp.quiz-1",
+   "format": "quiz",
+   "level": 3,
+   "prompt": "What is the main promise of RAII?",
+   "hint": "Think about object lifetime and cleanup.",
+   "explanation": "RAII ties resource lifetime to object lifetime: cleanup happens when the object goes out of scope — even during exceptions.",
+   "options": [
+    "Resources acquired in a constructor are released in the destructor, automatically at scope exit",
+    "Programs run without a heap",
+    "All classes become templates",
+    "Compilers optimize loops"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "cpp.modern-cpp.compare-2",
+   "format": "compare",
+   "level": 4,
+   "prompt": "Two ways to hold one heap-allocated int. Which is safer and why?",
+   "hint": "Count the paths through B that forget the delete.",
+   "explanation": "Manual delete must run on every exit path; unique_ptr runs it exactly once at scope exit, whatever happens.",
+   "a": {
+    "label": "Solution A",
+    "code": "auto p = make_unique<int>(42);\nuse(*p);\n// no delete needed"
+   },
+   "b": {
+    "label": "Solution B",
+    "code": "int *p = new int(42);\nuse(*p);\n// … many branches later …\ndelete p;"
+   },
+   "options": [
+    "A — the smart pointer frees the memory at scope exit on every path, including early returns and exceptions",
+    "B — manual delete is faster",
+    "Both are equally safe",
+    "A — because new is forbidden in modern C++"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "cpp.modern-cpp.explain-3",
+   "format": "explain",
+   "level": 4,
+   "prompt": "Explain why passing a large std::vector by value can hurt, and what to do instead.",
+   "hint": "What does the copy constructor do to a vector argument?",
+   "explanation": "const reference gives read-only access with zero copying — the standard choice for large read-only inputs.",
+   "modelAnswer": "Passing by value copies every element, costing time and memory each call. Pass by const reference (const vector<int> &v) to let the function read the original with no copy; use a plain reference only when the function must modify the caller’s vector."
+  }
+ ]
+}

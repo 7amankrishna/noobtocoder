@@ -1,0 +1,26 @@
+{
+ "id": "build-and-debug",
+ "language": "python",
+ "title": "Build and debug like a developer",
+ "stage": "independent",
+ "lesson": {
+  "title": "Projects, edge cases and clear thinking",
+  "summary": "Independent developers plan, test edge cases, and debug by tracing — not by guessing.",
+  "paragraphs": [
+   "A project is just a problem big enough to need a plan. Write down the inputs, the outputs and the steps between them before touching the keyboard. Small functions with clear names keep the plan visible in the code.",
+   "Edge cases are the inputs that break careless programs: empty lists, one element, zeros, negatives, and the largest allowed values. Test them on purpose, early.",
+   "When something is wrong, do not rewrite at random. Trace the program line by line, watch the variables, and compare what actually happens with what you assumed. The first divergence is the bug."
+  ],
+  "narration": "Functions let us package a piece of work and reuse it. The function total of adds every value in a list and returns the sum. We call it once with three values and once with one value. Both calls work because the function does not care how long the list is. This is how small tested pieces become a project.",
+  "example": {
+   "code": "def total_of(nums):\n    s = 0\n    for v in nums:\n        s += v\n    return s\n\nvalues = [2, 3, 5]\nprint(total_of(values), total_of([10]))",
+   "output": "10 10",
+   "narration": "The function total of takes a list, adds its values and returns the sum. The first call passes two, three and five, so it returns ten. The second call passes only ten, and also returns ten. Reusing the function keeps the program small."
+  },
+  "takeaways": [
+   "Plan inputs, outputs and steps before coding.",
+   "Test edge cases on purpose: empty, one, zero, negative, huge.",
+   "Debug by finding the first place reality diverges from your assumption."
+  ]
+ }
+}

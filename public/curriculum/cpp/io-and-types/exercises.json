@@ -1,0 +1,71 @@
+{
+ "id": "io-and-types",
+ "exercises": [
+  {
+   "id": "cpp.io-and-types.quiz-1",
+   "format": "quiz",
+   "level": 1,
+   "prompt": "Which statement sends a value to standard output in C++?",
+   "hint": "The iostream library provides the output stream named cout.",
+   "explanation": "cout is the standard output stream; << writes a value into it.",
+   "options": [
+    "cout << value;",
+    "print(value)",
+    "System.out.println(value)",
+    "printf(value)"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "cpp.io-and-types.predict-2",
+   "format": "predict",
+   "level": 2,
+   "prompt": "What does this program print?",
+   "hint": "Evaluate the expression step by step.",
+   "explanation": "a is 3, so b = 3 × 2 + 1 = 7.",
+   "answer": "7",
+   "code": "#include <iostream>\nusing namespace std;\nint main() {\n    int a = 3;\n    int b = a * 2 + 1;\n    cout << b << endl;\n    return 0;\n}"
+  },
+  {
+   "id": "cpp.io-and-types.fill-3",
+   "format": "fill",
+   "level": 2,
+   "prompt": "Complete the program so it reads a whole number into n.",
+   "hint": "The stream operators point in the direction the data flows.",
+   "explanation": ">> extracts values from cin into a variable; << inserts into cout.",
+   "code": "int n;\ncin {{0}} n;",
+   "blanks": [
+    {
+     "choices": [
+      ">>",
+      "<<",
+      "="
+     ],
+     "answer": ">>"
+    }
+   ]
+  },
+  {
+   "id": "cpp.io-and-types.code-4",
+   "format": "code",
+   "level": 2,
+   "prompt": "Read a number and print its square.",
+   "hint": "Multiply the number by itself and write it to cout.",
+   "explanation": "n * n is the square; cout prints it followed by a new line.",
+   "hint2": "Worked example with different values: input 10 prints 100.",
+   "starter": "#include <iostream>\nusing namespace std;\nint main() {\n    int n;\n    cin >> n;\n    // your code\n    return 0;\n}",
+   "cases": [
+    {
+     "input": "5",
+     "output": "25"
+    },
+    {
+     "input": "12",
+     "output": "144"
+    }
+   ],
+   "stdin": true,
+   "solution": "#include <iostream>\nusing namespace std;\nint main() {\n    int n;\n    cin >> n;\n    cout << n * n << endl;\n    return 0;\n}"
+  }
+ ]
+}

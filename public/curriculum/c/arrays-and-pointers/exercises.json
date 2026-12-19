@@ -1,0 +1,98 @@
+{
+ "id": "arrays-and-pointers",
+ "exercises": [
+  {
+   "id": "c.arrays-and-pointers.quiz-1",
+   "format": "quiz",
+   "level": 2,
+   "prompt": "For int a[5], which is the last valid index?",
+   "hint": "Indices start at 0.",
+   "explanation": "Five cells are addressed 0 through 4. a[5] is one past the end — undefined behaviour.",
+   "options": [
+    "4",
+    "5",
+    "0",
+    "6"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "c.arrays-and-pointers.predict-2",
+   "format": "predict",
+   "level": 2,
+   "prompt": "What does this program print?",
+   "hint": "Indexing counts from zero.",
+   "explanation": "a[1] is the middle cell: 7.",
+   "answer": "7",
+   "code": "#include <stdio.h>\nint main(void) {\n    int a[3] = {2, 7, 4};\n    printf(\"%d\\n\", a[1]);\n    return 0;\n}"
+  },
+  {
+   "id": "c.arrays-and-pointers.debug-3",
+   "format": "debug",
+   "level": 3,
+   "prompt": "This program copies values into b but crashes sometimes. Find the bug.",
+   "hint": "Count the passes: when does i stop?",
+   "explanation": "A size-3 array has indices 0, 1, 2. The condition i <= 3 also visits 3 — reading and writing past the end.",
+   "hint2": "Worked example with different values: with arrays of size 1 the loop would touch index 1.",
+   "code": "int a[3] = {1, 2, 3};\nint b[3];\nfor (int i = 0; i <= 3; i++)\n    b[i] = a[i];",
+   "bugLine": 3,
+   "lineChoices": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "reasons": [
+    "Line 3 uses <= so it runs for i = 3, one cell past the end of both arrays",
+    "Line 1 declares the wrong type",
+    "Line 2 must be initialized with zeros",
+    "Line 4 copies in the wrong direction"
+   ],
+   "reasonAnswer": 0,
+   "fix": "for (int i = 0; i < 3; i++)"
+  },
+  {
+   "id": "c.arrays-and-pointers.match-4",
+   "format": "match",
+   "level": 3,
+   "prompt": "Match each notation to what it means.",
+   "hint": "One takes an address, one follows it, one indexes from a base.",
+   "explanation": "& takes an address, * follows one, and indexing offsets from the array base — the same memory, three views.",
+   "pairs": [
+    {
+     "left": "&x",
+     "right": "The address of x"
+    },
+    {
+     "left": "*p",
+     "right": "The value stored at the address p holds"
+    },
+    {
+     "left": "a[i]",
+     "right": "The cell i positions after the start of a"
+    }
+   ]
+  },
+  {
+   "id": "c.arrays-and-pointers.code-5",
+   "format": "code",
+   "level": 3,
+   "prompt": "Read n, then n numbers, and print the largest. (Input: n on the first line, then the numbers.)",
+   "hint": "Start the running best from the first value read — not from 0.",
+   "explanation": "The first value seeds best; every later value replaces it only when larger.",
+   "hint2": "Worked example with different values: values 8 2 leave best at 8.",
+   "cases": [
+    {
+     "input": "4\n3 9 2 7",
+     "output": "9"
+    },
+    {
+     "input": "1\n-5",
+     "output": "-5"
+    }
+   ],
+   "stdin": true,
+   "solution": "#include <stdio.h>\nint main(void) {\n    int n;\n    scanf(\"%d\", &n);\n    int best = 0;\n    for (int i = 0; i < n; i++) {\n        int v;\n        scanf(\"%d\", &v);\n        if (i == 0 || v > best)\n            best = v;\n    }\n    printf(\"%d\\n\", best);\n    return 0;\n}"
+  }
+ ]
+}

@@ -1,0 +1,98 @@
+{
+ "id": "operators-and-decisions",
+ "exercises": [
+  {
+   "id": "c.operators-and-decisions.quiz-1",
+   "format": "quiz",
+   "level": 2,
+   "prompt": "What is the difference between = and == in C?",
+   "hint": "One is an action, the other is a question.",
+   "explanation": "= stores a value in a variable. == asks whether two values are equal. Using = inside if assigns — a classic bug.",
+   "options": [
+    "= assigns a value; == compares two values",
+    "= compares; == assigns",
+    "They are the same",
+    "= works only with ints"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "c.operators-and-decisions.predict-2",
+   "format": "predict",
+   "level": 2,
+   "prompt": "What does this program print?",
+   "hint": "Check each comparison, then combine with &&.",
+   "explanation": "7 is greater than 5 and less than 10 — both sides of && are true, so yes is printed.",
+   "answer": "yes",
+   "code": "#include <stdio.h>\nint main(void) {\n    int x = 7;\n    if (x > 5 && x < 10)\n        printf(\"yes\\n\");\n    else\n        printf(\"no\\n\");\n    return 0;\n}"
+  },
+  {
+   "id": "c.operators-and-decisions.fill-3",
+   "format": "fill",
+   "level": 3,
+   "prompt": "Complete the condition so the program reports adults aged 18 or more.",
+   "hint": "The rule includes people who are exactly 18.",
+   "explanation": ">= includes equality, matching \"18 or more\".",
+   "code": "if (age {{0}} 18)\n    printf(\"adult\\n\");",
+   "blanks": [
+    {
+     "choices": [
+      ">=",
+      ">",
+      "==",
+      "<"
+     ],
+     "answer": ">="
+    }
+   ]
+  },
+  {
+   "id": "c.operators-and-decisions.compare-4",
+   "format": "compare",
+   "level": 3,
+   "prompt": "Which test is correct for even numbers — and what is wrong with the other?",
+   "hint": "Look character by character at the condition in B.",
+   "explanation": "B assigns 0 to n % 2 — which is not even valid as an lvalue and is a logic disaster. Comparing needs ==.",
+   "a": {
+    "label": "Solution A",
+    "code": "if (n % 2 == 0)\n    printf(\"even\\n\");"
+   },
+   "b": {
+    "label": "Solution B",
+    "code": "if (n % 2 = 0)\n    printf(\"even\\n\");"
+   },
+   "options": [
+    "A — B uses = (assignment) where it means to compare with ==",
+    "B — assignment is clearer than comparison",
+    "Both work identically in C",
+    "A — B fails because % cannot be used with 0"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "c.operators-and-decisions.code-5",
+   "format": "code",
+   "level": 3,
+   "prompt": "Read a number and print POSITIVE, NEGATIVE or ZERO.",
+   "hint": "Three outcomes: two conditions and a final else.",
+   "explanation": "The if handles positives, else if handles negatives, and the final else catches exactly zero.",
+   "hint2": "Worked example with different values: input -8 should print NEGATIVE.",
+   "cases": [
+    {
+     "input": "5",
+     "output": "POSITIVE"
+    },
+    {
+     "input": "-3",
+     "output": "NEGATIVE"
+    },
+    {
+     "input": "0",
+     "output": "ZERO"
+    }
+   ],
+   "stdin": true,
+   "solution": "#include <stdio.h>\nint main(void) {\n    int n;\n    scanf(\"%d\", &n);\n    if (n > 0)\n        printf(\"POSITIVE\\n\");\n    else if (n < 0)\n        printf(\"NEGATIVE\\n\");\n    else\n        printf(\"ZERO\\n\");\n    return 0;\n}"
+  }
+ ]
+}

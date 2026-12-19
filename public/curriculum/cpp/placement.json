@@ -1,0 +1,141 @@
+{
+ "language": "cpp",
+ "title": "C++ placement assessment",
+ "questions": [
+  {
+   "format": "quiz",
+   "level": 2,
+   "prompt": "Which library provides cout and cin?",
+   "options": [
+    "iostream",
+    "stdio",
+    "vector",
+    "string"
+   ],
+   "answer": 0,
+   "hint": "The name says input/output streams.",
+   "explanation": "iostream declares the standard streams.",
+   "id": "cpp.placement.p1",
+   "stage": "foundation"
+  },
+  {
+   "format": "predict",
+   "answer": "10",
+   "level": 2,
+   "prompt": "What does this program print?",
+   "code": "#include <iostream>\nusing namespace std;\nint main() {\n    int x = 5;\n    cout << x + x << endl;\n    return 0;\n}",
+   "hint": "x + x adds the value to itself.",
+   "explanation": "5 + 5 = 10.",
+   "id": "cpp.placement.p2",
+   "stage": "foundation"
+  },
+  {
+   "format": "quiz",
+   "level": 2,
+   "prompt": "Which operator means \"both conditions must hold\"?",
+   "options": [
+    "&&",
+    "||",
+    "!",
+    "=="
+   ],
+   "answer": 0,
+   "hint": "One for and, one for or.",
+   "explanation": "&& is logical and; || is logical or.",
+   "id": "cpp.placement.p3",
+   "stage": "logical"
+  },
+  {
+   "format": "predict",
+   "answer": "even",
+   "level": 2,
+   "prompt": "What does this program print?",
+   "code": "#include <iostream>\nusing namespace std;\nint main() {\n    int x = 8;\n    if (x % 2 == 0)\n        cout << \"even\" << endl;\n    else\n        cout << \"odd\" << endl;\n    return 0;\n}",
+   "hint": "8 divides evenly by 2.",
+   "explanation": "8 % 2 is 0, so even is printed.",
+   "id": "cpp.placement.p4",
+   "stage": "logical"
+  },
+  {
+   "format": "predict",
+   "answer": "10",
+   "level": 3,
+   "prompt": "What does this program print?",
+   "code": "#include <iostream>\nusing namespace std;\nint main() {\n    int s = 0;\n    for (int i = 1; i <= 4; i++)\n        s += i;\n    cout << s << endl;\n    return 0;\n}",
+   "hint": "The loop includes 4.",
+   "explanation": "1 + 2 + 3 + 4 = 10.",
+   "id": "cpp.placement.p5",
+   "stage": "solving"
+  },
+  {
+   "format": "quiz",
+   "level": 2,
+   "prompt": "Passing by int &x lets a function…",
+   "options": [
+    "update the caller's variable",
+    "only read the value",
+    "slow the program",
+    "create a copy"
+   ],
+   "answer": 0,
+   "hint": "A reference is another name for the same variable.",
+   "explanation": "A reference aliases the original, so writes stick.",
+   "id": "cpp.placement.p6",
+   "stage": "solving"
+  },
+  {
+   "format": "quiz",
+   "level": 2,
+   "prompt": "Which container grows dynamically like an array?",
+   "options": [
+    "vector",
+    "enum",
+    "struct",
+    "union"
+   ],
+   "answer": 0,
+   "hint": "The STL dynamic array.",
+   "explanation": "std::vector manages a growable array.",
+   "id": "cpp.placement.p7",
+   "stage": "core"
+  },
+  {
+   "format": "predict",
+   "answer": "6",
+   "level": 3,
+   "prompt": "What does this program print?",
+   "code": "#include <iostream>\nusing namespace std;\nint main() {\n    int a[3] = {2, 4, 6};\n    cout << a[2] << endl;\n    return 0;\n}",
+   "hint": "Indexing counts from zero.",
+   "explanation": "a[2] is the third value: 6.",
+   "id": "cpp.placement.p8",
+   "stage": "core"
+  },
+  {
+   "format": "quiz",
+   "level": 3,
+   "prompt": "Which smart pointer has exactly one owner?",
+   "options": [
+    "unique_ptr",
+    "shared_ptr",
+    "raw pointer",
+    "weak reference"
+   ],
+   "answer": 0,
+   "hint": "The name describes its ownership.",
+   "explanation": "unique_ptr owns exclusively; shared_ptr shares ownership with a count.",
+   "id": "cpp.placement.p9",
+   "stage": "advanced"
+  },
+  {
+   "format": "predict",
+   "answer": "10",
+   "level": 3,
+   "prompt": "What does this program print?",
+   "code": "#include <iostream>\nusing namespace std;\nint main() {\n    int n = 3;\n    cout << (n > 2 ? 10 : 20) << endl;\n    return 0;\n}",
+   "hint": "The ternary takes the first value when the condition is true.",
+   "explanation": "3 > 2 is true, so the result is 10.",
+   "id": "cpp.placement.p10",
+   "stage": "advanced"
+  }
+ ]
+}

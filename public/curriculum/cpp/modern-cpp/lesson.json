@@ -1,0 +1,26 @@
+{
+ "id": "modern-cpp",
+ "language": "cpp",
+ "title": "Templates, RAII and modern C++",
+ "stage": "advanced",
+ "lesson": {
+  "title": "Safety by construction",
+  "summary": "RAII ties resources to object lifetimes, smart pointers own heap memory, and templates write code once for many types.",
+  "paragraphs": [
+   "RAII — Resource Acquisition Is Initialization — means a constructor acquires and a destructor releases. When the object goes out of scope, cleanup happens automatically, even during exceptions.",
+   "std::unique_ptr and std::shared_ptr own heap memory with clear rules: unique_ptr has one owner; shared_ptr counts owners. Dangling manual delete calls disappear.",
+   "Templates write one algorithm for many types. The compiler instantiates the version you need and checks it like hand-written code."
+  ],
+  "narration": "Modern C++ makes the safe path the easy path. A smart pointer owns heap memory and frees it when it goes out of scope, so there is nothing to forget. Templates let one function work on many types. Together they remove whole classes of bugs without costing performance.",
+  "example": {
+   "code": "#include <iostream>\n#include <memory>\nusing namespace std;\nint main() {\n    auto p = make_unique<int>(42);\n    cout << *p << endl;\n    return 0;\n}",
+   "output": "42",
+   "narration": "Make unique allocates one integer and hands ownership to the pointer. Reading through it shows forty two. At the end of main the memory is freed automatically."
+  },
+  "takeaways": [
+   "RAII releases resources automatically at scope exit.",
+   "smart pointers make ownership explicit.",
+   "templates write the logic once for every type."
+  ]
+ }
+}

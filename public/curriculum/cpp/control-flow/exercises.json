@@ -1,0 +1,78 @@
+{
+ "id": "control-flow",
+ "exercises": [
+  {
+   "id": "cpp.control-flow.predict-1",
+   "format": "predict",
+   "level": 2,
+   "prompt": "What does this program print?",
+   "hint": "Check each comparison, then combine with &&.",
+   "explanation": "7 lies strictly between 5 and 10, so both comparisons hold and yes is printed.",
+   "answer": "yes",
+   "code": "#include <iostream>\nusing namespace std;\nint main() {\n    int x = 7;\n    if (x > 5 && x < 10)\n        cout << \"yes\" << endl;\n    else\n        cout << \"no\" << endl;\n    return 0;\n}"
+  },
+  {
+   "id": "cpp.control-flow.quiz-2",
+   "format": "quiz",
+   "level": 2,
+   "prompt": "What does the expression !(x == 3) mean?",
+   "hint": "! flips the answer of the condition inside.",
+   "explanation": "x == 3 asks \"is x three?\"; ! reverses the answer, giving \"x is not three\".",
+   "options": [
+    "x is not equal to 3",
+    "x equals 3",
+    "x is assigned 3",
+    "x greater than 3"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "cpp.control-flow.compare-3",
+   "format": "compare",
+   "level": 3,
+   "prompt": "Two ways to count digits of a positive number n. Which is better and why?",
+   "hint": "Count the passes of each as n grows from 9 to 99 to 999.",
+   "explanation": "Both loop about once per digit — logarithmic work. Correctness and readability decide between them.",
+   "a": {
+    "label": "Solution A",
+    "code": "int count = 0;\nwhile (n > 0) {\n    n /= 10;\n    count++;\n}"
+   },
+   "b": {
+    "label": "Solution B",
+    "code": "int count = 0;\nfor (int i = 1; i <= n; i *= 10)\n    count++;"
+   },
+   "options": [
+    "Both work in about log₁₀(n) steps — they shrink or grow by 10× each pass; pick whichever reads clearer",
+    "A is always much faster",
+    "B is always much faster",
+    "Neither works for numbers like 100"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "cpp.control-flow.code-4",
+   "format": "code",
+   "level": 3,
+   "prompt": "Read a number and print POSITIVE, NEGATIVE or ZERO.",
+   "hint": "Three outcomes need two conditions and a final else.",
+   "explanation": "The branch order handles positives, negatives, then exactly zero.",
+   "hint2": "Worked example with different values: input -8 prints NEGATIVE.",
+   "cases": [
+    {
+     "input": "5",
+     "output": "POSITIVE"
+    },
+    {
+     "input": "-3",
+     "output": "NEGATIVE"
+    },
+    {
+     "input": "0",
+     "output": "ZERO"
+    }
+   ],
+   "stdin": true,
+   "solution": "#include <iostream>\nusing namespace std;\nint main() {\n    int n;\n    cin >> n;\n    if (n > 0)\n        cout << \"POSITIVE\" << endl;\n    else if (n < 0)\n        cout << \"NEGATIVE\" << endl;\n    else\n        cout << \"ZERO\" << endl;\n    return 0;\n}"
+  }
+ ]
+}

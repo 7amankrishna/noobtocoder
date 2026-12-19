@@ -1,0 +1,122 @@
+{
+ "language": "cpp",
+ "title": "C++",
+ "tagline": "Performance & software design",
+ "stages": [
+  {
+   "id": "foundation",
+   "title": "Foundation",
+   "blurb": "Variables, input, output and basic syntax",
+   "topics": [
+    "io-and-types"
+   ]
+  },
+  {
+   "id": "logical",
+   "title": "Logical thinking",
+   "blurb": "Conditions, operators and decision-making",
+   "topics": [
+    "control-flow"
+   ]
+  },
+  {
+   "id": "solving",
+   "title": "Problem solving",
+   "blurb": "Loops, patterns, functions and algorithms",
+   "topics": [
+    "loops-functions-refs"
+   ]
+  },
+  {
+   "id": "core",
+   "title": "Core programming",
+   "blurb": "Data structures, memory and language features",
+   "topics": [
+    "classes-and-stl"
+   ]
+  },
+  {
+   "id": "advanced",
+   "title": "Advanced programming",
+   "blurb": "Complex problems and real-world applications",
+   "topics": [
+    "modern-cpp"
+   ]
+  },
+  {
+   "id": "independent",
+   "title": "Independent developer",
+   "blurb": "Projects, debugging and open-ended challenges",
+   "topics": [
+    "design-and-projects"
+   ]
+  }
+ ],
+ "topics": [
+  {
+   "id": "io-and-types",
+   "title": "Input, output and types",
+   "stage": "foundation",
+   "minutes": 12,
+   "exerciseCount": 4,
+   "levels": [
+    1,
+    2
+   ]
+  },
+  {
+   "id": "control-flow",
+   "title": "Control flow and problem solving",
+   "stage": "logical",
+   "minutes": 14,
+   "exerciseCount": 4,
+   "levels": [
+    2,
+    3
+   ]
+  },
+  {
+   "id": "loops-functions-refs",
+   "title": "Loops, functions and references",
+   "stage": "solving",
+   "minutes": 16,
+   "exerciseCount": 4,
+   "levels": [
+    2,
+    3
+   ]
+  },
+  {
+   "id": "classes-and-stl",
+   "title": "Classes and the STL",
+   "stage": "core",
+   "minutes": 16,
+   "exerciseCount": 4,
+   "levels": [
+    2,
+    3
+   ]
+  },
+  {
+   "id": "modern-cpp",
+   "title": "Templates, RAII and modern C++",
+   "stage": "advanced",
+   "minutes": 15,
+   "exerciseCount": 3,
+   "levels": [
+    3,
+    4
+   ]
+  },
+  {
+   "id": "design-and-projects",
+   "title": "Design, debug and deliver",
+   "stage": "independent",
+   "minutes": 18,
+   "exerciseCount": 3,
+   "levels": [
+    5
+   ]
+  }
+ ]
+}

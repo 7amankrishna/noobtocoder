@@ -8,3 +8,4 @@ playwright-report/
 
 .runtime-cache/
 public/runtimes/
+public/java/

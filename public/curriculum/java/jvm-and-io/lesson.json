@@ -1,0 +1,26 @@
+{
+ "id": "jvm-and-io",
+ "language": "java",
+ "title": "Java basics and input/output",
+ "stage": "foundation",
+ "lesson": {
+  "title": "Running on the JVM",
+  "summary": "Source compiles to bytecode, main is the entry point, and System.out prints while Scanner reads.",
+  "paragraphs": [
+   "Java source compiles to bytecode that the Java Virtual Machine runs — the same program runs anywhere a JVM exists. Every application begins at public static void main.",
+   "System.out.println prints a line. Scanner reads typed input: new Scanner(System.in), then in.nextInt() for whole numbers and in.next() for words.",
+   "Java is strongly typed: declare int, double, char, boolean or String for every variable, and the compiler enforces the rules before anything runs."
+  ],
+  "narration": "Java programs run on the Java Virtual Machine. The main method is where execution starts. Here we store a width and a height and print their product. System out prints the result, and the types of both variables are declared before use.",
+  "example": {
+   "code": "public class Main {\n    public static void main(String[] args) {\n        int width = 6;\n        int height = 7;\n        System.out.println(width * height);\n    }\n}",
+   "output": "42",
+   "narration": "The main method creates two integers, six and seven. Multiplying them gives forty two, and System out prints it."
+  },
+  "takeaways": [
+   "main is the entry point of every Java application.",
+   "System.out.println prints a line; Scanner reads input.",
+   "Types are declared and checked before running."
+  ]
+ }
+}

@@ -1,0 +1,26 @@
+{
+ "id": "arrays-and-pointers",
+ "language": "c",
+ "title": "Arrays and pointers",
+ "stage": "core",
+ "lesson": {
+  "title": "Memory you can point at",
+  "summary": "Arrays hold many values in a row; pointers hold addresses — the two ideas meet in almost every C program.",
+  "paragraphs": [
+   "An array stores values in consecutive memory cells, addressed from 0: a[0], a[1], … a[n-1]. The last valid index is one less than the size — an easy place for off-by-one bugs.",
+   "A pointer holds an address. &x reads the address of x; *p reads the value at the address p holds. Array names act like pointers to their first cell.",
+   "C lets arithmetic on pointers: p + 1 moves to the next cell. This power is why C is fast — and why reading one cell too far is undefined behaviour, not a friendly error."
+  ],
+  "narration": "This array holds three numbers in a row. Indexing counts from zero, so a sub one is the middle value, seven. A pointer can hold the address of a variable; the star operator reads the value living at that address.",
+  "example": {
+   "code": "#include <stdio.h>\nint main(void) {\n    int a[3] = {2, 7, 4};\n    int *p = &a[1];\n    printf(\"%d %d\\n\", a[1], *p);\n    return 0;\n}",
+   "output": "7 7",
+   "narration": "The array holds two, seven and four. We point p at the middle cell. Reading a sub one and reading through p give the same value: seven."
+  },
+  "takeaways": [
+   "Array indices run 0 … size-1.",
+   "&x is an address; *p is the value at that address.",
+   "One cell past the end is undefined behaviour, not an error message."
+  ]
+ }
+}

@@ -1,0 +1,73 @@
+{
+ "id": "loops-and-functions",
+ "exercises": [
+  {
+   "id": "c.loops-and-functions.predict-1",
+   "format": "predict",
+   "level": 2,
+   "prompt": "What does this program print?",
+   "hint": "The loop runs for i = 1 up to and including 5.",
+   "explanation": "1 + 2 + 3 + 4 + 5 = 15.",
+   "code": "#include <stdio.h>\nint main(void) {\n    int total = 0;\n    for (int i = 1; i <= 5; i++)\n        total += i;\n    printf(\"%d\\n\", total);\n    return 0;\n}",
+   "answer": "15",
+   "choices": [
+    "10",
+    "15",
+    "20",
+    "5"
+   ]
+  },
+  {
+   "id": "c.loops-and-functions.recursion-2",
+   "format": "recursion",
+   "level": 3,
+   "prompt": "Follow the calls and predict the output.",
+   "hint": "Unwind from f(0) back up to f(4).",
+   "explanation": "f(4) = 4 × 3 × 2 × 1 × f(0) = 24 × 1 = 24.",
+   "code": "#include <stdio.h>\nint f(int n) {\n    if (n == 0)\n        return 1;\n    return n * f(n - 1);\n}\nint main(void) {\n    printf(\"%d\\n\", f(4));\n    return 0;\n}",
+   "answer": "24",
+   "choices": [
+    "4",
+    "12",
+    "24",
+    "120"
+   ]
+  },
+  {
+   "id": "c.loops-and-functions.arrange-3",
+   "format": "arrange",
+   "level": 2,
+   "prompt": "Arrange these lines into a countdown loop that prints 3 2 1.",
+   "hint": "The loop must approach its stopping condition on every pass.",
+   "explanation": "i starts at 3 and decrements each pass; when i hits 0 the condition fails and the loop ends.",
+   "lines": [
+    "int i = 3;",
+    "while (i > 0) {",
+    "    printf(\"%d \", i);",
+    "    i--;",
+    "}"
+   ]
+  },
+  {
+   "id": "c.loops-and-functions.code-4",
+   "format": "code",
+   "level": 3,
+   "prompt": "Read N and print the sum 1 + 2 + … + N.",
+   "hint": "Accumulate with a running total from 1 to n.",
+   "explanation": "The loop adds each value from 1 to N into total, which is printed once at the end.",
+   "hint2": "Worked example with different values: N = 4 gives 10.",
+   "cases": [
+    {
+     "input": "5",
+     "output": "15"
+    },
+    {
+     "input": "10",
+     "output": "55"
+    }
+   ],
+   "stdin": true,
+   "solution": "#include <stdio.h>\nint main(void) {\n    int n;\n    scanf(\"%d\", &n);\n    int total = 0;\n    for (int i = 1; i <= n; i++)\n        total += i;\n    printf(\"%d\\n\", total);\n    return 0;\n}"
+  }
+ ]
+}

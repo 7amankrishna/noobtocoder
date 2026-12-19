@@ -1,0 +1,109 @@
+{
+ "id": "variables-and-output",
+ "exercises": [
+  {
+   "id": "python.variables-and-output.quiz-1",
+   "format": "quiz",
+   "level": 1,
+   "prompt": "What does a variable do in a program?",
+   "hint": "Think about why we write price = 10 instead of writing 10 everywhere.",
+   "explanation": "A variable attaches a name to a value. The name stays stable while the value behind it can change.",
+   "options": [
+    "It gives a name to a value so the program can use it later",
+    "It repeats a block of code",
+    "It can only store text",
+    "It slows the program down"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "python.variables-and-output.predict-2",
+   "format": "predict",
+   "level": 1,
+   "prompt": "What does this program print?",
+   "hint": "Replace x with its value before adding.",
+   "explanation": "x holds 4, so y becomes 4 + 3 = 7.",
+   "answer": "7",
+   "code": "x = 4\ny = x + 3\nprint(y)"
+  },
+  {
+   "id": "python.variables-and-output.fill-3",
+   "format": "fill",
+   "level": 2,
+   "prompt": "Complete the program so it prints the total price of 3 items at 12 each.",
+   "hint": "The total price is the count times the price of one item.",
+   "explanation": "Multiplication combines count and price into total, and print shows the variable that holds the result.",
+   "code": "count = 3\nprice = 12\ntotal = count {{0}} price\nprint({{1}})",
+   "blanks": [
+    {
+     "choices": [
+      "*",
+      "+",
+      "/",
+      "-"
+     ],
+     "answer": "*"
+    },
+    {
+     "choices": [
+      "total",
+      "count",
+      "price"
+     ],
+     "answer": "total"
+    }
+   ]
+  },
+  {
+   "id": "python.variables-and-output.arrange-4",
+   "format": "arrange",
+   "level": 2,
+   "prompt": "Arrange these lines into a working program that prints the total cost.",
+   "hint": "Follow the data: create the values first, then calculate, then print.",
+   "explanation": "Values must exist before they are used, and total must be calculated before it is printed.",
+   "lines": [
+    "price = 12",
+    "count = 3",
+    "total = price * count",
+    "print(total)"
+   ]
+  },
+  {
+   "id": "python.variables-and-output.code-5",
+   "format": "code",
+   "level": 2,
+   "prompt": "Read the number of notebooks and print the cost at 40 each.",
+   "hint": "Read the number first, then multiply by 40 and print.",
+   "explanation": "The program converts the typed text into a number, multiplies by the price of one notebook, and prints the result.",
+   "hint2": "Worked example with different values: if the input were 5, the output should be 200.",
+   "starter": "n = int(input())\n",
+   "cases": [
+    {
+     "input": "2",
+     "output": "80"
+    },
+    {
+     "input": "10",
+     "output": "400"
+    }
+   ],
+   "stdin": true,
+   "solution": "n = int(input())\nprint(n * 40)"
+  },
+  {
+   "id": "python.variables-and-output.quiz-6",
+   "format": "quiz",
+   "level": 2,
+   "prompt": "What does print(\"2 + 2\", 2 + 2) show?",
+   "hint": "Text in quotes is printed as written. Expressions are calculated first.",
+   "explanation": "The quoted text stays literal, while the second argument is evaluated to 4.",
+   "options": [
+    "2 + 2 4",
+    "4 4",
+    "2 + 2",
+    "2 + 2 2 + 2"
+   ],
+   "answer": 0
+  }
+ ]
+}

@@ -1,0 +1,143 @@
+{
+ "id": "conditions-and-operators",
+ "exercises": [
+  {
+   "id": "python.conditions-and-operators.quiz-1",
+   "format": "quiz",
+   "level": 2,
+   "prompt": "When does the body of `if a and b:` run?",
+   "hint": "and demands both sides.",
+   "explanation": "and is true only when both of its sides are true; or would accept either.",
+   "options": [
+    "When both a and b are true",
+    "When either a or b is true",
+    "When exactly one is true",
+    "When neither is true"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "python.conditions-and-operators.predict-2",
+   "format": "predict",
+   "level": 2,
+   "prompt": "What does this program print?",
+   "hint": "Check each comparison separately, then combine them with and.",
+   "explanation": "7 is greater than 5 and also less than 10, so both comparisons are true and yes is printed.",
+   "answer": "yes",
+   "code": "x = 7\nif x > 5 and x < 10:\n    print(\"yes\")\nelse:\n    print(\"no\")"
+  },
+  {
+   "id": "python.conditions-and-operators.trace-3",
+   "format": "trace",
+   "level": 2,
+   "prompt": "Follow the variables through the program and answer the questions.",
+   "hint": "The % operator asks what remains after dividing.",
+   "explanation": "5 divided by 2 leaves remainder 1, so the condition r == 0 is false and kind becomes odd.",
+   "code": "n = 5\nr = n % 2\nif r == 0:\n    kind = \"even\"\nelse:\n    kind = \"odd\"\nprint(kind)",
+   "table": [
+    {
+     "line": 2,
+     "vars": {
+      "n": "5"
+     },
+     "note": "n is created"
+    },
+    {
+     "line": 3,
+     "vars": {
+      "n": "5",
+      "r": "1"
+     },
+     "note": "5 % 2 leaves remainder 1"
+    },
+    {
+     "line": 8,
+     "vars": {
+      "n": "5",
+      "r": "1",
+      "kind": "\"odd\""
+     },
+     "note": "the else body ran"
+    }
+   ],
+   "asks": [
+    {
+     "question": "What value does r hold after line 2?",
+     "answer": "1"
+    },
+    {
+     "question": "Which word is printed?",
+     "answer": "odd"
+    }
+   ]
+  },
+  {
+   "id": "python.conditions-and-operators.fill-4",
+   "format": "fill",
+   "level": 3,
+   "prompt": "Complete the condition so the program prints \"adult\" for anyone aged 18 or more.",
+   "hint": "The rule includes people who are exactly 18.",
+   "explanation": ">= reads \"greater than or equal to\", which includes 18 itself.",
+   "code": "age = 20\nif age {{0}} 18:\n    print(\"adult\")",
+   "blanks": [
+    {
+     "choices": [
+      ">=",
+      "<=",
+      "==",
+      "!="
+     ],
+     "answer": ">="
+    }
+   ]
+  },
+  {
+   "id": "python.conditions-and-operators.compare-5",
+   "format": "compare",
+   "level": 3,
+   "prompt": "Which check is better for testing whether n is even, and why?",
+   "hint": "Count how many steps each solution needs as n grows.",
+   "explanation": "The remainder operator answers immediately. The loop repeats many times for large n, doing the same job more slowly.",
+   "a": {
+    "label": "Solution A",
+    "code": "if n % 2 == 0:\n    print(\"even\")"
+   },
+   "b": {
+    "label": "Solution B",
+    "code": "k = n\nwhile k >= 2:\n    k = k - 2\nif k == 0:\n    print(\"even\")"
+   },
+   "options": [
+    "A — it decides in one step, while B repeats subtraction up to n ÷ 2 times",
+    "B — loops are always faster than operators",
+    "They always do the same amount of work",
+    "B — it works for negative numbers while A does not"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "python.conditions-and-operators.code-6",
+   "format": "code",
+   "level": 3,
+   "prompt": "Read a number and print POSITIVE, NEGATIVE or ZERO.",
+   "hint": "Three outcomes need two conditions plus a final else.",
+   "explanation": "The first condition handles positives, elif handles negatives, and the else catches exactly zero.",
+   "hint2": "Worked example with different values: input 0 must print ZERO exactly.",
+   "cases": [
+    {
+     "input": "5",
+     "output": "POSITIVE"
+    },
+    {
+     "input": "-3",
+     "output": "NEGATIVE"
+    },
+    {
+     "input": "0",
+     "output": "ZERO"
+    }
+   ],
+   "stdin": true,
+   "solution": "n = int(input())\nif n > 0:\n    print(\"POSITIVE\")\nelif n < 0:\n    print(\"NEGATIVE\")\nelse:\n    print(\"ZERO\")"
+  }
+ ]
+}
