@@ -985,60 +985,6 @@
   }
 }
 
-/* ---------------- achievements ---------------- */
-
-.ck-achievements {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-  gap: 10px;
-}
-
-.ck-ach {
-  border: 1.5px solid var(--ck-line);
-  border-radius: 13px;
-  padding: 14px;
-  background: var(--ck-card);
-  display: flex;
-  gap: 11px;
-  align-items: center;
-}
-
-.ck-ach.is-earned {
-  border-color: var(--ck-gold);
-  background: var(--ck-warn-bg);
-}
-
-.ck-ach .ck-ach-icon {
-  font-size: 1.55rem;
-  flex: none;
-  filter: grayscale(1);
-  opacity: 0.55;
-}
-
-.ck-ach.is-earned .ck-ach-icon {
-  filter: none;
-  opacity: 1;
-}
-
-.ck-ach b {
-  display: block;
-  font-size: 0.88rem;
-  line-height: 1.25;
-}
-
-.ck-ach small {
-  color: var(--ck-ink-soft);
-  font-size: 0.74rem;
-  line-height: 1.3;
-  display: block;
-  margin-top: 2px;
-}
-
-.ck-ach .ck-bar {
-  height: 5px;
-  margin-top: 6px;
-}
-
 /* ---------------- notebook & practice ---------------- */
 
 .ck-notebook {

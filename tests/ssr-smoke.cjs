@@ -149,7 +149,20 @@ async function main() {
     // 1. hub — learn view
     const hub = renderToString(React.createElement(CodeLookPage, { language: 'python', view: 'learn' }))
     check('hub/learn', hub, ['My learning', 'Learning sections', 'Lessons', 'Revision', 'Resources', 'Progress'])
-    check('hub/progress', renderToString(React.createElement(CodeLookPage, {language:'python',view:'progress'})), ['Total XP','Achievements','Daily goal'])
+    check('hub/progress', renderToString(React.createElement(CodeLookPage, {language:'python',view:'progress'})), ['Total XP','Achievements','Daily goal','0 of 11 earned','In progress','Hello, World!','First Steps'])
+
+    // Collection milestones must not affect the original achievement IDs or unlock state.
+    const { badgeCollection, filterBadges, validFeatured } = await server.ssrLoadModule('/src/features/learning/achievementGallery.ts')
+    const stats = { programsRun:0, topicsCompleted:0, bugsFixed:25, conditionsMastered:0, memoryTopicsCompleted:0,
+      codingChallenges:0, activeDays:1, projects:0, languagesMastered:0, firstTryCount:0, lessonsCompleted:1 }
+    const earned = {'first-steps': 1735689600000}
+    const badges = badgeCollection(stats, earned)
+    const bug = badges.find(b => b.id === 'bug-hunter')
+    const showcase = validFeatured(['first-steps','first-steps','bug-hunter','unknown'], earned)
+    if (badges.length !== 11 || badges[0].id !== 'first-steps' || bug.tier !== 'Silver' || bug.unlocked ||
+        filterBadges(badges,'earned').length !== 1 || filterBadges(badges,'progress').length !== 2 ||
+        showcase.join(',') !== 'first-steps') failures.push('achievement gallery: ordering, tiers, filters or featured validation')
+    else console.log('ok achievement gallery: ordering, tiers, filters, featured validation')
 
     // 1b. full LearnView with a real manifest from disk
     const { LearnView } = await server.ssrLoadModule('/src/features/learning/CodeLookPage.tsx')

@@ -32,6 +32,7 @@ import {
   type XpAward
 } from './rewards'
 import { recordMistake, reviseMistake } from './review'
+import { validFeatured } from './achievementGallery'
 import type { CheckResult } from './grading'
 
 export function useCodeLookState(): CodeLookState {
@@ -212,3 +213,12 @@ export function freshMastery(): TopicMastery {
 }
 
 export { todayKey }
+
+/** Toggle a fully earned badge in the existing local-first learning profile. */
+export function toggleFeaturedAchievement(id: string): void {
+  const s = store.read()
+  if (!validFeatured([id], s.profile.achievements).length) return
+  const current = validFeatured(s.profile.featuredAchievements, s.profile.achievements)
+  const next = current.includes(id) ? current.filter(x => x !== id) : current.length < 3 ? [...current, id] : current
+  emit(withProfile(s, { ...s.profile, featuredAchievements: next }))
+}

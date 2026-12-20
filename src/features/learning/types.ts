@@ -330,6 +330,8 @@ export interface CodeLookProfile {
   activeDays: number
   lastActiveDay: string
   achievements: Record<string, number>
+  /** Optional showcase, compatible with existing saved profiles. */
+  featuredAchievements?: string[]
   /** Cumulative counters behind achievements (bugs fixed, challenges solved…). */
   counters: { bugsFixed: number; codingSolved: number; programsRun: number; projects: number; exercisesDone: number }
   voice: { enabled: boolean; rate: number; lang: string }

@@ -31,13 +31,14 @@ import { LANG_LABELS, LANGS, LEVEL_NAMES } from './types'
 import { loadTopic, preloadLanguage } from './curriculum'
 import { dueMistakes, openMistakes } from './review'
 import { topicMastery } from './store'
-import { todayKey, ACHIEVEMENTS, DAILY_GOALS, type AchievementStats } from './rewards'
+import { todayKey, DAILY_GOALS } from './rewards'
 import { achievementStats, recordPlacement, setDailyGoal, submitRevision, useCodeLookState } from './useCodeLook'
 import { checkExercise, type ExerciseAnswer } from './grading'
 import { LessonPlayer } from './ui/LessonPlayer'
 import { PlacementTest, PlacementSummary } from './ui/PlacementTest'
 import { ExerciseCard, isReady } from './ui/ExerciseCard'
 import { navigateTo } from '../../router'
+import { AchievementsGallery } from './ui/AchievementsGallery'
 import './codelook.css'
 
 export type CodeLookView = 'learn' | 'practice' | 'explore' | 'placement' | 'progress'
@@ -217,12 +218,6 @@ export function CodeLookPage({ language, view, topicId }: CodeLookPageProps) {
               <div>
                 <b>{state.profile.activeDays}</b>Active days
               </div>
-              <div>
-                <b>
-                  {Object.keys(state.profile.achievements).length} / {ACHIEVEMENTS.length}
-                </b>
-                Achievements
-              </div>
             </div>
             <p>Latest streak · {latestStreak(state.profile.lastActiveDay, state.profile.streak)}</p>
             <label>
@@ -239,6 +234,7 @@ export function CodeLookPage({ language, view, topicId }: CodeLookPageProps) {
                 ))}
               </select>
             </label>
+            <AchievementsGallery stats={achievementStats(state)} earned={state.profile.achievements} featured={state.profile.featuredAchievements} />
             <h2>{LANG_LABELS[lang]} mastery</h2>
             {manifest?.topics.map((t) => {
               const m = topicMastery(state, lang, t.id)
@@ -251,8 +247,6 @@ export function CodeLookPage({ language, view, topicId }: CodeLookPageProps) {
                 </div>
               )
             })}
-            <h2>Achievements</h2>
-            <AchievementsGrid stats={achievementStats(state)} earned={state.profile.achievements} />
           </section>
         )}
       </div>
@@ -645,33 +639,5 @@ function ExploreView({ lang }: { lang: Lang }) {
         ))}
       </div>
     </section>
-  )
-}
-
-/* ================= Achievements ================= */
-
-function AchievementsGrid({ stats, earned }: { stats: AchievementStats; earned: Record<string, number> }) {
-  return (
-    <div className="ck-achievements">
-      {ACHIEVEMENTS.map((a) => {
-        const p = a.progress(stats)
-        const has = !!earned[a.id]
-        return (
-          <div key={a.id} className={`ck-ach ${has ? 'is-earned' : ''}`}>
-            <span className="ck-ach-icon">{a.icon}</span>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <b>{a.title}</b>
-              <small>{a.desc}</small>
-              <div className="ck-bar">
-                <i style={{ width: `${Math.round((p.value / p.goal) * 100)}%` }} />
-              </div>
-              <small style={{ marginTop: 3 }}>
-                {p.value}/{p.goal}
-              </small>
-            </div>
-          </div>
-        )
-      })}
-    </div>
   )
 }

@@ -4,6 +4,7 @@ import { labels, languages, learning, type Lang } from '../model'
 import { navigateTo, type SettingsPanel } from '../router'
 import { useSyncStatus } from '../session'
 import { Button } from '../components/ui/Primitives'
+import { BadgeShowcase } from '../features/learning/ui/AchievementsGallery'
 import { DEFAULT_PREFERENCES, PLAYBACK_SPEEDS, type DevicePreferences, type ExplanationLevel, type Theme } from '../preferences'
 
 interface SettingsPageProps {
@@ -173,6 +174,7 @@ export function SettingsPage({ panel, preferences: p, onChangePreferences: chang
               </div>}
               <button className="pref-link-row" type="button" onClick={() => navigateTo('/work')}><Cloud size={19}/><span><strong>Saved programs & backups</strong><small>Manage your programs in My Work.</small></span><ChevronRight size={16}/></button>
             </Section>
+            <Section title="Achievement showcase"><BadgeShowcase language={language} /></Section>
             <Section title="Learning profile">
               <div className="pref-profile-group">
                 <span className="pref-row-label"><strong>Workspace role</strong><small>Personalize the workspace for studying or teaching.</small></span>

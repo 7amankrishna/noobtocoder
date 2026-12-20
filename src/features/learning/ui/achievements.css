@@ -1,0 +1,120 @@
+/* Collectible badge artwork is rendered with semantic theme tokens, not a fixed palette. */
+.achievement-gallery {
+  margin: 26px 0;
+  display: grid;
+  gap: 14px;
+}
+.ck-section .achievement-heading h2 { margin: 0; font-size: 21px; }
+.achievement-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.achievement-total { color: var(--text-secondary); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.achievement-meter {
+  display: block; width: 100%; height: 6px; appearance: none; border: none;
+  border-radius: 99px; overflow: hidden; background: var(--surface-secondary); color: var(--accent-primary);
+}
+.achievement-meter::-webkit-progress-bar { background: var(--surface-secondary); border-radius: 99px; }
+.achievement-meter::-webkit-progress-value { background: var(--accent-primary); border-radius: 99px; }
+.achievement-meter::-moz-progress-bar { background: var(--accent-primary); border-radius: 99px; }
+.achievement-filters {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px;
+  padding: 4px; background: var(--surface-elevated); border: 1px solid var(--border-subtle); border-radius: 12px;
+}
+.achievement-filters button {
+  min-height: 40px; padding: 5px 3px; border: 0; border-radius: 8px; background: transparent;
+  color: var(--text-secondary); font: inherit; font-size: 13px; font-weight: 650; cursor: pointer;
+}
+.achievement-filters button[aria-pressed="true"] { background: var(--accent-primary); color: var(--text-on-emerald); }
+.achievement-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 8px; }
+.achievement-tile {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+  gap: 5px; min-width: 0; min-height: 128px; padding: 7px 2px 8px; border: 1px solid transparent;
+  border-radius: 12px; background: transparent; color: var(--text-primary);
+  font-family: inherit; cursor: pointer; text-align: center; transition: background 150ms, border-color 150ms;
+}
+.achievement-tile:hover { background: var(--surface-hover); border-color: var(--border-subtle); }
+.achievement-tile > strong { font-size: 12px; line-height: 1.35; font-weight: 680; overflow-wrap: anywhere; }
+.achievement-pinned { position: absolute; inset: 6px 6px auto auto; color: var(--accent-primary); }
+.medal {
+  --medal-rim: var(--border-strong);
+  --medal-base: var(--surface-secondary);
+  --medal-ink: var(--text-secondary);
+  --medal-inner: var(--surface-elevated);
+  position: relative; isolation: isolate; display: inline-grid; place-items: center;
+  width: 86px; max-width: 100%; aspect-ratio: 1; flex: none;
+}
+.medal--earned {
+  --medal-rim: var(--accent-gold);
+  --medal-base: var(--accent-primary);
+  --medal-ink: var(--text-on-emerald);
+  --medal-inner: var(--accent-primary-hover);
+}
+.medal--bronze { --medal-rim: var(--accent-brass); --medal-base: var(--surface-sand-note); --medal-ink: var(--status-warning); }
+.medal--silver { --medal-rim: var(--text-secondary); --medal-base: var(--surface-elevated); --medal-ink: var(--text-primary); }
+.medal-progress {
+  position: absolute; inset: 0; border-radius: 50%;
+  background: conic-gradient(var(--accent-primary) var(--medal-progress), transparent 0);
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), currentColor 0);
+}
+.medal-outline, .medal-face {
+  position: absolute; inset: 7%; clip-path: polygon(50% 0, 85% 13%, 100% 50%, 85% 87%, 50% 100%, 15% 87%, 0 50%, 15% 13%);
+}
+.medal-outline { background: var(--medal-rim); }
+.medal-face { inset: 12%; background: var(--medal-base); color: var(--medal-ink); display: grid; place-items: center; }
+.medal-inner { position: absolute; inset: 13%; border: 1.5px solid var(--medal-rim); border-radius: 50%; background: var(--medal-inner); }
+.medal-symbol { position: relative; width: 43%; height: 43%; color: var(--medal-ink); }
+.medal-notch { width: 10%; aspect-ratio: 1; background: var(--medal-rim); position: absolute; bottom: 13%; rotate: 45deg; }
+.medal-notch--left { left: 25%; }
+.medal-notch--right { right: 25%; }
+.medal-check {
+  position: absolute; bottom: 1%; right: 1%; width: 23%; aspect-ratio: 1; display: grid; place-items: center;
+  border-radius: 50%; border: 2px solid var(--surface-canvas); color: var(--text-on-emerald); background: var(--accent-primary);
+}
+.medal-check svg { width: 64%; height: 64%; }
+.medal--large { width: 144px; }
+.medal-status {
+  display: inline-flex; gap: 3px; align-items: center; font-size: 12px; line-height: 1.3;
+  color: var(--text-secondary); font-variant-numeric: tabular-nums; flex-wrap: wrap; justify-content: center;
+}
+.medal-status--earned { color: var(--status-success); font-weight: 650; }
+.achievement-empty { min-height: 112px; display: grid; place-content: center; margin: 0; color: var(--text-secondary); text-align: center; }
+.achievement-detail {
+  padding: 16px; display: grid; gap: 16px; background: var(--surface-elevated);
+  border: 1px solid var(--border-subtle); border-radius: 16px; scroll-margin: 80px;
+}
+.achievement-detail-main { display: grid; justify-items: center; gap: 5px; text-align: center; }
+.achievement-detail-main h3 { font-size: 20px; color: var(--text-primary); }
+.achievement-detail-main p, .achievement-detail-main small { margin: 0; color: var(--text-secondary); }
+.achievement-back, .achievement-action, .achievement-showcase-link {
+  border: 1px solid var(--border-subtle); border-radius: 9px; min-height: 44px; display: inline-flex;
+  align-items: center; justify-content: center; gap: 7px; background: var(--surface-elevated);
+  color: var(--text-primary); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; padding: 8px 12px;
+}
+.achievement-back { justify-self: start; border: 0; padding-left: 0; background: transparent; color: var(--accent-primary); }
+.achievement-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
+.achievement-action[aria-pressed="true"] { color: var(--status-success); background: var(--status-success-bg); }
+.achievement-action:disabled { opacity: .65; cursor: not-allowed; }
+.achievement-tiers {
+  margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;
+}
+.achievement-tiers li {
+  display: grid; justify-items: center; gap: 3px; color: var(--text-secondary); padding: 8px 4px;
+  border-radius: 10px; border: 1px solid var(--border-subtle); font-size: 12px;
+}
+.achievement-tiers li.is-complete { background: var(--status-success-bg); color: var(--status-success); }
+.achievement-message { color: var(--status-error); text-align: center; margin: 0; font-size: 13px; }
+.achievement-showcase { display: grid; gap: 10px; }
+.achievement-showcase p { color: var(--text-secondary); margin: 0; font-size: 14px; }
+.achievement-showcase-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.achievement-showcase-grid > div { display: grid; justify-items: center; gap: 4px; text-align: center; font-size: 12px; min-width: 0; }
+.achievement-showcase-link { justify-content: space-between; width: 100%; }
+.achievement-gallery button:focus-visible, .achievement-showcase button:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
+.medal--recent { animation: medal-unlock 420ms ease-out both; }
+@keyframes medal-unlock { from { transform: scale(.83); opacity: .5; } to { transform: scale(1); opacity: 1; } }
+@container (min-width: 650px) {
+  .achievement-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 22px 10px; }
+  .achievement-tile > strong { font-size: 13px; }
+  .achievement-tile .medal { width: 98px; }
+  .achievement-filters { max-width: 410px; }
+}
+@container (min-width: 900px) { .achievement-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@media (max-width: 350px) { .achievement-tile .medal { width: 72px; } }
+@media (prefers-reduced-motion: reduce) { .medal--recent { animation: none; } }
