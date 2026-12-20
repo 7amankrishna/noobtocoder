@@ -11,7 +11,9 @@ test('real runtime suite',async({page})=>{
  const errors=[]
  page.on('pageerror',e=>errors.push(e.message))
  await page.goto(url)
+ await page.getByLabel('Workspace options').click()
  await expect(page.getByLabel('Mode')).toHaveValue('teacher')
+ await page.getByLabel('Workspace options').click()
  for(const [language,title,source,stdin,want] of samples){
   if(language==='java')continue
   await page.getByLabel('Language',{exact:true}).selectOption(language)
@@ -28,6 +30,7 @@ test('real runtime suite',async({page})=>{
    await page.keyboard.press('End')
    await expect.poll(()=>page.getByTestId('output').textContent()).toBe(want)
    if(language==='python'){
+    await page.getByLabel('More controls').click()
     await page.getByLabel('Previous iteration',{exact:true}).click()
     await expect(page.locator('[data-variable=dist]')).toBeVisible()
    }else await expect(page.locator('.traceNote').first()).toContainText('Partial trace')
@@ -58,6 +61,7 @@ test('edited Dijkstra graph and Python types',async({page})=>{
  await expect(timeline).toHaveAttribute('max',/^[1-9]/,{timeout:40000})
  await timeline.press('End')
  await expect(page.getByTestId('output')).toHaveText("{'A': 0, 'B': 3, 'C': 2, 'D': 4}")
+ await page.getByLabel('More controls').click()
  await page.getByLabel('Previous iteration',{exact:true}).click()
  await expect(page.locator('[data-variable=dist] small').first()).toHaveText('dict')
 })

@@ -2,7 +2,9 @@ const {test,expect}=require('@playwright/test')
 const site=process.env.LENS_TEST_URL||'http://localhost:8000/'
 async function run(page,language,source,input,expected,visual=true){
  await page.goto(site+'#/syntax/'+language)
+ await page.getByLabel('Workspace options').click()
  await page.getByLabel('Mode').selectOption('teacher')
+ await page.getByLabel('Workspace options').click()
  await page.locator('.cm-content').click()
  await page.keyboard.press('Control+a')
  await page.keyboard.insertText(source)
@@ -58,6 +60,7 @@ print(dijkstra(graph, 'A'))`
 test.setTimeout(120000)
 test('multiline Dijkstra in local Teaching',async({page})=>{
  await run(page,'python',graph,'',"{'A': 0, 'B': 3, 'C': 2, 'D': 8}\n")
+ await page.getByLabel('More controls').click()
  await page.getByLabel('Previous iteration',{exact:true}).click()
  await expect(page.locator('[data-variable=dist]')).toBeVisible()
 })

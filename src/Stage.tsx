@@ -286,7 +286,8 @@ export function Stage({
   setGrid,
   activeLine,
   native,
-  forcedTab
+  forcedTab,
+  compact = false
 }: {
   source: string
   walk: () => void
@@ -297,6 +298,7 @@ export function Stage({
   grid: boolean
   setGrid: (b: boolean) => void
   forcedTab?: StageTab
+  compact?: boolean
 }) {
   const { s, at, events, total, index, output } = t
   const [view, setView] = useState<StageTab>('execution')
@@ -316,6 +318,7 @@ export function Stage({
   const next = events.find((e, i) => i >= at && e.stdoutDelta)
 
   const activeView: StageTab = forcedTab || view
+  const showGrid = grid && activeView !== 'output'
 
   useEffect(() => {
     inspect(null)
@@ -394,8 +397,8 @@ export function Stage({
   )
 
   return (
-    <section className="stage" aria-label="Execution visualization">
-      {!!s?.sourceLine && (
+    <section className={`stage ${compact ? 'cl-stage-compact' : ''}`} data-view={activeView} aria-label="Execution visualization">
+      {!compact && !!s?.sourceLine && (
         <code className="mobileLine">
           {s.sourceLine}  {activeLine.trim()}
         </code>
@@ -411,7 +414,7 @@ export function Stage({
           <button
             key={key}
             type="button"
-            aria-pressed={activeView === key && !grid}
+            aria-pressed={activeView === key && !showGrid}
             onClick={() => {
               setView(key)
               setGrid(false)
@@ -438,6 +441,28 @@ export function Stage({
         </button>
       </div>
 
+      {compact && activeView !== 'output' && (
+        <div className="cl-stage-current">
+          <div><span>Current statement</span><span>{s?.sourceLine ? 'Line ' + s.sourceLine : 'Ready'}</span></div>
+          <code>{activeLine.trim() || 'Choose Visualize to trace your program.'}</code>
+        </div>
+      )}
+      {compact && !forcedTab && (
+        <label className="cl-stage-mobile-view">
+          View
+          <select aria-label="Visualization view" value={showGrid ? 'grid' : view} onChange={e => {
+            setGrid(e.target.value === 'grid')
+            setView(e.target.value === 'grid' ? 'execution' : e.target.value as StageTab)
+            inspect(null)
+          }}>
+            <option value="execution">Execution</option>
+            <option value="variables">Variables</option>
+            <option value="memory">Memory</option>
+            <option value="output">Output</option>
+            <option value="grid">{pattern ? 'Pattern' : 'Output grid'}</option>
+          </select>
+        </label>
+      )}
       <div className="canvas">
         <div className="scope">
           <span>
@@ -464,7 +489,7 @@ export function Stage({
         </div>
 
         <div className="inventory">
-          {grid ? (
+          {showGrid ? (
             <Grid t={t} />
           ) : activeView === 'memory' ? (
             <Memory

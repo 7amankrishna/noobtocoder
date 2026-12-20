@@ -132,7 +132,7 @@ export function AppShell({ route, dark, onToggleTheme, focusMode = false, childr
   }
 
   return (
-    <div className={`cl-shell ${collapsed ? 'is-collapsed' : ''}`}>
+    <div className={`cl-shell ${collapsed ? 'is-collapsed' : ''} ${route.section === 'lab' ? 'cl-shell-lab' : ''}`}>
       {/* Desktop Deep Forest Sidebar */}
       <aside className="cl-sidebar" aria-label="Primary navigation">
         <div className="cl-sidebar-top">
@@ -282,6 +282,7 @@ export function AppShell({ route, dark, onToggleTheme, focusMode = false, childr
                 </span>
               ))}
             </nav>
+            {route.section === 'lab' && <span className="cl-lab-mobile-title">Code Lab</span>}
           </div>
 
           <div className="cl-topbar-right">
@@ -296,6 +297,11 @@ export function AppShell({ route, dark, onToggleTheme, focusMode = false, childr
               <kbd>Ctrl K</kbd>
             </button>
 
+            {route.section === 'lab' && (
+              <button type="button" className="cl-icon-btn cl-lab-mobile-account" aria-label="Account and settings" onClick={() => navigateTo('/more')}>
+                <UserRound size={20} />
+              </button>
+            )}
             {userAddress ? (
               <button
                 type="button"

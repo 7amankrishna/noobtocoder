@@ -47,6 +47,7 @@ for (const width of [820, 1024, 1280, 1440, 1920]) {
     await page.reload()
     await expect(divider).toHaveAttribute('aria-valuenow', '47')
 
+    await page.getByLabel('Workspace options').click()
     await page.getByLabel('Focus mode').click()
     await expect(page.locator('.cl-sidebar')).toBeHidden()
     await page.keyboard.press('Escape')

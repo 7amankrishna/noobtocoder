@@ -19,7 +19,7 @@ test('browser lab, loop, function and graph', async ({ page: p }) => {
   await p.getByRole('button', { name: 'Run locally' }).click()
   await expect(p.locator('.cl-runner-output pre')).toHaveText('12', { timeout: 12000 })
 
-  await p.getByRole('tab', { name: 'Algorithm Lab' }).click()
+  await p.getByLabel('Code Lab tool').selectOption('algorithms')
   await expect(p.locator('.weighted')).toBeVisible({ timeout: 12000 })
   expect(errors).toEqual([])
 })

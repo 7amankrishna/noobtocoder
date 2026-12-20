@@ -7,7 +7,7 @@ import {
   Lightbulb,
   Maximize2,
   Minimize2,
-  PanelTop,
+  MoreHorizontal,
   Play,
   Plus,
   ScanLine,
@@ -108,7 +108,7 @@ export function CodeLabPage({
   const t = useTrace(engine)
   const editorRef = useRef<EditorHandle>(null)
   const trial = useRef<Worker | null>(null)
-  const touch = useRef([0, 0])
+  const optionsRef = useRef<HTMLDetailsElement>(null)
   const setReviewCursor = useRef(0)
 
   const [file, setFile] = useState('')
@@ -116,7 +116,7 @@ export function CodeLabPage({
   const [hint, setHint] = useState('')
   const [target, setTarget] = useState<string | null>(null)
   const [tutorOpen, setTutorOpen] = useState(false)
-  const [mobileTab, setMobileTab] = useState<'editor' | 'visualize' | 'variables' | 'console'>('editor')
+  const [mobileTab, setMobileTab] = useState<'editor' | 'visualize' | 'console'>('editor')
   const [split, setSplit] = useState(() => Math.min(62, Math.max(28, Number(learning.read('split')) || 45)))
   const [helperDialog, setHelperDialog] = useState(false)
   const [helperName, setHelperName] = useState('')
@@ -125,6 +125,28 @@ export function CodeLabPage({
   const [projectTitle, setProjectTitle] = useState('')
   const [overwriteIdx, setOverwriteIdx] = useState<string>('')
   const [saveError, setSaveError] = useState('')
+
+  const [isMobile, setIsMobile] = useState(() => typeof matchMedia === 'function' && matchMedia('(max-width: 800px)').matches)
+
+  useEffect(() => {
+    const media = matchMedia('(max-width: 800px)')
+    const update = () => setIsMobile(media.matches)
+    media.addEventListener('change', update)
+    return () => media.removeEventListener('change', update)
+  }, [])
+
+  useEffect(() => {
+    if (optionsRef.current) optionsRef.current.open = false
+  }, [tool, mobileTab, focusMode])
+
+  useEffect(() => {
+    function dismiss(event: PointerEvent) {
+      const menu = optionsRef.current
+      if (menu?.open && event.target instanceof Node && !menu.contains(event.target)) menu.open = false
+    }
+    document.addEventListener('pointerdown', dismiss)
+    return () => document.removeEventListener('pointerdown', dismiss)
+  }, [])
 
   useEffect(() => {
     learning.write('split', String(split))
@@ -326,41 +348,42 @@ export function CodeLabPage({
     navigateTo('/lab/loops')
   }
 
-  const forcedStageTab: StageTab | undefined =
-    typeof matchMedia === 'function' && matchMedia('(max-width: 800px)').matches
-      ? mobileTab === 'variables'
-        ? 'variables'
-        : mobileTab === 'console'
-        ? 'output'
-        : mobileTab === 'visualize'
-        ? 'execution'
-        : undefined
-      : undefined
+  const forcedStageTab: StageTab | undefined = isMobile && mobileTab === 'console' ? 'output' : undefined
+  const isIDE = tool === 'syntax' || tool === 'loops' || tool === 'algorithms'
+  const ModeIcon = LAB_TOOLS.find(item => item.id === tool)?.icon || Code2
+  const toolPicker = (
+    <label className="picker cl-lab-tool-picker">
+      <ModeIcon size={16} />
+      <select aria-label="Code Lab tool" value={tool} onChange={e => {
+        const item = LAB_TOOLS.find(item => item.id === e.target.value)
+        if (item) {
+          if (focusMode) onToggleFocus()
+          setMobileTab('editor')
+          navigateTo(item.path)
+        }
+      }}>
+        {LAB_TOOLS.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
+      </select>
+      <ChevronDown size={15} />
+    </label>
+  )
+
+  function closeOptions() {
+    if (optionsRef.current) optionsRef.current.open = false
+  }
+
+  function openSaveDialog() {
+    closeOptions()
+    setProjectTitle((program.name || files[language]).slice(0, 60))
+    const existing = program.name ? learning.state.projects.findIndex(p => p.name === program.name) : -1
+    setOverwriteIdx(existing >= 0 ? String(existing) : '')
+    setSaveError('')
+    setSaveDialog(true)
+  }
 
   return (
     <div className={`cl-codelab-page ${focusMode ? 'is-focus' : ''}`} style={{ '--split': split + '%' } as CSSProperties}>
-      {/* Contextual Code Lab Tool Switcher */}
-      {!focusMode && (
-        <div className="cl-lab-subnav" role="tablist" aria-label="Code Lab tools">
-          {LAB_TOOLS.map(item => {
-            const Icon = item.icon
-            const active = tool === item.id
-            return (
-              <button
-                key={item.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                className={`cl-lab-subtab ${active ? 'is-active' : ''}`}
-                onClick={() => navigateTo(item.path)}
-              >
-                <Icon size={15} />
-                <span>{item.label}</span>
-              </button>
-            )
-          })}
-        </div>
-      )}
+      {!isIDE && <div className="cl-lab-tool-heading">{toolPicker}</div>}
 
       {/* Non-IDE Sub-Views */}
       {tool === 'functions' ? (
@@ -383,7 +406,7 @@ export function CodeLabPage({
         />
       ) : (
         /* Main 3-Region Code Lab IDE */
-        <div className="cl-ide-shell" data-mobile-tab={mobileTab}>
+        <div className="cl-ide-shell" data-mobile-tab={mobileTab} data-executing={t.busy || t.playing}>
           {classTarget.back && learning.address && (
             <div className="assignmentBar">
               <details>
@@ -424,7 +447,8 @@ export function CodeLabPage({
 
           {/* Execution & Editor Toolbar */}
           <div className="toolsRow">
-            <label className="picker">
+            {toolPicker}
+            <label className="picker cl-lab-language">
               <Code2 size={16} />
               <select aria-label="Language" value={language} onChange={e => onSelectLanguage(e.target.value as Lang)}>
                 {languages.map(v => (
@@ -486,63 +510,39 @@ export function CodeLabPage({
               </>
             )}
 
-            <select
-              className="engineSelect"
-              aria-label="Mode"
-              title="Teacher runs offline in your browser. Server mode is disabled."
-              value={engine}
-              onChange={e => {
-                const value = e.target.value as Engine
-                if (value !== 'teacher') return
-                t.clear()
-                onEngineChange(value)
-                setHint('')
-                learning.write('v3-mode', value)
-              }}
-            >
-              <option value="teacher">Teacher · offline</option>
-              <option value="server" disabled>Server · disabled</option>
-            </select>
+            <details className="cl-lab-options" ref={optionsRef}
+              onBlur={e => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) closeOptions() }}
+              onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); closeOptions(); optionsRef.current?.querySelector('summary')?.focus() } }}>
+              <summary aria-label="Workspace options" title="Workspace options"><MoreHorizontal size={20} /></summary>
+              <div className="cl-lab-options-menu">
+                <button type="button" aria-label="Save copy" onClick={openSaveDialog}><Bookmark size={16} /> Save to My Work</button>
+                <button type="button" aria-expanded={tutorOpen} onClick={() => { closeOptions(); setTutorOpen(v => !v) }}><Lightbulb size={16} /> {tutorOpen ? 'Close tutor' : 'Tutor'}</button>
+                <button type="button" aria-label={focusMode ? 'Exit focus' : 'Focus mode'} onClick={() => { closeOptions(); onToggleFocus() }}>{focusMode ? <Minimize2 size={16} /> : <Maximize2 size={16} />} {focusMode ? 'Exit focus' : 'Focus mode'}</button>
+                <label>Execution mode
+                  <select className="engineSelect" aria-label="Mode" value={engine} onChange={e => {
+                    const value = e.target.value as Engine
+                    if (value !== 'teacher') return
+                    t.clear()
+                    onEngineChange(value)
+                    setHint('')
+                    learning.write('v3-mode', value)
+                  }}>
+                    <option value="teacher">Teacher · offline</option>
+                    <option value="server" disabled>Server · disabled</option>
+                  </select>
+                </label>
+                <div className="cl-lab-options-links">
+                  <button type="button" onClick={() => { closeOptions(); navigateTo('/practice') }}>Practice exercises</button>
+                  <button type="button" onClick={() => { closeOptions(); navigateTo('/lab/compare') }}>Compare languages</button>
+                  <button type="button" onClick={() => { closeOptions(); navigateTo('/settings') }}>Runtime guide</button>
+                </div>
+              </div>
+            </details>
+          </div>
 
-            <div className="actions">
-              <Button
-                variant="secondary"
-                size="sm"
-                title="Save copy to My Work"
-                aria-label="Save copy"
-                onClick={() => {
-                  setProjectTitle((program.name || files[language]).slice(0, 60))
-                  const existing = program.name ? learning.state.projects.findIndex(p => p.name === program.name) : -1
-                  setOverwriteIdx(existing >= 0 ? String(existing) : '')
-                  setSaveError('')
-                  setSaveDialog(true)
-                }}
-              >
-                <Bookmark size={15} />
-              </Button>
-              <Button variant="secondary" className="run" onClick={() => start('run')}>
-                <Play size={14} /> Run
-              </Button>
-              <Button variant="primary" className="primary" onClick={() => start('trace')}>
-                <ScanLine size={15} /> Visualize
-              </Button>
-              <Button
-                variant={tutorOpen ? 'primary' : 'secondary'}
-                size="sm"
-                aria-expanded={tutorOpen}
-                onClick={() => setTutorOpen(v => !v)}
-              >
-                <Lightbulb size={15} /> Tutor
-              </Button>
-              <button
-                type="button"
-                className="cl-icon-btn"
-                aria-label={focusMode ? 'Exit focus' : 'Focus mode'}
-                onClick={onToggleFocus}
-              >
-                {focusMode ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
-              </button>
-            </div>
+          <div className="cl-lab-run-actions">
+            <Button variant="secondary" className="run" onClick={() => start('run')}><Play size={15} /> Run</Button>
+            <Button variant="primary" className="primary" onClick={() => { setGrid(false); start('trace') }}><ScanLine size={16} /> Visualize</Button>
           </div>
 
           <StandardInputPanel input={input} />
@@ -559,36 +559,21 @@ export function CodeLabPage({
             </div>
           )}
 
-          {/* Mobile Contextual Code Lab Tabs: Editor, Visualize, Variables, Console */}
+          {/* Mobile workspace panels. Variables and memory live inside Visualize. */}
           <div className="mobileTabs" role="tablist" aria-label="Mobile lab panels">
-            <button type="button" role="tab" aria-pressed={mobileTab === 'editor'} onClick={() => setMobileTab('editor')}>
-              <Code2 size={15} /> Editor
+            <button type="button" role="tab" aria-selected={mobileTab === 'editor'} onClick={() => setMobileTab('editor')}>
+              Code
             </button>
-            <button type="button" role="tab" aria-pressed={mobileTab === 'visualize'} onClick={() => setMobileTab('visualize')}>
-              <PanelTop size={15} /> Visualize
+            <button type="button" role="tab" aria-selected={mobileTab === 'visualize'} onClick={() => setMobileTab('visualize')}>
+              Visualize
             </button>
-            <button type="button" role="tab" aria-pressed={mobileTab === 'variables'} onClick={() => setMobileTab('variables')}>
-              Variables
-            </button>
-            <button type="button" role="tab" aria-pressed={mobileTab === 'console'} onClick={() => setMobileTab('console')}>
+            <button type="button" role="tab" aria-selected={mobileTab === 'console'} onClick={() => setMobileTab('console')}>
               Console
             </button>
           </div>
 
           {/* 3-Region Desktop Grid (Editor + Resizable Divider + Stage + Optional Tutor) */}
-          <div
-            className={`cl-lab-regions ${tutorOpen ? 'has-tutor' : ''}`}
-            onTouchStart={e => {
-              touch.current = [e.touches[0].clientX, e.touches[0].clientY]
-            }}
-            onTouchEnd={e => {
-              const dx = e.changedTouches[0].clientX - touch.current[0]
-              const dy = e.changedTouches[0].clientY - touch.current[1]
-              if (Math.abs(dx) > 85 && Math.abs(dy) < 40) {
-                setMobileTab(dx < 0 ? 'visualize' : 'editor')
-              }
-            }}
-          >
+          <div className={`cl-lab-regions ${tutorOpen ? 'has-tutor' : ''}`}>
             <div className="panes">
               <section className="sourcePane" aria-label="Code editor">
                 <div className="filename">
@@ -690,7 +675,7 @@ export function CodeLabPage({
                   />
                 </Suspense>
 
-                <div className="symbols">
+                <div className="symbols" onPointerDown={e => e.preventDefault()}>
                   {['    ', ':', '(', ')', '{', '}', '[', ']', '=', ';'].map(x => (
                     <button key={x} type="button" onClick={() => editorRef.current?.insert(x)}>
                       {x.trim() || 'Tab'}
@@ -753,6 +738,7 @@ export function CodeLabPage({
                 grid={grid}
                 setGrid={setGrid}
                 forcedTab={forcedStageTab}
+                compact
               />
             </div>
 
@@ -768,15 +754,11 @@ export function CodeLabPage({
             )}
           </div>
 
-          <Playback t={t} start={() => start('trace')} />
+          <Playback t={t} start={() => start('trace')} compact />
 
           <div className="cl-lab-status-bar">
             <span>{learning.warning || hint || `${runtimeLabel(language)} · Ready`}</span>
-            <div className="cl-lab-status-links">
-              <button type="button" onClick={() => navigateTo('/practice')}>Practice exercises</button>
-              <button type="button" onClick={() => navigateTo('/lab/compare')}>Compare languages</button>
-              <button type="button" onClick={() => navigateTo('/settings')}>Runtime guide</button>
-            </div>
+
           </div>
         </div>
       )}

@@ -43,6 +43,7 @@ test('contextual tutor, dark theme & visual capture', async ({ page }) => {
   await page.screenshot({ path: path.join(shotDir, 'home-light-1440.png') })
 
   await page.goto(url + '#/lab/syntax')
+  await page.getByLabel('Workspace options').click()
   await page.getByRole('button', { name: 'Tutor', exact: true }).click()
   await expect(page.locator('.cl-tutor-panel')).toBeVisible()
   await page.getByRole('button', { name: 'Visualize', exact: true }).click()
@@ -116,6 +117,7 @@ test('20 program limit and overwrite support in Code Lab & My Work', async ({ pa
   await expect(page.locator('.cl-work-page')).toContainText('20 / 20 programs')
 
   await page.goto(url + '#/lab/syntax')
+  await page.getByLabel('Workspace options').click()
   await page.getByLabel('Save copy', { exact: true }).click()
   await expect(page.getByRole('dialog')).toContainText('20 / 20 programs used')
   await page.getByRole('button', { name: 'Save program', exact: true }).click()

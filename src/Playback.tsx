@@ -1,18 +1,20 @@
 import { type Trace } from './useTrace'
 import { SkipBack, SkipForward, RotateCcw, Play, Pause, Square, ChevronFirst, ChevronLast, CornerRightDown, CornerRightUp, Flag, MoreHorizontal } from 'lucide-react'
 
-export function Playback({ t, start }: { t: Trace; start: () => void }) {
+export function Playback({ t, start, compact = false }: { t: Trace; start: () => void; compact?: boolean }) {
   const { s, at, total, playing, index } = t
   const pass = index.passes.findLast(p => p.at <= at)
   return (
-    <section className="playback" aria-label="Execution playback">
+    <section className={`playback ${compact ? 'is-compact' : ''}`} aria-label="Execution playback">
       <div className="transport">
+        {!compact && <>
         <button type="button" title="Restart" aria-label="Restart" disabled={!at} onClick={() => t.jump(0)}>
           <RotateCcw size={16} />
         </button>
         <button type="button" title="Previous iteration" aria-label="Previous iteration" disabled={!at || !index.passes.length} onClick={() => t.iteration(-1)}>
           <ChevronFirst size={16} />
         </button>
+        </>}
         <button type="button" title="Back one step" aria-label="Previous step" disabled={!at} onClick={() => t.jump(at - 1)}>
           <SkipBack size={16} />
         </button>
@@ -22,12 +24,14 @@ export function Playback({ t, start }: { t: Trace; start: () => void }) {
         <button type="button" aria-label="Next step" title="Step forward" disabled={at === total} onClick={() => t.jump(at + 1)}>
           <SkipForward size={16} />
         </button>
+        {!compact && <>
         <button type="button" title="Next iteration" aria-label="Next iteration" disabled={!index.passes.length || at === total} onClick={() => t.iteration(1)}>
           <ChevronLast size={16} />
         </button>
         <button type="button" aria-label="Stop" disabled={!playing && !t.busy} title="Stop execution or playback" onClick={() => t.stop()}>
           <Square size={15} />
         </button>
+        </>}
       </div>
 
       <div className="rail">
@@ -66,7 +70,16 @@ export function Playback({ t, start }: { t: Trace; start: () => void }) {
           <summary title="More controls" aria-label="More controls">
             <MoreHorizontal size={16} />
           </summary>
-          <div className="menu">
+          <div className="menu" onClick={e => {
+            if (compact && (e.target as HTMLElement).closest('button')) e.currentTarget.closest('details')!.open = false
+          }}>
+            {compact && <>
+              <button type="button" disabled={!at} onClick={() => t.jump(0)}><RotateCcw size={15} /> Restart</button>
+              <button type="button" disabled={!at || !index.passes.length} onClick={() => t.iteration(-1)}><ChevronFirst size={15} /> Previous iteration</button>
+              <button type="button" disabled={!index.passes.length || at === total} onClick={() => t.iteration(1)}><ChevronLast size={15} /> Next iteration</button>
+              <button type="button" disabled={!playing && !t.busy} onClick={() => t.stop()}><Square size={15} /> Stop</button>
+            </>}
+
             <button type="button" disabled={!total || at === total} onClick={() => t.stepOver()}>
               <CornerRightDown size={15} />
               Step over

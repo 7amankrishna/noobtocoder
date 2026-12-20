@@ -13,6 +13,7 @@ import Auth, { authPage } from './Auth'
 
 import './design/tokens.css'
 import './design/styles.css'
+import './pages/codelab.css'
 
 const LearnPage = lazy(() => import('./pages/LearnPage').then(m => ({ default: m.LearnPage })))
 const CodeLookPage = lazy(() => import('./features/learning/CodeLookPage').then(m => ({ default: m.CodeLookPage })))
