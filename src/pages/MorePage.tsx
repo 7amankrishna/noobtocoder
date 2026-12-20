@@ -19,7 +19,7 @@ export function MorePage() {
         <h2>Account &amp; cloud sync</h2>
         {learning.address ? (
           <div className="cl-activity-list">
-            <button type="button" className="cl-activity-row" onClick={() => navigateTo('/settings')}>
+            <button type="button" className="cl-activity-row" onClick={() => navigateTo('/settings/account')}>
               <div className="cl-activity-copy">
                 <strong>{learning.address}</strong>
                 <small>Signed in · {learning.state.projects.length} / 20 programs synced</small>

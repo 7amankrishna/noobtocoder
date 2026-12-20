@@ -30,6 +30,7 @@ for (const width of [820, 1024, 1280, 1440, 1920]) {
     await fits()
 
     await click('Settings')
+    await page.getByRole('navigation', {name:'Settings categories'}).getByRole('button', {name:'Account'}).click()
     await click('Teacher')
     await click('Home')
     await expect(page.locator('.cl-greeting h1')).toHaveText('Teaching desk.')

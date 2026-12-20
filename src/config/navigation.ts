@@ -55,7 +55,7 @@ export const DESKTOP_PRIMARY_NAV: NavItem[] = [
  * Bottom sidebar utility items.
  */
 export const DESKTOP_BOTTOM_NAV: NavItem[] = [
-  { id: 'settings', label: 'Settings', path: '/settings', icon: Settings, description: 'Workspace preferences, sync & runtime guide' }
+  { id: 'settings', label: 'Settings', path: '/settings', icon: Settings, description: 'Appearance, editor, session and account preferences' }
 ]
 
 /**
@@ -88,5 +88,5 @@ export const MOBILE_MORE_DESTINATIONS: NavItem[] = [
   { id: 'learn', label: 'Learn · Program library', path: '/learn', icon: BookOpen, description: 'The structured program curriculum, 49 programs per language' },
   { id: 'work', label: 'My Work', path: '/work', icon: FolderOpen, description: 'Saved programs, recent drafts & backups' },
   { id: 'classroom', label: 'Classroom', path: '/classroom', icon: School, description: 'Classes, assignments & teacher feedback' },
-  { id: 'settings', label: 'Settings & Profile', path: '/settings', icon: Settings, description: 'Editor preferences, theme, account & runtime guide' }
+  { id: 'settings', label: 'Settings & Profile', path: '/settings', icon: Settings, description: 'Appearance, editor, session and account preferences' }
 ]

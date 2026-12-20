@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useLayoutEffect, useMemo } from 'react'
 import { ArrowRight, History, Layers, Printer, CornerDownLeft, Grid2x2, X, Lightbulb } from 'lucide-react'
+import { usePreferences } from './preferences'
 import { type Trace } from './useTrace'
 import { explain, format, typeOf, correction, type Frame, type Value, type Step } from './model'
 import { DESIGN_THEME } from './design/theme'
@@ -302,7 +303,8 @@ export function Stage({
 }) {
   const { s, at, events, total, index, output } = t
   const [view, setView] = useState<StageTab>('execution')
-  const [level, setLevel] = useState(0)
+  const { explanationLevel } = usePreferences()
+  const [level, setLevel] = useState<number>(explanationLevel)
   const [history, inspect] = useState<{ id: number; name: string } | null>(null)
   const frame = s?.stackFrames.at(-1)
   const values = frame?.vars || {}

@@ -534,7 +534,7 @@ export function CodeLabPage({
                 <div className="cl-lab-options-links">
                   <button type="button" onClick={() => { closeOptions(); navigateTo('/practice') }}>Practice exercises</button>
                   <button type="button" onClick={() => { closeOptions(); navigateTo('/lab/compare') }}>Compare languages</button>
-                  <button type="button" onClick={() => { closeOptions(); navigateTo('/settings') }}>Runtime guide</button>
+                  <button type="button" onClick={() => { closeOptions(); navigateTo('/settings/session') }}>Runtime guide</button>
                 </div>
               </div>
             </details>

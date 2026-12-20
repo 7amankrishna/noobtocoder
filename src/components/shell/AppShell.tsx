@@ -219,7 +219,7 @@ export function AppShell({ route, dark, onToggleTheme, focusMode = false, childr
                   <small>{userAddress || 'Local browser session'}</small>
                   <span className="cl-sync-badge">{syncLabel}</span>
                 </div>
-                <button type="button" role="menuitem" onClick={() => { setProfileMenuOpen(false); navigateTo('/settings') }}>
+                <button type="button" role="menuitem" onClick={() => { setProfileMenuOpen(false); navigateTo('/settings/account') }}>
                   <UserRound size={15} /> Profile &amp; Preferences
                 </button>
                 {userAddress ? (
@@ -307,7 +307,7 @@ export function AppShell({ route, dark, onToggleTheme, focusMode = false, childr
                 type="button"
                 className={`cl-sync-pill ${learning.dirty ? 'is-dirty' : ''}`}
                 title={`Cloud sync: ${syncLabel}`}
-                onClick={() => navigateTo('/settings')}
+                onClick={() => navigateTo('/settings/account')}
               >
                 <Cloud size={14} />
                 <span className="syncLink">{syncStatus}</span>

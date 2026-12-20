@@ -12,7 +12,7 @@ function status(value:string){
  document.dispatchEvent(new Event('lens-save'))
 }
 export function useSyncStatus(){
- return useSyncExternalStore(fn=>{listeners.add(fn);return ()=>{listeners.delete(fn)}},()=>message)
+ return useSyncExternalStore(fn=>{listeners.add(fn);return ()=>{listeners.delete(fn)}},()=>message,()=>message)
 }
 export function hasGuestWork(){
  const s=window.catalog.validateState(learning.state)

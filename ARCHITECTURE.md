@@ -26,7 +26,7 @@ The [initial plan](V2_PLAN.md) records the audit. V2 uses hash-based routes insi
 |src/native.ts|Untrusted observation validation and translation from separate optional services|
 |src/useTrace.ts and model.ts|Worker lifecycle, cancellation, playback, index of pass boundaries, print offsets and frame navigation|
 |src/Stage.tsx and Playback.tsx|Keyed variables, expression and grid views, SVG graph, origin links, value history and timeline|
-|public/studio.js, study.js, learning.js and cloud.js|Existing accounts, learning path, local and cloud data, projects, grading and tutor|
+|public/study.js, learning.js and cloud.js|Shared learning path, local and cloud data, projects, grading and compatibility helpers|
 |server|Loopback pilot API and isolated jobs, with separate Run and observer images|
 
 The trace cursor denotes the number of consumed events. Zero is empty. The editor follows the selected event. Output offsets and print counts are computed once per recording. Backward navigation only changes the cursor. A single range input replaces per-step DOM markers. Frame copies remain bounded full snapshots. Large traces are not streamed or virtualized end to end. The main thread receives a complete recording. React owns timeouts and cancels workers and animation overlays when inputs change.
@@ -52,6 +52,6 @@ Browser drafts stay on device unless the learner explicitly requests native exec
 
 ## Phase 2
 
-study.js holds the challenge definitions, test harness generators, recommendation rules, badge predicates, line diff and source checks. learning.js keeps guest storage separate from signed-in memory. studio.js binds the dialog to the existing editor and current trace. cloud.js communicates with optional Supabase Auth and PostgREST. Save operations use revision checks to prevent silent replacement of stale copies.
+study.js holds the challenge definitions, test harness generators, recommendation rules, badge predicates, line diff and source checks. learning.js keeps guest storage separate from signed-in memory. The current React workspace binds learning state to the editor and trace; the old studio dialog was retired. cloud.js communicates with optional Supabase Auth and PostgREST. Save operations use revision checks to prevent silent replacement of stale copies.
 
 The line comparison computes a longest common subsequence with a 500,000 line-pair cap. Challenges execute in isolated browser workers with per-case timeouts. On-device tutoring is an optional browser capability with a bounded prompt. Deterministic suggestions and the rest of the guest studio work without the model.

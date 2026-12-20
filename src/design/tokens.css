@@ -201,3 +201,42 @@
     transition: none !important;
   }
 }
+
+/* Graphite uses a neutral dark base with the CodeLens mint accent.
+   data-theme remains 'night' so existing dark-mode styling still applies. */
+:root[data-palette='graphite'] {
+  color-scheme: dark;
+  --surface-canvas: #16181C;
+  --surface-elevated: #20242B;
+  --surface-secondary: #292F38;
+  --surface-sand-note: #322D24;
+  --surface-sage-note: #253A35;
+  --surface-sidebar: #15191E;
+  --surface-sidebar-deep: #111418;
+  --surface-hero: #222B2C;
+  --surface-editor: #11151A;
+  --surface-editor-bar: #1B2027;
+  --surface-hover: rgba(239, 242, 246, 0.06);
+  --surface-selected: rgba(132, 200, 178, 0.15);
+  --text-primary: #EEF1F4;
+  --text-secondary: #B3BCC8;
+  --text-on-dark: #EEF1F4;
+  --text-on-dark-muted: #B3BCC8;
+  --text-on-emerald: #14231E;
+  --accent-primary: #84C8B2;
+  --accent-primary-hover: #A0D9C7;
+  --accent-soft: #304740;
+  --accent-gold: #D8AE66;
+  --accent-gold-hover: #E9C386;
+  --accent-brass: #C8A56B;
+  --border-subtle: #373E49;
+  --border-strong: #515A66;
+  --border-on-dark: rgba(179, 188, 200, 0.17);
+  --dot-grid: #343A44;
+  --status-success: #8BD5B2;
+  --status-success-bg: #263A33;
+  --status-warning: #E1B968;
+  --status-warning-bg: #392F1F;
+  --status-error: #F2A098;
+  --status-error-bg: #422B2B;
+}

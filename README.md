@@ -19,7 +19,7 @@ Use Node 22.12+, npm and Python 3.11+ with build-time access to GitHub. Install 
 - **Practice** at `/#/practice` combines 12 core coding challenges and 7 editable function checkpoints with difficulty, topic, language and completion filters.
 - **My Work** at `/#/work` manages saved programs, helper files, JSON export/restore backups and cloud sync.
 - **Classroom** at `/#/classroom` provides dedicated URL-addressable class, assignment, live board, submission and grading workflows backed by [Firebase](CLOUD.md).
-- **Settings** at `/#/settings` configures role, default language, Emerald & Champagne light/dark theme, editor size, indent width, reduced motion and runtime documentation. Classic drafts remain available at `/classic.html`.
+- **Settings** at `/#/settings` groups Appearance, Editor, Session and Account preferences. Choose Warm Ivory, Evergreen or Graphite; configure editor font, indentation, word wrap and suggestions, default playback speed, auto-play, explanation detail and reduced motion. Device preferences persist locally; account and learning data keep their existing storage. The obsolete Classic interface is retired; old `/classic.html` bookmarks redirect to V2.
 
 ## Customizing the UI & Design System
 
@@ -121,7 +121,7 @@ Run and Visualize default to real runtimes. Both use the same local toolchain un
 
 WASI targets a 32-bit sandbox. Standard library coverage differs from Linux, particularly OS services, threads, extensions and C++ exceptions. No live package installs. Buffered output may arrive in one write. Each first run downloads its toolchain. Tracing focuses on the entry file. Modern WebAssembly and DecompressionStream support are required.
 
-**Teaching · limited** is optional for step-by-step expression models. Classic, practice checks, comparison and reverse-pattern targets use this subset. They cannot validate arbitrary syntax. See the [audit](RUNTIME_AUDIT.md), [deployment](NATIVE.md) and [security boundaries](SECURITY.md).
+**Teaching · limited** is optional for step-by-step expression models. Practice checks, comparison and reverse-pattern targets use this subset. They cannot validate arbitrary syntax. See the [audit](RUNTIME_AUDIT.md), [deployment](NATIVE.md) and [security boundaries](SECURITY.md).
 
 ## Engineering notes
 

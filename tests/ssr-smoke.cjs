@@ -12,6 +12,8 @@ const root = path.join(__dirname, '..')
 
 /* ---- minimal browser shims for module-load safety ---- */
 globalThis.window = globalThis
+globalThis.addEventListener = () => {}
+globalThis.removeEventListener = () => {}
 globalThis.location = { hash: '#/code', pathname: '/', hostname: 'localhost', search: '' }
 globalThis.history = { pushState() {}, replaceState() {} }
 globalThis.document = {
@@ -107,6 +109,42 @@ async function main() {
     const assignmentHtml = renderToString(React.createElement(AssignmentSection, {items:sampleAssignments}))
     check('home/assignments', assignmentHtml, ['Your assignments', 'Overdue', 'Task 0', 'Show all'])
     if (assignmentHtml.includes('Task 3')) failures.push('home/assignments: compact list did not collapse')
+
+    // Settings: device-only preferences migrate the old theme/font keys and
+    // invalid values never poison the editor or playback configuration.
+    const { DEFAULT_PREFERENCES, parseDevicePreferences, readDevicePreferences, writeDevicePreferences } = await server.ssrLoadModule('/src/preferences.ts')
+    const assert = require('node:assert/strict')
+    const device = new Map([['lens:theme','night'],['lens:font','21'],['lens:tabs','2'],['lens:motion','true'],['lens:trace-speed','999'],['lens:trace-explanation','5']])
+    const read = () => parseDevicePreferences(k => device.get(k) ?? null)
+    assert.deepEqual(read(), {...DEFAULT_PREFERENCES,theme:'night',font:21,tabSize:2,reducedMotion:true})
+    device.set('lens:theme','unknown');device.set('lens:font','NaN')
+    assert.equal(read().theme,'day')
+    assert.equal(read().font,15)
+    const savedStorage = { getItem:k=>device.get(k)??null,setItem:(k,v)=>device.set(k,v) }
+    globalThis.localStorage = savedStorage
+    const personalized = {...DEFAULT_PREFERENCES, theme:'graphite', font:22, tabSize:2, wordWrap:true, suggestions:false, playbackSpeed:2, autoplay:false, explanationLevel:2}
+    assert.equal(writeDevicePreferences(personalized),true)
+    assert.deepEqual(readDevicePreferences(),personalized)
+    device.set('lens:learning-v2','saved work')
+    assert.equal(writeDevicePreferences({...DEFAULT_PREFERENCES}),true)
+    assert.equal(device.get('lens:learning-v2'),'saved work')
+    globalThis.localStorage = { getItem:()=>{throw Error('blocked')},setItem:()=>{throw Error('blocked')} }
+    assert.deepEqual(readDevicePreferences(),DEFAULT_PREFERENCES)
+    assert.equal(writeDevicePreferences(personalized),false)
+    globalThis.localStorage = savedStorage
+    const { SettingsPage } = await server.ssrLoadModule('/src/pages/SettingsPage.tsx')
+    for (const [panel, labels] of Object.entries({
+      appearance:['Warm Ivory','Evergreen','Graphite','Reduce motion','Reset preferences'],
+      editor:['Font size','Indent width','Wrap long lines','Autocomplete suggestions'],
+      session:['Default playback speed','Auto-play visualizations','Explanation level','Keyboard shortcuts'],
+      account:['Guest learner','Log in','Workspace role','Default language','Saved programs']
+    })) {
+      const html = renderToString(React.createElement(SettingsPage, {panel,preferences:personalized,onChangePreferences:()=>{},saveFailed:false,language:'python',onSelectLanguage:()=>{}}))
+      check('settings/' + panel, html, labels)
+      if (html.includes('/classic.html')) failures.push('settings: legacy link exposed')
+    }
+    for (const filename of ['classic.html','app.js','studio.js','style.css']) assert.equal(fs.existsSync(path.join(root,'public',filename)),false)
+    console.log('ok device preferences: migration, persistence, reset isolation, unavailable storage and Classic removal')
 
     // 1. hub — learn view
     const hub = renderToString(React.createElement(CodeLookPage, { language: 'python', view: 'learn' }))

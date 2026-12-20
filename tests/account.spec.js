@@ -1,39 +1,17 @@
 const {test,expect}=require('@playwright/test')
-test('simulated OTP, save, restore and sign out preserve guest isolation',async({page})=>{
- const id=n=>page.locator('#'+n)
- const tab=name=>id('studioTabs').getByRole('button',{name,exact:true}).click()
- let row
- await page.route('**/config.js',route=>route.fulfill({contentType:'text/javascript',body:"window.LENS_CLOUD={url:'https://mock.supabase.co',key:'sb_publishable_test'}"}))
- await page.route('https://mock.supabase.co/**',route=>{
-  const request=route.request(),url=request.url()
-  let json={}
-  if(url.includes('/verify'))json={access_token:'test',user:{id:'b'.repeat(36),email:'user@example.org'}}
-  if(url.includes('/rest/')){
-   if(request.method()==='POST')row=request.postDataJSON()
-   json=row?[row]:[]
-  }
-  return route.fulfill({json,headers:{'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'GET, POST, PATCH, OPTIONS'}})
+const url=process.env.LENS_TEST_URL||'http://localhost:8000/'
+test('guest account settings preserve local work and expose sign-in',async({page})=>{
+ await page.addInitScript(()=>{
+  if(!localStorage.getItem('lens:learning-v2'))localStorage.setItem('lens:learning-v2',JSON.stringify({goal:'Foundations',rooms:[],mastery:[],completed:[],solved:[],attempts:{},projects:[{name:'Working copy',language:'python',source:'print(42)',input:'',time:1000}]}))
  })
- await page.goto('http://localhost:8000/classic.html')
- await id('code').fill('print("guest")')
- await id('learningButton').click()
- await tab('Account')
- await id('mail').fill('user@example.org')
- await id('otp').click()
- await id('pin').fill('123456')
- await id('verify').click()
- await expect(id('identity')).toContainText('user@example.org')
- await tab('Projects')
- await id('addProject').click()
- await tab('Account')
- await id('upload').click()
- await expect(id('notice')).toContainText('Cloud save confirmed')
- expect(row.payload.projects[0].source).not.toContain('guest')
- page.on('dialog',dialog=>dialog.accept())
- await id('reloadCloud').click()
- await expect(id('notice')).toContainText('Cloud copy loaded')
- await id('logout').click()
- await expect(id('identity')).toContainText('Guest')
- await id('exitStudio').click()
- await expect(id('code')).toHaveValue('print("guest")')
+ await page.goto(url+'#/settings/account')
+ const settings=page.locator('.pref-page')
+ await expect(settings).toContainText('Guest learner')
+ await expect(settings.getByRole('button',{name:'Log in',exact:true})).toBeVisible()
+ await settings.getByRole('button',{name:/Saved programs/}).click()
+ await expect(page.locator('.cl-work-page')).toContainText('Working copy')
+ await page.goto(url+'#/settings/account')
+ await settings.getByRole('button',{name:'Log in',exact:true}).click()
+ await expect(page).toHaveURL(/login/)
+ await expect(page.getByRole('heading',{name:'Welcome back.'})).toBeVisible()
 })

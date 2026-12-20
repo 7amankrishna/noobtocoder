@@ -10,10 +10,12 @@ import { AppShell } from './components/shell/AppShell'
 import { HomePage } from './pages/HomePage'
 import { WelcomePage } from './pages/WelcomePage'
 import Auth, { authPage } from './Auth'
+import { applyTheme, PreferencesContext, readDevicePreferences, writeDevicePreferences, type DevicePreferences } from './preferences'
 
 import './design/tokens.css'
 import './design/styles.css'
 import './pages/codelab.css'
+import './pages/settings.css'
 
 const LearnPage = lazy(() => import('./pages/LearnPage').then(m => ({ default: m.LearnPage })))
 const CodeLookPage = lazy(() => import('./features/learning/CodeLookPage').then(m => ({ default: m.CodeLookPage })))
@@ -60,10 +62,15 @@ function App() {
   const [reviewStep, setReviewStep] = useState(0)
   const [focusMode, setFocusMode] = useState(false)
 
-  const [dark, setDark] = useState(() => learning.read('theme') === 'night')
-  const [font, setFont] = useState(() => Math.max(12, Math.min(24, Number(learning.read('font')) || 15)))
-  const [tabSize, setTabSize] = useState(() => (learning.read('tabs') === '2' ? 2 : 4))
-  const [reduced, setReduced] = useState(() => learning.read('motion') === 'true')
+  const [preferences, setPreferences] = useState(readDevicePreferences)
+  const [preferencesSaveFailed, setPreferencesSaveFailed] = useState(false)
+  const { theme, font, tabSize, reducedMotion: reduced } = preferences
+  const dark = theme !== 'day'
+  function updatePreferences(patch: Partial<DevicePreferences>) {
+    const next = { ...preferences, ...patch }
+    setPreferences(next)
+    setPreferencesSaveFailed(!writeDevicePreferences(next))
+  }
   const [, bumpTick] = useState(0)
 
   useEffect(() => {
@@ -87,9 +94,8 @@ function App() {
   }, [lang])
 
   useEffect(() => {
-    document.documentElement.dataset.theme = dark ? 'night' : 'day'
+    applyTheme(theme)
     document.documentElement.dataset.motion = reduced ? 'off' : 'on'
-    document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#0C1915' : '#F5F2EA')
 
     const titleMap: Record<AppRoute['section'], string> = {
       home: 'Home',
@@ -104,7 +110,7 @@ function App() {
       welcome: 'Welcome'
     }
     document.title = `CodeLens · ${titleMap[route.section]}`
-  }, [dark, reduced, route])
+  }, [theme, reduced, route])
 
   function selectLanguage(nextLang: Lang) {
     setLang(nextLang)
@@ -203,9 +209,7 @@ function App() {
   }
 
   function toggleTheme() {
-    const next = !dark
-    setDark(next)
-    learning.write('theme', next ? 'night' : 'day')
+    updatePreferences({ theme: dark ? 'day' : 'night' })
   }
 
   if (route.section === 'welcome') {
@@ -217,6 +221,7 @@ function App() {
   }
 
   return (
+    <PreferencesContext.Provider value={preferences}>
     <div style={{ '--size': font + 'px' } as CSSProperties}>
       <AppShell route={route} dark={dark} onToggleTheme={toggleTheme} focusMode={focusMode || (route.section === 'code' && (!!route.codeTopic || route.codeView === 'placement'))}>
         <Suspense fallback={<div className="cl-page-loading">Loading workspace…</div>}>
@@ -303,23 +308,10 @@ function App() {
 
           {route.section === 'settings' && (
             <SettingsPage
-              dark={dark}
-              onToggleTheme={toggleTheme}
-              font={font}
-              onChangeFont={v => {
-                setFont(v)
-                learning.write('font', String(v))
-              }}
-              tabSize={tabSize}
-              onChangeTabSize={v => {
-                setTabSize(v)
-                learning.write('tabs', String(v))
-              }}
-              reducedMotion={reduced}
-              onChangeReducedMotion={v => {
-                setReduced(v)
-                learning.write('motion', String(v))
-              }}
+              panel={route.settingsPanel || 'appearance'}
+              preferences={preferences}
+              onChangePreferences={updatePreferences}
+              saveFailed={preferencesSaveFailed}
               language={lang}
               onSelectLanguage={selectLanguage}
             />
@@ -329,6 +321,7 @@ function App() {
         </Suspense>
       </AppShell>
     </div>
+    </PreferencesContext.Provider>
   )
 }
 
@@ -358,7 +351,7 @@ function Root() {
 
   useEffect(() => {
     if (stage === 'ready' && mode && learning.address) location.replace('#/home')
-    if (mode) document.documentElement.dataset.theme = learning.read('theme') === 'night' ? 'night' : 'day'
+    if (mode) applyTheme(readDevicePreferences().theme)
   }, [stage, mode])
 
   if (stage === 'error') {
@@ -397,4 +390,5 @@ function Root() {
   return <App />
 }
 
+applyTheme(readDevicePreferences().theme)
 createRoot(document.getElementById('root')!).render(<Root />)

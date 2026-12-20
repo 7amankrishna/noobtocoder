@@ -146,7 +146,7 @@
   .cl-codelab-page .panes, .cl-codelab-page.is-focus .panes { height: clamp(320px, calc(100dvh - 330px), 620px); }
   .cl-codelab-page .filename { padding: 0 8px; gap: 4px; }
   .cl-codelab-page .filename button { padding-inline: 6px; min-height: 36px; }
-  .cl-codelab-page .editorHost .cm-editor { font-size: min(var(--size, 15px), 16px); }
+  .cl-codelab-page .editorHost .cm-editor { font-size: var(--size, 15px); }
   .cl-codelab-page .editorHost .cm-editor .cm-lineNumbers .cm-gutterElement { padding: 0 7px; min-width: 32px; }
   .cl-codelab-page .symbols { display: none; }
   .cl-codelab-page .sourcePane:focus-within .symbols { display: flex; }

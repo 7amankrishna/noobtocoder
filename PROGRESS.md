@@ -8,7 +8,7 @@ Runtime is now the workspace default. [Public browser checks](https://github.com
 
 # V2 status
 
-The [live frontend](https://noobtocoder.vercel.app/) has separate Learn and Syntax routes. The React migration is the default. The classic workspace remains at /classic.html. Learning studio, cloud adapter, achievements, comparisons and tutoring remain accessible.
+The [live frontend](https://noobtocoder.vercel.app/) has separate Learn and Syntax routes. The React migration is the default. The obsolete Classic workspace has been retired; the React workspace is the entry point. Learning studio, cloud adapter, achievements, comparisons and tutoring remain accessible.
 
 The current release includes 104 course variants, ten pattern generators per language, a teaching worker, iteration explorer, variable history, clickable print origins and experimental native tracing code. See [the test report](TESTING.md).
 

@@ -28,6 +28,7 @@ for (const width of [360, 390]) {
 
     await click('More')
     await page.getByRole('button', { name: /Settings & Profile/i }).click()
+    await page.getByRole('navigation', {name:'Settings categories'}).getByRole('button', {name:'Account'}).click()
     await click('Python')
     await page.getByLabel('Toggle theme').click()
 

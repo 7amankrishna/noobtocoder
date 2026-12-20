@@ -3104,8 +3104,7 @@ kbd {
 }
 .cl-classroom-topbar-actions { display: flex; gap: 8px; }
 .cl-class-hero { margin-bottom: var(--space-5); }
-.cl-class-grid,
-.cl-settings-grid {
+.cl-class-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-6);
@@ -3163,41 +3162,7 @@ kbd {
 .cl-news-item p { margin: 4px 0 6px; font-size: 14px; }
 .cl-board-card { margin: 12px 0; }
 
-/* Settings */
-.cl-setting-block { display: grid; gap: 8px; margin-bottom: 16px; }
-.cl-setting-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--border-subtle);
-}
-.cl-setting-row small { display: block; color: var(--text-secondary); font-size: 12px; }
-.cl-setting-row select {
-  background: var(--surface-canvas);
-  border: 1px solid var(--border-subtle);
-  border-radius: 6px;
-  padding: 6px 10px;
-}
-.cl-setting-slider {
-  display: grid;
-  gap: 8px;
-  padding: 12px 0;
-  font-size: 14px;
-  font-weight: 550;
-}
-.cl-setting-slider input { accent-color: var(--accent-primary); }
-
-.cl-font-preview {
-  background: var(--surface-editor);
-  color: #F1EEE5;
-  padding: 14px;
-  border-radius: var(--radius-sm);
-  margin: 12px 0 0;
-  overflow-x: auto;
-}
-
+/* Shared segmented controls */
 .cl-segmented {
   display: inline-flex;
   background: var(--surface-canvas);
@@ -3224,11 +3189,6 @@ kbd {
   box-shadow: var(--shadow-sm);
   font-weight: 600;
 }
-
-.cl-guide-copy h3 { font-size: 15px; margin: 14px 0 4px; }
-.cl-guide-copy h3:first-child { margin-top: 0; }
-.cl-guide-copy p { margin: 0; font-size: 13px; color: var(--text-secondary); }
-.cl-guide-links { display: flex; align-items: center; gap: 16px; margin-top: 14px; }
 
 /* ==========================================================================
    Welcome & Auth Pages
@@ -3532,7 +3492,6 @@ kbd {
 @media (max-width: 960px) {
   .cl-home-grid,
   .cl-class-grid,
-  .cl-settings-grid,
   .cl-curriculum-split,
   .cl-practice-split,
   .cl-assignment-grid,

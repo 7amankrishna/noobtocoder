@@ -80,6 +80,7 @@ test('auth pages reachable from topbar, settings, and mobile more', async ({ pag
 
   await page.getByRole('link', { name: 'Back to workspace' }).click()
   await page.getByRole('button', { name: 'Settings', exact: true }).click()
+  await page.getByRole('navigation', {name:'Settings categories'}).getByRole('button', {name:'Account'}).click()
   await page.getByRole('button', { name: 'Log in', exact: true }).click()
   await expect(page.locator('.access h1')).toHaveText('Welcome back.')
 

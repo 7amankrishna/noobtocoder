@@ -9,6 +9,7 @@ import { python } from '@codemirror/lang-python'
 import { java } from '@codemirror/lang-java'
 import { cpp } from '@codemirror/lang-cpp'
 import type { Lang } from './model'
+import { usePreferences } from './preferences'
 import { DESIGN_THEME } from './design/theme'
 
 const forestSyntax = syntaxHighlighting(
@@ -42,6 +43,7 @@ export type EditorHandle = {
 const refresh = StateEffect.define<null>()
 
 export default forwardRef<EditorHandle, Props>(function Editor(props, ref) {
+  const { wordWrap, suggestions } = usePreferences()
   const host = useRef<HTMLDivElement>(null)
   const instance = useRef<EditorView | null>(null)
   const live = useRef(props)
@@ -124,7 +126,8 @@ export default forwardRef<EditorHandle, Props>(function Editor(props, ref) {
           indentOnInput(),
           bracketMatching(),
           closeBrackets(),
-          autocompletion(),
+          autocompletion({ activateOnTyping: suggestions }),
+          ...(wordWrap ? [EditorView.lineWrapping] : []),
           forestSyntax,
           EditorView.theme({}, { dark: true }),
           EditorState.tabSize.of(props.tabSize),
@@ -144,7 +147,7 @@ export default forwardRef<EditorHandle, Props>(function Editor(props, ref) {
       view.destroy()
       instance.current = null
     }
-  }, [props.language, props.tabSize])
+  }, [props.language, props.tabSize, wordWrap, suggestions])
 
   useLayoutEffect(() => {
     const v = instance.current

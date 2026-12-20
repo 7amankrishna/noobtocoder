@@ -2072,3 +2072,21 @@
     font-size: 28px;
   }
 }
+
+:root[data-palette='graphite'] .ck-root {
+  --ck-forest: #202B2C;
+  --ck-forest-deep: #14191D;
+  --ck-fern: #84C8B2;
+  --ck-fern-bright: #A0D9C7;
+  --ck-stone: #16181C;
+  --ck-stone-deep: #292F38;
+  --ck-ink: #EEF1F4;
+  --ck-ink-soft: #B3BCC8;
+  --ck-card: #20242B;
+  --ck-line: #373E49;
+  --ck-good: #8BD5B2;
+  --ck-good-bg: #263A33;
+  --ck-bad: #F2A098;
+  --ck-bad-bg: #422B2B;
+  --ck-warn-bg: #392F1F;
+}

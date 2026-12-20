@@ -1,10 +1,12 @@
 import {submit,type Operation,type Engine} from './runtime'
 import {useEffect,useMemo,useRef,useState} from 'react'
+import {usePreferences} from './preferences'
 import {blank,indexTrace,type Program,type Recording} from './model'
 
 export function useTrace(engine:Engine){
+ const {playbackSpeed,autoplay}=usePreferences()
  const [phase,progress]=useState('')
- const [data,set]=useState<Recording>(blank),[at,seek]=useState(0),[playing,play]=useState(false),[busy,wait]=useState(false),[speed,rate]=useState(1),[points,mark]=useState<number[]>([])
+ const [data,set]=useState<Recording>(blank),[at,seek]=useState(0),[playing,play]=useState(false),[busy,wait]=useState(false),[speed,rate]=useState(playbackSpeed),[points,mark]=useState<number[]>([])
  const kill=useRef<()=>void>(()=>{}),events=data.events,total=events.length,s=events[at-1]
  const index=useMemo(()=>indexTrace(events),[events])
  function jump(n:number){play(false);seek(Math.min(total,Math.max(n,0)))}
@@ -21,7 +23,7 @@ export function useTrace(engine:Engine){
    else if(mode==='preview'){
     const prints=r.events.filter(x=>x.eventType==='output')
     seek(prints[1]?.step||prints[0]?.step||0)
-   }else if(mode==='trace'&&r.events.length){seek(1);play(!points.includes(r.events[0].sourceLine))}
+   }else if(mode==='trace'&&r.events.length){seek(1);play(autoplay&&!points.includes(r.events[0].sourceLine))}
    onFinish?.(r)
   }).catch(e=>{
    if(controller.signal.aborted)return

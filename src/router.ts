@@ -1,6 +1,9 @@
 import { languages, learning, type Lang } from './model'
 import type { LabTool, PrimarySection } from './config/navigation'
 
+export type SettingsPanel = 'appearance' | 'editor' | 'session' | 'account'
+const SETTINGS_PANELS = new Set<SettingsPanel>(['appearance', 'editor', 'session', 'account'])
+
 export type AuthRoute = 'login' | 'signup' | 'forgot-password'
 export type CodeLookView = 'learn' | 'practice' | 'explore' | 'placement' | 'progress'
 
@@ -15,6 +18,7 @@ export interface AppRoute {
   authMode?: AuthRoute
   codeView?: CodeLookView
   codeTopic?: string
+  settingsPanel?: SettingsPanel
 }
 
 const AUTH_ROUTES = new Set<AuthRoute>(['login', 'signup', 'forgot-password'])
@@ -116,7 +120,7 @@ export function parseRoute(): AppRoute {
   }
 
   if (head === 'settings' || head === 'profile') {
-    return { section: 'settings', language: lang, labTool: 'syntax' }
+    return { section: 'settings', language: lang, labTool: 'syntax', settingsPanel: SETTINGS_PANELS.has(parts[1] as SettingsPanel) ? parts[1] as SettingsPanel : head === 'profile' ? 'account' : 'appearance' }
   }
 
   if (head === 'more') {
