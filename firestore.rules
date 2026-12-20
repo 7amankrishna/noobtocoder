@@ -14,6 +14,28 @@ service cloud.firestore {
    allow get: if me(uid);
    allow create: if me(uid) && first(850000);
    allow update: if me(uid) && next(850000);
+   // The device list is private to its account. Only constrained metadata,
+   // never credentials, location, or a raw user agent, is allowed.
+   match /devices/{deviceId} {
+    function validDevice(){
+     let d = request.resource.data;
+     return deviceId.matches('[a-f0-9]{32}')
+      && d.keys().hasAll(['name','kind','platform','browser','lastSeenAt','signedOut'])
+      && d.keys().hasOnly(['name','kind','platform','browser','lastSeenAt','signedOut','nickname'])
+      && text(d.name,80) && d.name.size() > 0
+      && d.kind in ['phone','tablet','desktop','other']
+      && text(d.platform,50) && text(d.browser,40)
+      && d.lastSeenAt is timestamp && d.signedOut is bool
+      && (!d.keys().hasAny(['nickname']) || text(d.nickname,60));
+    }
+    allow read: if me(uid);
+    allow create: if me(uid) && validDevice() && request.resource.data.lastSeenAt == request.time
+      && request.resource.data.signedOut == false;
+    allow update: if me(uid) && validDevice() && (
+      request.resource.data.lastSeenAt == request.time ||
+      (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nickname']))
+    );
+   }
   }
   match /rooms/{id} {
    function teacher(){return signed() && get(/databases/$(db)/documents/rooms/$(id)).data.owner==request.auth.uid;}

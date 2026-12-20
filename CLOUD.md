@@ -38,3 +38,10 @@ In Python write `print(int(input()) * 2)`. In Classroom create a class, name the
 ```
 
 Students open the starter, edit it and return to Classroom → Recent rooms to test and submit. Teachers refresh the class and select the assignment to retest submissions, inspect each program and record scores. Cases are visible. The score is teacher-entered, and a new submission invalidates the previous revision for aggregate scoring.
+
+
+## Signed-in device activity
+
+Settings → Session shows the current browser profile and up to 50 recently recorded devices on the signed-in account. Device identifiers are randomly generated per account/browser profile, not hardware fingerprints. The app reports browser/OS and any browser-exposed device model; users can rename their current device. No raw user agent, passwords, IP addresses or location are stored in these records.
+
+Visible, recently used tabs report activity at most about every five minutes (also on opening/reconnecting). Firestore server timestamps drive the list. “Active recently” means a report during the last 15 minutes, not a verified live connection. Explicit sign-out makes a best-effort signed-out report without blocking logout when offline. A closed or offline device simply ages out of recent activity. Device records are private under `profiles/{uid}/devices/{deviceId}`; publish the updated `firestore.rules` for the list to work in production. It is not Firebase token revocation or remote sign-out; older clients only appear after opening the updated app.

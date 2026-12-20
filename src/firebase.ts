@@ -1,6 +1,7 @@
 import {initializeApp} from 'firebase/app'
 import {GoogleAuthProvider,browserPopupRedirectResolver,signInWithPopup,initializeAuth,browserLocalPersistence,indexedDBLocalPersistence,browserSessionPersistence,setPersistence,onAuthStateChanged,connectAuthEmulator,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,sendPasswordResetEmail} from 'firebase/auth'
-import {getFirestore,connectFirestoreEmulator,doc,getDoc,runTransaction,collection,getDocs,onSnapshot} from 'firebase/firestore'
+import {getFirestore,connectFirestoreEmulator,doc,getDoc,runTransaction,collection,getDocs,onSnapshot,setDoc,updateDoc,serverTimestamp,query,orderBy,limit} from 'firebase/firestore'
+import type {DeviceInfo,DeviceRecord} from './deviceInfo'
 const env=import.meta.env
 const test=env.DEV && env.VITE_FIREBASE_EMULATOR==='1' && location.hostname==='localhost'
 const config=test?{apiKey:'demo',projectId:'demo-codelens',appId:'demo'}:{
@@ -95,3 +96,33 @@ export async function saveProfile(data:unknown,accountId:string){
  version=next
 }
 
+
+// Activity records are isolated under the authenticated user's own profile.
+// Server timestamps avoid relying on a device-provided "last active" value.
+export async function recordDevice(accountId:string,deviceId:string,info:DeviceInfo){
+ requireAccount(accountId)
+ await setDoc(doc(db!,'profiles',accountId,'devices',deviceId),{
+  name:info.name,kind:info.kind,platform:info.platform,browser:info.browser,
+  lastSeenAt:serverTimestamp(),signedOut:false
+ },{merge:true})
+}
+export async function markDeviceSignedOut(accountId:string,deviceId:string){
+ requireAccount(accountId)
+ await updateDoc(doc(db!,'profiles',accountId,'devices',deviceId),{signedOut:true,lastSeenAt:serverTimestamp()})
+}
+export async function renameDevice(accountId:string,deviceId:string,nickname:string){
+ requireAccount(accountId)
+ await updateDoc(doc(db!,'profiles',accountId,'devices',deviceId),{nickname:nickname.trim().slice(0,60)})
+}
+export function watchDevices(accountId:string,onChange:(records:DeviceRecord[],cached:boolean)=>void,onError:(error:Error)=>void){
+ requireAccount(accountId)
+ return onSnapshot(query(collection(db!,'profiles',accountId,'devices'),orderBy('lastSeenAt','desc'),limit(50)),{includeMetadataChanges:true},snapshot=>{
+  if(uid()!==accountId)return
+  onChange(snapshot.docs.map(item=>{
+   const data=item.data()
+   return {id:item.id,name:data.name,kind:data.kind,platform:data.platform,browser:data.browser,
+    nickname:typeof data.nickname==='string'?data.nickname:undefined,
+    lastSeen:data.lastSeenAt?.toMillis?.()??null,signedOut:data.signedOut===true}
+  }),snapshot.metadata.fromCache)
+ },error=>{if(uid()===accountId)onError(error)})
+}

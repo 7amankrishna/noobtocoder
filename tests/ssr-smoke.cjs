@@ -136,7 +136,7 @@ async function main() {
     for (const [panel, labels] of Object.entries({
       appearance:['Warm Ivory','Evergreen','Graphite','Reduce motion','Reset preferences'],
       editor:['Font size','Indent width','Wrap long lines','Autocomplete suggestions'],
-      session:['Default playback speed','Auto-play visualizations','Explanation level','Keyboard shortcuts'],
+      session:['Signed-in devices','Sign in to see devices','Default playback speed','Auto-play visualizations','Explanation level','Keyboard shortcuts'],
       account:['Guest learner','Log in','Workspace role','Default language','Saved programs']
     })) {
       const html = renderToString(React.createElement(SettingsPage, {panel,preferences:personalized,onChangePreferences:()=>{},saveFailed:false,language:'python',onSelectLanguage:()=>{}}))

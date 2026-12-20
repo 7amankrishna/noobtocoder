@@ -1,6 +1,6 @@
 import {initializeApp} from 'firebase/app'
 import {getAuth,connectAuthEmulator,createUserWithEmailAndPassword} from 'firebase/auth'
-import {getFirestore,connectFirestoreEmulator,setDoc,getDoc,doc,getDocs,collection} from 'firebase/firestore'
+import {getFirestore,connectFirestoreEmulator,setDoc,getDoc,doc,getDocs,collection,updateDoc,serverTimestamp,Timestamp} from 'firebase/firestore'
 import assert from 'node:assert/strict'
 for(const i of [1,2,3]){
  const app=initializeApp({apiKey:'demo',projectId:'demo-codelens'},String(i))
@@ -9,7 +9,7 @@ for(const i of [1,2,3]){
  const db=getFirestore(app)
  connectFirestoreEmulator(db,'127.0.0.1',8085)
  let id=(await createUserWithEmailAndPassword(auth,i+'@test.example','local-demo')).user.uid
- globalThis['u'+i]={id,read:p=>getDoc(doc(db,p)),write:(p,data)=>setDoc(doc(db,p),data),list:p=>getDocs(collection(db,p))}
+ globalThis['u'+i]={id,read:p=>getDoc(doc(db,p)),write:(p,data)=>setDoc(doc(db,p),data),update:(p,data)=>updateDoc(doc(db,p),data),list:p=>getDocs(collection(db,p))}
 }
 const denied=p=>assert.rejects(p,e=>e.code==='permission-denied')
 const room='rooms/'+'a'.repeat(32),task=room+'/tasks/demo',answer=task+'/answers/'+u2.id,review=task+'/reviews/'+u2.id
@@ -17,6 +17,24 @@ const v={version:1,body:'{}'}
 await u1.write('profiles/'+u1.id,v)
 await denied(u2.read('profiles/'+u1.id))
 await denied(u1.write('profiles/'+u1.id,v))
+// Device presence must never be visible or writable by another account.
+const devices='profiles/'+u1.id+'/devices',device=devices+'/'+('a'.repeat(32))
+const report={name:'Android phone',kind:'phone',platform:'Android',browser:'Chrome',lastSeenAt:serverTimestamp(),signedOut:false}
+await u1.write(device,report)
+assert.equal((await u1.read(device)).data().name,'Android phone')
+assert.equal((await u1.list(devices)).size,1)
+await denied(u2.read(device))
+await denied(u2.list(devices))
+await denied(u2.write(devices+'/'+('b'.repeat(32)),report))
+await denied(u2.update(device,{nickname:'intruder'}))
+await denied(u1.write(devices+'/'+('c'.repeat(32)),{...report,rawUserAgent:'private data'}))
+await denied(u1.write(devices+'/'+('d'.repeat(32)),{...report,lastSeenAt:Timestamp.fromMillis(0)}))
+await denied(u1.write(devices+'/'+('e'.repeat(32)),{...report,kind:'invalid'}))
+await denied(u1.update(device,{signedOut:true}))
+await u1.update(device,{nickname:'My phone'})
+await u1.update(device,{lastSeenAt:serverTimestamp(),signedOut:true})
+assert.equal((await u1.read(device)).data().signedOut,true)
+
 await u1.write(room,{title:'demo',owner:u1.id})
 await denied(u2.list('rooms'))
 await u1.write(task,v)

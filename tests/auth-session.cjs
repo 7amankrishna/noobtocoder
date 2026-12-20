@@ -47,6 +47,7 @@ function harness(initialUid) {
     require(name) {
       if (name === 'react') return { useSyncExternalStore: (_subscribe, snapshot) => snapshot() }
       if (name === './model') return { learning }
+      if (name === './deviceSessions') return {startDeviceSession(){},stopDeviceSession(){},async endDeviceSession(){}}
       if (name === './firebase') return firebase
       throw Error('Unexpected dependency: ' + name)
     },

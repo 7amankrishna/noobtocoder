@@ -1,5 +1,6 @@
 import {useSyncExternalStore} from 'react'
 import {learning} from './model'
+import {startDeviceSession,stopDeviceSession,endDeviceSession} from './deviceSessions'
 
 export const enabled=!!(import.meta.env.DEV&&import.meta.env.VITE_FIREBASE_EMULATOR==='1'&&location.hostname==='localhost'||
  import.meta.env.VITE_FIREBASE_API_KEY&&import.meta.env.VITE_FIREBASE_APP_ID&&import.meta.env.VITE_FIREBASE_PROJECT_ID)
@@ -48,6 +49,7 @@ function watchAccount(f:Firebase){
   if(changingAuth||next===knownUid)return
   knownUid=next
   loadedUid=undefined
+  stopDeviceSession()
   clearTimeout(timer)
   learning.leave()
   status(next?'Opening account…':'Guest')
@@ -58,6 +60,8 @@ async function getClient(){
  const f=await import('./firebase')
  await f.ready()
  watchAccount(f)
+ const accountId=f.uid()
+ if(accountId)startDeviceSession(f,accountId)
  return f
 }
 async function load(f:Firebase,includeGuest=false){
@@ -106,6 +110,8 @@ export async function authenticate(mode:'signup'|'login'|'google',email:string,p
   knownUid=f.uid()
   changingAuth=false
  }
+ const accountId=f.uid()
+ if(accountId)startDeviceSession(f,accountId)
  await openWorkspace(f,includeGuest)
 }
 /** Retry a profile read without asking the learner for their credentials again. */
@@ -152,8 +158,14 @@ window.accountSync={
   if(learning.dirty)await flush()
   const f=await getClient()
   changingAuth=true
-  try{await f.logout()}
-  finally{knownUid=f.uid();changingAuth=false}
+  try{
+   await endDeviceSession(f,f.uid())
+   await f.logout()
+  }catch(e){
+   const accountId=f.uid()
+   if(accountId)startDeviceSession(f,accountId)
+   throw e
+  }finally{knownUid=f.uid();changingAuth=false}
   clearTimeout(timer)
   loadedUid=undefined
   learning.leave()

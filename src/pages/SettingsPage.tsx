@@ -5,6 +5,7 @@ import { navigateTo, type SettingsPanel } from '../router'
 import { useSyncStatus } from '../session'
 import { Button } from '../components/ui/Primitives'
 import { BadgeShowcase } from '../features/learning/ui/AchievementsGallery'
+import { ConnectedDevices } from './ConnectedDevices'
 import { DEFAULT_PREFERENCES, PLAYBACK_SPEEDS, type DevicePreferences, type ExplanationLevel, type Theme } from '../preferences'
 
 interface SettingsPageProps {
@@ -130,6 +131,7 @@ export function SettingsPage({ panel, preferences: p, onChangePreferences: chang
           </Section>}
 
           {panel === 'session' && <>
+            <ConnectedDevices key={address} account={address}/>
             <Section title="Learning session" description="Choose how step-by-step execution starts in new sessions.">
               <div className="pref-row">
                 <label className="pref-row-label" htmlFor="pref-speed"><strong>Default playback speed</strong><small>Change the speed at any time during execution.</small></label>
