@@ -87,6 +87,27 @@ async function main() {
     const { PlacementTest } = await server.ssrLoadModule('/src/features/learning/ui/PlacementTest.tsx')
     const { ExerciseCard } = await server.ssrLoadModule('/src/features/learning/ui/ExerciseCard.tsx')
 
+    // Home uses real resume state instead of manufacturing progress for empty tracks.
+    const { HomePage, AssignmentSection } = await server.ssrLoadModule('/src/pages/HomePage.tsx')
+    const renderHome = () => renderToString(React.createElement(HomePage)).replace(/<!-- -->/g, '')
+    const freshHome = renderHome()
+    check('home/new', freshHome, ['Start learning Python', 'Start guided lesson', 'Log in to join a class'])
+    if (freshHome.includes('role="progressbar"') || freshHome.includes('Continue learning')) failures.push('home/new: empty progress displayed')
+    storage.set('resume:c', '17')
+    storage.set('resume:cpp', '999')
+    storage.set('master:c:0', 'yes')
+    const returningHome = renderHome()
+    check('home/returning', returningHome, ['String length &amp; indexing', 'Continue lesson', 'C guided progress'])
+    if ((returningHome.match(/role="progressbar"/g) || []).length !== 1) failures.push('home/returning: untouched language displayed')
+    storage.clear()
+    storage.set('role', 'teacher')
+    check('home/teacher', renderHome(), ['Teaching desk.', 'Manage classrooms', 'Prepare starter code'])
+    storage.clear()
+    const sampleAssignments = Array.from({length: 4}, (_, i) => ({ room:'classroom', className:'Programming 101', id:String(i), title:'Task ' + i, due: Date.now() + i * 86400000 - 100000, status:'pending' }))
+    const assignmentHtml = renderToString(React.createElement(AssignmentSection, {items:sampleAssignments}))
+    check('home/assignments', assignmentHtml, ['Your assignments', 'Overdue', 'Task 0', 'Show all'])
+    if (assignmentHtml.includes('Task 3')) failures.push('home/assignments: compact list did not collapse')
+
     // 1. hub — learn view
     const hub = renderToString(React.createElement(CodeLookPage, { language: 'python', view: 'learn' }))
     check('hub/learn', hub, ['My learning', 'Learning sections', 'progress'])

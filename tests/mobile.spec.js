@@ -14,17 +14,17 @@ for (const width of [360, 390]) {
     await click('Get started')
     await click('C++')
     await click('Continue to workspace')
-    await expect(page.locator('.cl-continue-hero')).toContainText('C++')
+    await expect(page.locator('.home-welcome')).toContainText('C++')
     await fits()
 
     // Mobile nav has 5 destinations
     await expect(page.locator('.cl-mobile-nav-item')).toHaveCount(5)
 
-    await click('Continue lesson')
+    await click('Start guided lesson')
     await expect(page).toHaveURL(/learn\/cpp\/0/)
     await click('Mark complete')
     await click('Home')
-    await expect(page.locator('.cl-continue-hero')).toContainText('1 / 26 completed')
+    await expect(page.locator('.home-learning-panel')).toContainText('1 / 26 completed')
 
     await click('More')
     await page.getByRole('button', { name: /Settings & Profile/i }).click()
@@ -42,7 +42,7 @@ for (const width of [360, 390]) {
 
     await click('Home')
     await page.reload()
-    await expect(page.locator('.cl-continue-hero')).toContainText('Python')
+    await expect(page.locator('.home-learning-panel')).toContainText('C++')
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'night')
     expect(errors).toEqual([])
   })

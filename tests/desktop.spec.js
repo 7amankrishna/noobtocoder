@@ -14,16 +14,16 @@ for (const width of [820, 1024, 1280, 1440, 1920]) {
     await click('Continue to workspace')
     await fits()
 
-    // Sidebar has 6 primary destinations
-    await expect(page.locator('.cl-sidebar-nav .cl-nav-item')).toHaveCount(6)
+    // Sidebar has 7 primary destinations
+    await expect(page.locator('.cl-sidebar-nav .cl-nav-item')).toHaveCount(7)
 
-    await click('Continue lesson')
+    await click('Start guided lesson')
     await expect(page).toHaveURL(/learn\/python\/0/)
     await fits()
 
     await click('Mark complete')
     await click('Home')
-    await expect(page.locator('.cl-continue-hero')).toContainText('1 / 26 completed')
+    await expect(page.locator('.home-learning-panel')).toContainText('1 / 26 completed')
 
     await click('Learn')
     await expect(page.locator('.cl-curriculum-preview')).toBeVisible()

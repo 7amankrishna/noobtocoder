@@ -20,7 +20,7 @@ for (const width of [390, 768, 1024, 1440, 1920]) {
 
     if (width >= 1024) {
       await page.goto(url)
-      await expect(page.locator('.cl-sidebar-nav .cl-nav-item')).toHaveCount(6)
+      await expect(page.locator('.cl-sidebar-nav .cl-nav-item')).toHaveCount(7)
       await expect(page.locator('#studio')).toHaveCount(0)
     } else if (width === 390) {
       await page.goto(url)
@@ -39,7 +39,7 @@ test('contextual tutor, dark theme & visual capture', async ({ page }) => {
   const shotDir = 'C:/Users/VIRAJ/.gemini/antigravity/brain/5e0edbb1-70bf-480e-91ae-b2a5be1b2aaa/scratch'
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto(url)
-  await expect(page.locator('.cl-continue-hero')).toBeVisible()
+  await expect(page.locator('.home-welcome')).toBeVisible()
   await page.screenshot({ path: path.join(shotDir, 'home-light-1440.png') })
 
   await page.goto(url + '#/lab/syntax')
