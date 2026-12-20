@@ -1929,9 +1929,9 @@ kbd {
 
 .editorHost .cm-editor {
   height: 100%;
-  background: var(--surface-editor);
+  background: var(--editor-background);
   font-size: var(--size, 15px);
-  color: #F1EEE5;
+  color: var(--editor-foreground);
 }
 .editorHost .cm-editor .cm-scroller {
   font-family: var(--font-mono);
@@ -1939,8 +1939,8 @@ kbd {
 }
 .editorHost .cm-editor .cm-content { padding: 14px 0; }
 .editorHost .cm-editor .cm-gutters {
-  background: var(--surface-editor);
-  color: #7D968A;
+  background: var(--editor-background);
+  color: var(--editor-comment);
   border: 0;
 }
 .editorHost .cm-editor .cm-lineNumbers .cm-gutterElement {
@@ -1950,16 +1950,19 @@ kbd {
 }
 .cm-editor .cm-line { padding-left: 10px; }
 .cm-editor .cm-line.executing {
-  background: rgba(212, 168, 83, 0.18);
-  box-shadow: inset 3px 0 var(--accent-gold);
+  background: var(--status-warning-bg);
+  box-shadow: inset 3px 0 var(--status-warning);
 }
 .cm-line.break-line {
-  box-shadow: inset 4px 0 #E06C5A;
+  box-shadow: inset 4px 0 var(--status-error);
   position: relative;
 }
-.cm-line.fault { background: rgba(166, 58, 50, 0.34); }
+.cm-line.fault { background: var(--status-error-bg); }
 .cm-editor .cm-activeLine,
-.cm-editor .cm-activeLineGutter { background: rgba(255, 255, 255, 0.04); }
+.cm-editor .cm-activeLineGutter { background: var(--editor-active-line); }
+.editorHost .cm-editor .cm-cursor { border-left-color: var(--editor-foreground); }
+.editorHost .cm-editor.cm-focused .cm-selectionBackground,
+.editorHost .cm-editor .cm-selectionBackground { background: var(--editor-selection); }
 
 .sourcePane textarea {
   background: rgba(0, 0, 0, 0.25);
@@ -2836,7 +2839,6 @@ kbd {
    Practice, My Work, Classroom & Settings
    ========================================================================== */
 
-.cl-practice-header,
 .cl-work-header,
 .cl-assignment-header {
   display: flex;
@@ -2847,21 +2849,6 @@ kbd {
   margin-bottom: var(--space-5);
 }
 
-.cl-practice-lang {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-}
-.cl-practice-lang select {
-  background: var(--surface-elevated);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-sm);
-  padding: 8px 12px;
-  font-weight: 560;
-}
-
-.cl-practice-filters,
 .cl-work-toolbar {
   display: flex;
   align-items: center;
@@ -2869,7 +2856,6 @@ kbd {
   flex-wrap: wrap;
   margin-bottom: var(--space-4);
 }
-.cl-practice-filters select,
 .cl-work-toolbar select {
   height: 38px;
   background: var(--surface-elevated);
@@ -2877,24 +2863,6 @@ kbd {
   border-radius: var(--radius-sm);
   padding: 0 10px;
   font-size: 13px;
-}
-
-.cl-practice-split {
-  display: grid;
-  grid-template-columns: 310px minmax(0, 1fr);
-  gap: var(--space-5);
-  align-items: start;
-}
-
-.cl-practice-list {
-  background: var(--surface-elevated);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  padding: 8px;
-  max-height: 680px;
-  overflow-y: auto;
-  display: grid;
-  gap: 2px;
 }
 
 .cl-practice-row {
@@ -2921,14 +2889,6 @@ kbd {
   display: grid;
   gap: 14px;
 }
-.cl-practice-ws-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.cl-practice-badges { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
 .cl-practice-editor-label {
   display: flex;
   justify-content: space-between;
@@ -2940,8 +2900,8 @@ kbd {
 
 .cl-code-textarea {
   width: 100%;
-  background: var(--surface-editor);
-  color: #F1EEE5;
+  background: var(--editor-background);
+  color: var(--editor-foreground);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
   padding: 14px;
@@ -3493,7 +3453,6 @@ kbd {
   .cl-home-grid,
   .cl-class-grid,
   .cl-curriculum-split,
-  .cl-practice-split,
   .cl-assignment-grid,
   .cl-compare-grid,
   .cl-welcome-grid,
@@ -3504,7 +3463,6 @@ kbd {
   .accessAside { display: none; }
   .cl-continue-hero { flex-direction: column; align-items: flex-start; padding: 22px; }
   .cl-curriculum-tree { max-height: 260px; }
-  .cl-practice-list { max-height: 260px; }
 }
 
 @media (max-width: 800px) {

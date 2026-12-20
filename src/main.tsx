@@ -100,7 +100,7 @@ function App() {
     const titleMap: Record<AppRoute['section'], string> = {
       home: 'Home',
       learn: route.lessonId !== undefined && topics[route.lessonId] ? topics[route.lessonId] : 'Learn',
-      code: 'CodeLook',
+      code: 'Learn',
       lab: 'Code Lab',
       practice: 'Practice',
       work: 'My Work',
@@ -317,7 +317,7 @@ function App() {
             />
           )}
 
-          {route.section === 'more' && <MorePage />}
+          {route.section === 'more' && <MorePage panel={route.morePanel} />}
         </Suspense>
       </AppShell>
     </div>

@@ -1,0 +1,93 @@
+/* Practice uses the same semantic design tokens as the selected app theme. */
+.cl-practice-page { max-width: 960px; }
+.cl-practice-page.has-challenge { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: var(--space-5); max-width: none; }
+.practice-browser { min-width: 0; }
+.has-challenge .practice-browser { width: 320px; min-width: 240px; max-width: min(30vw, 460px); resize: horizontal; overflow: hidden; padding-inline-end: var(--space-2); }
+.practice-heading, .practice-toolbar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-3); min-width: 0; }
+.practice-heading h1, .practice-problem h1 { font-size: var(--text-page); font-weight: 650; line-height: 1.2; margin: 0; overflow-wrap: anywhere; }
+.practice-heading select, .practice-filter-fields select { min-height: 44px; border: 1px solid var(--border-subtle); background: var(--surface-elevated); color: var(--text-primary); border-radius: var(--radius-sm); padding: 0 var(--space-2); max-width: 100%; }
+.practice-progress { display: flex; align-items: center; gap: var(--space-3); font-size: 12px; color: var(--text-secondary); margin-bottom: var(--space-4); }
+.practice-progress .cl-progress { flex: 1; min-width: 36px; }
+.practice-progress span { white-space: nowrap; }
+.practice-toolbar .cl-search-field { min-width: 0; flex: 1; height: 44px; margin: 0; }
+.practice-toolbar .cl-search-field input { min-width: 0; width: 100%; }
+.practice-toolbar .cl-btn { min-height: 44px; padding-inline: var(--space-3); }
+.practice-filter-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: var(--space-3); padding: var(--space-3); background: var(--surface-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); margin-bottom: var(--space-4); }
+.practice-filter-fields label { min-width: 0; display: grid; gap: 4px; color: var(--text-secondary); font-size: 12px; }
+.practice-filter-fields select { width: 100%; color: var(--text-primary); }
+.practice-filter-fields .cl-btn { align-self: end; min-height: 44px; }
+.practice-list { display: grid; gap: var(--space-5); }
+.practice-group h2 { font-size: 16px; font-weight: 650; margin: 0 0 8px; display: flex; align-items: center; gap: 8px; }
+.practice-group h2 span { font-size: 12px; font-weight: 500; color: var(--text-secondary); }
+.practice-topic { background: var(--surface-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); margin-bottom: var(--space-2); padding: 0 var(--space-3); }
+.practice-topic h3 { font-size: 12px; font-weight: 600; color: var(--text-secondary); margin: 0; padding: 10px 0 3px; }
+.practice-topic .cl-practice-row { align-items: center; width: 100%; min-height: 58px; padding: var(--space-2) 0; border-radius: 0; border-bottom: 1px solid var(--border-subtle); }
+.practice-topic .cl-practice-row:last-child { border-bottom: 0; }
+.practice-topic .cl-practice-row-copy { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.practice-topic .cl-practice-row.is-selected { color: var(--text-primary); background: var(--surface-selected); }
+.practice-empty { padding-block: var(--space-3); color: var(--text-secondary); }
+.practice-task { min-width: 0; gap: var(--space-4); padding: var(--space-5); }
+.practice-task-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid var(--border-subtle); padding-bottom: var(--space-2); }
+.practice-back, .practice-review, .practice-reset { display: inline-flex; gap: 6px; align-items: center; min-height: 44px; font-weight: 550; padding: 0; color: var(--accent-primary); }
+.practice-task-position { color: var(--text-secondary); font-size: 13px; }
+.practice-problem { min-width: 0; }
+.practice-problem p { margin: var(--space-3) 0; overflow-wrap: anywhere; }
+.practice-problem h2, .practice-task .cl-test-results h2 { font-size: 15px; font-weight: 650; margin: 0 0 var(--space-2); }
+.practice-task-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); color: var(--text-secondary); font-size: 13px; margin-top: var(--space-2); }
+.practice-task-meta span { display: inline-flex; align-items: center; gap: 4px; }
+.practice-examples { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+.practice-example { min-width: 0; background: var(--surface-canvas); padding: var(--space-3); border-radius: var(--radius-sm); }
+.practice-example span { font-size: 12px; color: var(--text-secondary); }
+.practice-example pre { margin: 3px 0 10px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; }
+.practice-example div:last-child pre { margin-bottom: 0; }
+.practice-hint { border-bottom: 1px solid var(--border-subtle); margin-top: var(--space-2); }
+.practice-hint summary { padding: 10px 0; font-weight: 550; min-height: 44px; }
+.practice-editor { min-width: 0; }
+.practice-editor .cl-practice-editor-label { gap: 8px; color: var(--text-secondary); }
+.practice-editor-host { display: flex; flex-direction: column; min-height: 230px; height: 280px; resize: vertical; overflow: hidden; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--editor-background); }
+.practice-editor-host .editorHost { min-width: 0; }
+.practice-run-actions { display: flex; flex-wrap: wrap; background: var(--surface-elevated); gap: var(--space-2); }
+.practice-run-actions .cl-btn { min-height: 44px; white-space: normal; line-height: 1.25; padding: 8px 12px; }
+.practice-task .cl-test-row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; overflow-wrap: anywhere; }
+.practice-task .cl-test-row > span:last-child { grid-column: 2; }
+.practice-next { min-height: 44px; justify-self: start; }
+.has-challenge .practice-filter-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 960px) {
+  .cl-practice-page.has-challenge { display: block; }
+  .has-challenge .practice-browser { display: none; }
+  .cl-shell.cl-shell-practice-task { display: block; padding-bottom: 0; }
+  .cl-shell-practice-task .cl-sidebar, .cl-shell-practice-task .cl-topbar, .cl-shell-practice-task .cl-mobile-nav { display: none; }
+  .cl-shell-practice-task .cl-main { padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); overflow: visible; }
+  .practice-task { background: var(--surface-canvas); border: 0; padding: 0; }
+  .practice-run-actions { position: sticky; bottom: var(--practice-keyboard-inset, 0px); z-index: 5; padding: 8px 0 max(8px, env(safe-area-inset-bottom)); background: var(--surface-canvas); border-top: 1px solid var(--border-subtle); }
+  .practice-task .practice-run-actions .cl-btn { flex: 1; min-width: 0; }
+  .practice-editor-host { height: clamp(180px, 32dvh, 300px); min-height: 180px; resize: none; }
+}
+@media (max-width: 480px) {
+  .practice-filter-fields { grid-template-columns: 1fr 1fr; }
+  .practice-examples { grid-template-columns: 1fr; }
+  .practice-example { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-2); }
+  .practice-example pre { margin-bottom: 0; }
+  .practice-run-actions .cl-btn { font-size: 13px; padding-inline: 8px; }
+  .practice-run-actions svg { flex: none; }
+  .practice-heading h1 { font-size: 24px; }
+}
+
+@media (max-width: 800px) {
+  .cl-shell-practice .cl-topbar { display: none; }
+  .cl-shell-practice:not(.cl-shell-practice-task) .cl-main { padding-top: max(16px, env(safe-area-inset-top)); }
+}
+@media (min-width: 1300px) {
+  .practice-task { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); column-gap: var(--space-5); align-items: start; }
+  .practice-task-header, .practice-task .cl-test-results, .practice-task .cl-practice-status, .practice-next { grid-column: 1 / -1; }
+  .practice-problem { grid-column: 1; grid-row: 2 / 4; padding-right: var(--space-4); border-right: 1px solid var(--border-subtle); }
+  .practice-editor { grid-column: 2; grid-row: 2; }
+  .practice-editor-host { height: max(280px, calc(100dvh - 340px)); }
+  .practice-run-actions { grid-column: 2; grid-row: 3; }
+  .practice-examples { grid-template-columns: 1fr; }
+  .practice-example { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+  .practice-example pre { margin-bottom: 0; }
+}
+@media (max-width: 960px) {
+  .practice-example { background: var(--surface-elevated); border: 1px solid var(--border-subtle); }
+}

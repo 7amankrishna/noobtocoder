@@ -19,6 +19,7 @@ export interface AppRoute {
   codeView?: CodeLookView
   codeTopic?: string
   settingsPanel?: SettingsPanel
+  morePanel?: 'help' | 'about'
 }
 
 const AUTH_ROUTES = new Set<AuthRoute>(['login', 'signup', 'forgot-password'])
@@ -124,7 +125,7 @@ export function parseRoute(): AppRoute {
   }
 
   if (head === 'more') {
-    return { section: 'more', language: lang, labTool: 'syntax' }
+    return { section: 'more', language: lang, labTool: 'syntax', morePanel: parts[1] === 'help' || parts[1] === 'about' ? parts[1] : undefined }
   }
 
   return { section: 'home', language: lang, labTool: 'syntax' }

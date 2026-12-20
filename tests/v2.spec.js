@@ -50,7 +50,7 @@ for (const width of [1366, 390]) {
     await expect(page.locator('.changes button')).toHaveCount(5)
     await page.getByLabel('Close history').click()
     if (width === 1366) {
-      await page.getByRole('button', { name: 'Learn', exact: true }).click()
+      await page.getByRole('button', { name: 'Program Library', exact: true }).click()
       await expect(page.locator('#learn-goal-select')).toBeVisible()
     }
     expect(errors).toEqual([])

@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, forwardRef, useImperativeHandle } from 'react'
 import { EditorView, Decoration, ViewPlugin, lineNumbers, highlightSpecialChars, drawSelection, keymap, highlightActiveLine, highlightActiveLineGutter } from '@codemirror/view'
-import { EditorState, StateEffect } from '@codemirror/state'
+import { EditorState, StateEffect, Compartment } from '@codemirror/state'
 import { defaultKeymap, history, historyKeymap, indentWithTab, undo, redo, indentSelection } from '@codemirror/commands'
 import { indentOnInput, bracketMatching, syntaxHighlighting, HighlightStyle, indentUnit } from '@codemirror/language'
 import { autocompletion, completionKeymap, closeBrackets, closeBracketsKeymap } from '@codemirror/autocomplete'
@@ -32,6 +32,7 @@ interface Props {
   points: number[]
   onEdit: (s: string) => void
   toggle: (line: number) => void
+  readOnly?: boolean
 }
 
 export type EditorHandle = {
@@ -43,7 +44,8 @@ export type EditorHandle = {
 const refresh = StateEffect.define<null>()
 
 export default forwardRef<EditorHandle, Props>(function Editor(props, ref) {
-  const { wordWrap, suggestions } = usePreferences()
+  const { wordWrap, suggestions, theme } = usePreferences()
+  const editable = useRef(new Compartment())
   const host = useRef<HTMLDivElement>(null)
   const instance = useRef<EditorView | null>(null)
   const live = useRef(props)
@@ -129,7 +131,8 @@ export default forwardRef<EditorHandle, Props>(function Editor(props, ref) {
           autocompletion({ activateOnTyping: suggestions }),
           ...(wordWrap ? [EditorView.lineWrapping] : []),
           forestSyntax,
-          EditorView.theme({}, { dark: true }),
+          EditorView.theme({}, { dark: theme !== 'day' }),
+          editable.current.of([EditorState.readOnly.of(!!props.readOnly), EditorView.editable.of(!props.readOnly)]),
           EditorState.tabSize.of(props.tabSize),
           indentUnit.of(' '.repeat(props.tabSize)),
           keymap.of([...closeBracketsKeymap, ...defaultKeymap, ...historyKeymap, ...completionKeymap, indentWithTab]),
@@ -147,7 +150,11 @@ export default forwardRef<EditorHandle, Props>(function Editor(props, ref) {
       view.destroy()
       instance.current = null
     }
-  }, [props.language, props.tabSize, wordWrap, suggestions])
+  }, [props.language, props.tabSize, wordWrap, suggestions, theme])
+
+  useLayoutEffect(() => {
+    instance.current?.dispatch({ effects: editable.current.reconfigure([EditorState.readOnly.of(!!props.readOnly), EditorView.editable.of(!props.readOnly)]) })
+  }, [props.readOnly])
 
   useLayoutEffect(() => {
     const v = instance.current

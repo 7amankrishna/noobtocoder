@@ -41,14 +41,14 @@ function buildBreadcrumbs(route: AppRoute): { label: string; path?: string }[] {
       crumbs.push({ label: 'Home' })
       break
     case 'learn':
-      crumbs.push({ label: 'Learn', path: '/learn' })
+      crumbs.push({ label: 'Program Library', path: '/learn' })
       crumbs.push({ label: labels[route.language], path: `/learn/${route.language}` })
       if (route.lessonId !== undefined && topics[route.lessonId]) {
         crumbs.push({ label: topics[route.lessonId] })
       }
       break
     case 'code':
-      crumbs.push({ label: 'CodeLook', path: '/code' })
+      crumbs.push({ label: 'Learn', path: '/code' })
       if (route.codeView === 'placement') crumbs.push({ label: 'Placement' })
       else if (route.codeView === 'practice') crumbs.push({ label: 'Practice' })
       else if (route.codeView === 'explore') crumbs.push({ label: 'Explore' })
@@ -132,7 +132,7 @@ export function AppShell({ route, dark, onToggleTheme, focusMode = false, childr
   }
 
   return (
-    <div className={`cl-shell ${collapsed ? 'is-collapsed' : ''} ${route.section === 'lab' ? 'cl-shell-lab' : ''}`}>
+    <div className={`cl-shell ${collapsed ? 'is-collapsed' : ''} ${route.section === 'lab' ? 'cl-shell-lab' : ''} ${route.section === 'practice' ? 'cl-shell-practice' : ''} ${route.section === 'practice' && route.challengeId ? 'cl-shell-practice-task' : ''} ${route.section === 'more' ? 'cl-shell-more' : ''}`}>
       {/* Desktop Deep Forest Sidebar */}
       <aside className="cl-sidebar" aria-label="Primary navigation">
         <div className="cl-sidebar-top">
@@ -379,7 +379,7 @@ export function AppShell({ route, dark, onToggleTheme, focusMode = false, childr
       <nav className="cl-mobile-nav" aria-label="Mobile navigation">
         {MOBILE_PRIMARY_NAV.map(item => {
           const Icon = item.icon
-          const active = isNavActive(item.id)
+          const active = isNavActive(item.id) || (item.id === 'code' && route.section === 'learn')
           return (
             <button
               key={item.id}

@@ -15,7 +15,7 @@ import {
   Undo2,
   X
 } from 'lucide-react'
-import { LAB_TOOLS, type LabTool } from '../config/navigation'
+import { LAB_TOOLS, LAB_TOOL_GROUPS, type LabTool } from '../config/navigation'
 import { files, labels, languages, learning, lesson, patterns, type Lang, type Program, type Recording } from '../model'
 import { topics, example } from '../course'
 import { allowSend, runtimeLabel, type Engine } from '../runtime'
@@ -362,7 +362,12 @@ export function CodeLabPage({
           navigateTo(item.path)
         }
       }}>
-        {LAB_TOOLS.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
+        {LAB_TOOL_GROUPS.map(group => <optgroup key={group.label} label={group.label}>
+          {group.tools.map(id => {
+            const item = LAB_TOOLS.find(t => t.id === id)!
+            return <option key={id} value={id}>{item.label}</option>
+          })}
+        </optgroup>)}
       </select>
       <ChevronDown size={15} />
     </label>

@@ -97,7 +97,7 @@ export function LearnPage({
     )
   }
 
-  const activeId = selectedEntry !== null && filteredIds.includes(selectedEntry) ? selectedEntry : filteredIds.includes(nextId) ? nextId : filteredIds[0]
+  const activeId = selectedEntry !== null && filteredIds.includes(selectedEntry) ? selectedEntry : lessonId !== undefined && filteredIds.includes(lessonId) ? lessonId : filteredIds.includes(nextId) ? nextId : filteredIds[0]
   const activeItem = activeId !== undefined ? entries[activeId] : undefined
   const earnedBadges = badges(learning.state)
 

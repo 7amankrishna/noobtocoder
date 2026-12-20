@@ -18,17 +18,13 @@ import {
   Dumbbell,
   GraduationCap,
   Keyboard,
-  Layers,
   Lock,
-  Network,
   Repeat,
-  Route,
   ChartNoAxesColumn,
   Clock,
   ArrowRight,
   Play,
   Target,
-  Wand2,
 } from 'lucide-react'
 import type { Exercise, Lang, Manifest, MistakeEntry } from './types'
 import { LANG_LABELS, LANGS, LEVEL_NAMES } from './types'
@@ -182,7 +178,7 @@ export function CodeLookPage({ language, view, topicId }: CodeLookPageProps) {
             return (
               <button key={v} aria-current={view === v ? 'page' : undefined} onClick={() => go(lang, v)}>
                 <Icon size={17} />
-                {v}
+                {({ learn: 'Lessons', practice: 'Revision', explore: 'Resources', progress: 'Progress' })[v]}
               </button>
             )
           })}
@@ -606,39 +602,9 @@ function RevisionSession({ lang, entries, onDone }: { lang: Lang; entries: Mista
 const TOOLS = [
   {
     icon: Keyboard,
-    title: 'Syntax in Action',
-    desc: 'Write, step through and visualize code in the full IDE.',
+    title: 'Code Lab',
+    desc: 'Visualization, functions, data structures, algorithms and language comparison.',
     path: '/lab/syntax',
-  },
-  {
-    icon: Repeat,
-    title: 'Loop Walkthrough',
-    desc: 'Step through iteration state and accumulators.',
-    path: '/lab/loops',
-  },
-  {
-    icon: Wand2,
-    title: 'Function Explorer',
-    desc: 'Compare standard library calls across the four languages.',
-    path: '/lab/functions',
-  },
-  {
-    icon: Network,
-    title: 'Data Structures',
-    desc: 'Linked lists, stacks, queues, trees, hash tables & graphs.',
-    path: '/lab/data-structures',
-  },
-  {
-    icon: Route,
-    title: 'Algorithm Lab',
-    desc: 'Dijkstra shortest path and graph execution.',
-    path: '/lab/algorithms',
-  },
-  {
-    icon: Layers,
-    title: 'Compare Languages',
-    desc: 'Side-by-side execution and code diffing.',
-    path: '/lab/compare',
   },
   {
     icon: BookOpenCheck,
@@ -658,11 +624,7 @@ const TOOLS = [
 function ExploreView({ lang }: { lang: Lang }) {
   return (
     <section className="ck-section">
-      <h2>Explore the workshop</h2>
-      <p className="ck-lede">
-        Everything you learn in lessons is powered by these tools — open any of them to run code, trace execution
-        and experiment freely.
-      </p>
+      <h2>Learning resources</h2>
       <div className="ck-tool-cards">
         {TOOLS.map((t) => (
           <a

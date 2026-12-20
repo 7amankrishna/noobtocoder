@@ -13,7 +13,7 @@ for (const width of [360, 390, 768, 1024, 1440]) {
     await expect(lab.getByLabel('Save copy')).toBeHidden()
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
     await lab.getByLabel('Workspace options').click()
-    await expect(lab.getByLabel('Mode')).toHaveValue('teacher')
+    await expect(lab.getByLabel('Mode', { exact: true })).toHaveValue('teacher')
     await lab.getByLabel('Save copy').click()
     await expect(page.getByRole('dialog')).toContainText('Save program to My Work')
     await page.getByRole('button', { name: 'Cancel' }).click()

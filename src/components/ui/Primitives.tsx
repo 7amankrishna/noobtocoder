@@ -7,7 +7,7 @@ export function BrandMark({ size = 24, onDark = false }: { size?: number; onDark
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className="cl-brand-mark">
       <path
         d="M8 4 2 12l6 8m8-16 6 8-6 8"
-        stroke={onDark ? '#F1EEE5' : 'var(--accent-primary)'}
+        stroke={onDark ? 'var(--text-on-dark)' : 'var(--accent-primary)'}
         fill="none"
         strokeWidth="2.1"
         strokeLinecap="round"

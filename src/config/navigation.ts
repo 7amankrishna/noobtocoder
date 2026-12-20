@@ -8,6 +8,9 @@ import {
   School,
   Settings,
   Menu,
+  ChartNoAxesColumn,
+  CircleHelp,
+  Info,
   Code2,
   FunctionSquare,
   Repeat,
@@ -43,8 +46,8 @@ export interface LabToolItem {
  */
 export const DESKTOP_PRIMARY_NAV: NavItem[] = [
   { id: 'home', label: 'Home', path: '/', icon: House, description: 'Continue learning, progress & recent activity' },
-  { id: 'code', label: 'CodeLook', path: '/code', icon: GraduationCap, description: 'Adaptive lessons, XP, mastery & the Voice Tutor' },
-  { id: 'learn', label: 'Learn', path: '/learn', icon: BookOpen, description: 'Structured curriculum across Python, Java, C & C++' },
+  { id: 'code', label: 'Learn', path: '/code', icon: GraduationCap, description: 'Adaptive lessons, XP, mastery & the Voice Tutor' },
+  { id: 'learn', label: 'Program Library', path: '/learn', icon: BookOpen, description: 'Structured curriculum across Python, Java, C & C++' },
   { id: 'lab', label: 'Code Lab', path: '/lab', icon: Braces, description: 'Interactive IDE, execution trace & visualizations' },
   { id: 'practice', label: 'Practice', path: '/practice', icon: Target, description: 'Coding exercises, checkpoints & challenges' },
   { id: 'work', label: 'My Work', path: '/work', icon: FolderOpen, description: 'Saved programs, helper files & cloud backups' },
@@ -63,7 +66,7 @@ export const DESKTOP_BOTTOM_NAV: NavItem[] = [
  */
 export const MOBILE_PRIMARY_NAV: NavItem[] = [
   { id: 'home', label: 'Home', path: '/', icon: House, description: 'Dashboard' },
-  { id: 'code', label: 'CodeLook', path: '/code', icon: GraduationCap, description: 'Adaptive lessons & XP' },
+  { id: 'code', label: 'Learn', path: '/code', icon: GraduationCap, description: 'Adaptive lessons & XP' },
   { id: 'lab', label: 'Lab', path: '/lab', icon: Braces, description: 'Code Lab' },
   { id: 'practice', label: 'Practice', path: '/practice', icon: Target, description: 'Challenges' },
   { id: 'more', label: 'More', path: '/more', icon: Menu, description: 'My Work, Classroom & Settings' }
@@ -84,9 +87,19 @@ export const LAB_TOOLS: LabToolItem[] = [
 /**
  * Secondary destinations displayed inside the mobile "More" view.
  */
+export const LAB_TOOL_GROUPS = [
+  { label: 'Code Visualizer', tools: ['syntax', 'loops'] },
+  { label: 'Function Explorer', tools: ['functions'] },
+  { label: 'DSA Lab', tools: ['data-structures', 'algorithms'] },
+  { label: 'Compare Languages', tools: ['compare'] }
+] as const satisfies readonly { label: string; tools: readonly LabTool[] }[]
+
 export const MOBILE_MORE_DESTINATIONS: NavItem[] = [
-  { id: 'learn', label: 'Learn · Program library', path: '/learn', icon: BookOpen, description: 'The structured program curriculum, 49 programs per language' },
-  { id: 'work', label: 'My Work', path: '/work', icon: FolderOpen, description: 'Saved programs, recent drafts & backups' },
-  { id: 'classroom', label: 'Classroom', path: '/classroom', icon: School, description: 'Classes, assignments & teacher feedback' },
-  { id: 'settings', label: 'Settings & Profile', path: '/settings', icon: Settings, description: 'Appearance, editor, session and account preferences' }
+  { id: 'classroom', label: 'Classroom', path: '/classroom', icon: School, description: 'Classes and assignments' },
+  { id: 'work', label: 'My Work', path: '/work', icon: FolderOpen, description: 'Saved programs' },
+  { id: 'learn', label: 'Program Library', path: '/learn', icon: BookOpen, description: 'Structured program curriculum' },
+  { id: 'code', label: 'Learning Progress', path: '/code/progress', icon: ChartNoAxesColumn, description: 'Mastery and achievements' },
+  { id: 'settings', label: 'Settings', path: '/settings', icon: Settings, description: 'Device preferences' },
+  { id: 'more', label: 'Help & Feedback', path: '/more/help', icon: CircleHelp, description: 'Support and feedback' },
+  { id: 'more', label: 'About CodeLook', path: '/more/about', icon: Info, description: 'About the platform' }
 ]

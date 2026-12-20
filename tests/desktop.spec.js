@@ -25,7 +25,7 @@ for (const width of [820, 1024, 1280, 1440, 1920]) {
     await click('Home')
     await expect(page.locator('.home-learning-panel')).toContainText('1 / 26 completed')
 
-    await click('Learn')
+    await click('Program Library')
     await expect(page.locator('.cl-curriculum-preview')).toBeVisible()
     await fits()
 

@@ -1,56 +1,30 @@
-/* ==========================================================================
-   CodeLook — Forest Green & Stone
-   A calm, focused, playful learning studio. Scoped under .ck-root so the
-   lesson experience keeps its own identity alongside the workspace shell.
-
-   Forest #153C31 · Fern #367B58 · Ivory #F6F5F0 · Brass #C3A46B · Ink #202724
-   ========================================================================== */
-
+/* Learning surfaces share the selected workspace palette. Legacy ck aliases
+   are retained so lesson, quiz and placement layouts need no separate theme. */
 .ck-root {
-  --ck-forest: #153c31;
-  --ck-forest-deep: #142b21;
-  --ck-fern: #367b58;
-  --ck-fern-bright: #4a8f66;
-  --ck-stone: #f6f5f0;
-  --ck-stone-deep: #e7e3d6;
-  --ck-gold: #c3a46b;
-  --ck-gold-deep: #775923;
-  --ck-ink: #202724;
-  --ck-ink-soft: #5c625c;
-  --ck-card: #ffffff;
-  --ck-line: #e1e5df;
-  --ck-good: #2c7a51;
-  --ck-good-bg: #e3f0e7;
-  --ck-bad: #b0503f;
-  --ck-bad-bg: #f6e6e0;
-  --ck-warn-bg: #f4ecd8;
+  --ck-forest: var(--surface-hero);
+  --ck-forest-deep: var(--text-on-gold);
+  --ck-fern: var(--accent-primary);
+  --ck-fern-bright: var(--accent-primary-hover);
+  --ck-stone: var(--surface-canvas);
+  --ck-stone-deep: var(--surface-secondary);
+  --ck-gold: var(--accent-gold);
+  --ck-gold-deep: var(--status-warning);
+  --ck-ink: var(--text-primary);
+  --ck-ink-soft: var(--text-secondary);
+  --ck-card: var(--surface-elevated);
+  --ck-line: var(--border-subtle);
+  --ck-good: var(--status-success);
+  --ck-good-bg: var(--status-success-bg);
+  --ck-bad: var(--status-error);
+  --ck-bad-bg: var(--status-error-bg);
+  --ck-warn-bg: var(--status-warning-bg);
 
   color: var(--ck-ink);
-  font-family: 'Inter Variable', 'Inter', system-ui, sans-serif;
+  font-family: var(--font-sans);
   font-size: 15px;
   line-height: 1.55;
   min-height: 100%;
   background: var(--ck-stone);
-}
-
-:root[data-theme='night'] .ck-root {
-  --ck-forest: #12291f;
-  --ck-forest-deep: #0c1d15;
-  --ck-fern: #82caa1;
-  --ck-fern-bright: #5daa82;
-  --ck-stone: #16211b;
-  --ck-stone-deep: #1d2b23;
-  --ck-ink: #eceadf;
-  --ck-ink-soft: #a9b3a8;
-  --ck-card: #1c2a22;
-  --ck-line: #314237;
-  --ck-good: #6fc598;
-  --ck-good-bg: #1d3529;
-  --ck-bad: #e29484;
-  --ck-bad-bg: #3a251f;
-  --ck-warn-bg: #2e2a1c;
-  --ck-gold: #d4bd85;
-  --ck-gold-deep: #c2a869;
 }
 
 .ck-root h1,
@@ -105,7 +79,7 @@
 
 .ck-chip-fern {
   background: var(--ck-fern);
-  color: #fff;
+  color: var(--text-on-emerald);
 }
 
 .ck-chip-outline {
@@ -168,7 +142,7 @@
 
 .ck-stage.is-done .ck-stage-num {
   background: var(--ck-fern);
-  color: #fff;
+  color: var(--text-on-emerald);
 }
 
 .ck-stage-body {
@@ -291,13 +265,13 @@
 }
 
 .ck-sentence.is-speaking {
-  background: rgba(205, 183, 125, 0.35);
-  box-shadow: 0 0 0 3px rgba(205, 183, 125, 0.35);
+  background: var(--status-warning-bg);
+  box-shadow: 0 0 0 3px var(--status-warning-bg);
 }
 
 .ck-example {
   background: var(--ck-forest);
-  color: #e9f1ea;
+  color: var(--text-on-dark);
   border-radius: 12px;
   padding: 16px 18px;
   margin: 14px 0;
@@ -315,7 +289,7 @@
 .ck-example .ck-example-out {
   margin-top: 12px;
   padding-top: 12px;
-  border-top: 1px dashed rgba(233, 241, 234, 0.28);
+  border-top: 1px dashed var(--border-on-dark);
   font-family: 'JetBrains Mono Variable', 'JetBrains Mono', monospace;
   font-size: 0.82rem;
   color: var(--ck-gold);
@@ -386,7 +360,7 @@
 .ck-voice button.is-on {
   background: var(--ck-fern);
   border-color: var(--ck-fern);
-  color: #fff;
+  color: var(--text-on-emerald);
 }
 
 .ck-voice select {
@@ -435,7 +409,7 @@
 
 .ck-code-block {
   background: var(--ck-forest);
-  color: #e9f1ea;
+  color: var(--text-on-dark);
   border-radius: 12px;
   padding: 15px 17px;
   margin: 12px 0;
@@ -458,7 +432,7 @@
   font-size: 0.66rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: rgba(233, 241, 234, 0.5);
+  color: var(--text-on-dark-muted);
   font-weight: 700;
 }
 
@@ -520,7 +494,7 @@
 
 .ck-option.is-selected .ck-key {
   background: var(--ck-fern);
-  color: #fff;
+  color: var(--text-on-emerald);
 }
 
 .ck-option.is-correct {
@@ -559,7 +533,7 @@
 .ck-text-answer:focus {
   outline: none;
   border-color: var(--ck-fern);
-  box-shadow: 0 0 0 3px rgba(57, 118, 83, 0.18);
+  box-shadow: 0 0 0 3px var(--surface-selected);
 }
 
 .ck-answer-row {
@@ -583,7 +557,7 @@
   align-items: center;
   gap: 10px;
   background: var(--ck-forest);
-  color: #e9f1ea;
+  color: var(--text-on-dark);
   border-radius: 10px;
   padding: 10px 12px;
   border: 1.5px solid transparent;
@@ -607,9 +581,9 @@
   width: 32px;
   height: 32px;
   border-radius: 8px;
-  border: 1px solid rgba(233, 241, 234, 0.28);
+  border: 1px solid var(--border-on-dark);
   background: transparent;
-  color: #e9f1ea;
+  color: var(--text-on-dark);
   cursor: pointer;
   display: grid;
   place-items: center;
@@ -621,7 +595,7 @@
 }
 
 .ck-line-row .ck-move:hover:not(:disabled) {
-  background: rgba(233, 241, 234, 0.14);
+  background: var(--surface-hover);
 }
 
 .ck-asks {
@@ -698,7 +672,7 @@
 
 .ck-fill-code {
   background: var(--ck-forest);
-  color: #e9f1ea;
+  color: var(--text-on-dark);
   border-radius: 12px;
   padding: 16px 18px;
   margin: 12px 0;
@@ -724,7 +698,7 @@
   font-size: 0.86rem;
   border-radius: 7px;
   border: 1.5px solid var(--ck-gold);
-  background: rgba(205, 183, 125, 0.16);
+  background: var(--status-warning-bg);
   color: var(--ck-gold);
   padding: 2px 6px;
   cursor: pointer;
@@ -743,7 +717,7 @@
   border: 1.5px solid var(--ck-line);
   border-radius: 12px;
   background: var(--ck-forest);
-  color: #e9f1ea;
+  color: var(--text-on-dark);
   font-family: 'JetBrains Mono Variable', 'JetBrains Mono', monospace;
   font-size: 0.87rem;
   line-height: 1.65;
@@ -755,7 +729,7 @@
 .ck-editor:focus {
   outline: none;
   border-color: var(--ck-fern-bright);
-  box-shadow: 0 0 0 3px rgba(57, 118, 83, 0.25);
+  box-shadow: 0 0 0 3px var(--surface-selected);
 }
 
 .ck-cases {
@@ -852,7 +826,7 @@
 
 .ck-feedback .ck-fix {
   background: var(--ck-forest);
-  color: #e9f1ea;
+  color: var(--text-on-dark);
   border-radius: 10px;
   padding: 12px 14px;
   margin-top: 10px;
@@ -912,8 +886,8 @@
 
 .ck-btn-primary {
   background: var(--ck-fern);
-  color: #fff;
-  box-shadow: 0 6px 18px rgba(57, 118, 83, 0.35);
+  color: var(--text-on-emerald);
+  box-shadow: var(--shadow-md);
 }
 
 .ck-btn-primary:hover:not(:disabled) {
@@ -924,11 +898,11 @@
 .ck-btn-gold {
   background: var(--ck-gold);
   color: var(--ck-forest-deep);
-  box-shadow: 0 6px 18px rgba(205, 183, 125, 0.4);
+  box-shadow: var(--shadow-md);
 }
 
 .ck-btn-gold:hover:not(:disabled) {
-  background: var(--ck-gold-deep);
+  background: var(--accent-gold-hover);
 }
 
 .ck-btn-ghost {
@@ -987,13 +961,13 @@
   left: 50%;
   transform: translateX(-50%);
   background: var(--ck-forest);
-  color: var(--ck-stone);
+  color: var(--text-on-dark);
   border: 1.5px solid var(--ck-gold);
   border-radius: 13px;
   padding: 11px 20px;
   font-weight: 700;
   z-index: 80;
-  box-shadow: 0 14px 34px rgba(20, 43, 33, 0.35);
+  box-shadow: var(--shadow-lg);
   display: flex;
   align-items: center;
   gap: 9px;
@@ -1118,7 +1092,7 @@
 .ck-tool-card:hover {
   transform: translateY(-2px);
   border-color: var(--ck-fern);
-  box-shadow: 0 10px 24px rgba(28, 59, 45, 0.1);
+  box-shadow: var(--shadow-md);
 }
 
 .ck-tool-card b {
@@ -1176,8 +1150,8 @@
 }
 .ck-root {
   min-height: 100dvh;
-  --ck-muted: #717a73;
-  --ck-code: #153c31;
+  --ck-muted: var(--text-secondary);
+  --ck-code: var(--editor-background);
 }
 .ck-root :is(button, select, summary) {
   cursor: pointer;
@@ -1200,11 +1174,11 @@
   font-size: 15px;
 }
 .ck-root .ck-btn-primary {
-  background: var(--ck-code);
-  color: #fff;
+  background: var(--accent-primary);
+  color: var(--text-on-emerald);
 }
 .ck-root .ck-btn-primary:hover:enabled {
-  background: #367b58;
+  background: var(--accent-primary-hover);
   transform: none;
   box-shadow: none;
 }
@@ -1407,12 +1381,12 @@
 }
 [data-state='Completed'] .ck-node,
 [aria-current] .ck-node {
-  color: white;
-  background: #367b58;
-  border-color: #367b58;
+  color: var(--text-on-emerald);
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
 }
 [aria-current] .ck-node {
-  outline: 4px solid #367b5826;
+  outline: 4px solid var(--surface-selected);
 }
 [aria-current] .ck-node svg {
   fill: currentColor;
@@ -1660,8 +1634,8 @@
   border-color: var(--ck-bad);
 }
 .ck-option:is(.is-selected, .is-correct) .ck-key {
-  background: #367b58;
-  color: white;
+  background: var(--accent-primary);
+  color: var(--text-on-emerald);
 }
 .ck-option.is-wrong .ck-key {
   background: var(--ck-bad);
@@ -1686,14 +1660,14 @@
 }
 .ck-player :is(.ck-code-block, .ck-editor, .ck-fill-code, .ck-line-row, .ck-example) {
   background: var(--ck-code);
-  color: #fff;
+  color: var(--editor-foreground);
   min-width: 0;
 }
 .ck-code-block .ck-code-lang {
   position: static;
   display: block;
   margin-bottom: 16px;
-  color: #b9d4c4;
+  color: var(--editor-comment);
 }
 .ck-code-block pre,
 .ck-example pre,
@@ -1707,14 +1681,14 @@
 .ck-player .tok-keyword,
 .ck-player .tok-number,
 .ck-player .tok-operator {
-  color: #ffda91;
+  color: var(--editor-keyword);
 }
 .ck-player .tok-string,
 .ck-player .tok-string2 {
-  color: #a8e8bd;
+  color: var(--editor-literal);
 }
 .ck-player .tok-variableName {
-  color: #c1deff;
+  color: var(--editor-foreground);
 }
 .ck-split {
   display: grid;
@@ -1778,7 +1752,7 @@
 }
 .ck-stack code:first-child {
   background: var(--ck-code);
-  color: white;
+  color: var(--editor-foreground);
 }
 .ck-vars b {
   display: block;
@@ -1789,7 +1763,7 @@
   white-space: pre-wrap;
   background: none;
   border: 0;
-  color: white;
+  color: var(--editor-foreground);
   text-align: left;
   font:
     14px/1.6 'JetBrains Mono Variable',
@@ -1800,11 +1774,11 @@
   align-items: center;
 }
 .ck-debug span {
-  color: #cedfd7;
+  color: var(--editor-comment);
 }
 .ck-debug[aria-pressed='true'],
 .ck-debug:hover:enabled {
-  background: #367b58;
+  background: var(--surface-selected);
   box-shadow: inset 3px 0 var(--ck-gold);
 }
 .ck-player .ck-line-row {
@@ -1830,8 +1804,8 @@
 .ck-blank input {
   border: 1px solid var(--ck-gold);
   border-radius: 4px;
-  background: #fff;
-  color: #202724;
+  background: var(--surface-elevated);
+  color: var(--text-primary);
   min-height: 44px;
   max-width: 100%;
   padding: 4px 8px;
@@ -1867,7 +1841,7 @@
   box-shadow: none;
   top: auto;
   bottom: 100px;
-  color: white;
+  color: var(--text-on-dark);
 }
 @keyframes ck-enter {
   from {
@@ -1957,7 +1931,7 @@
   gap: 4px;
 }
 .ck-voice button.is-on {
-  background: #367b58;
+  background: var(--accent-primary);
 }
 .ck-player .ck-voice button:hover {
   color: var(--ck-ink);
@@ -1982,8 +1956,8 @@
   background: var(--ck-good-bg);
 }
 .ck-player .ck-match-item:is(.is-linked, .is-selected, .is-correct) b {
-  background: #367b58;
-  color: white;
+  background: var(--accent-primary);
+  color: var(--text-on-emerald);
 }
 .ck-player .ck-match-item.is-selected {
   outline: 2px solid var(--ck-fern);
@@ -1992,7 +1966,7 @@
   background: var(--ck-bad-bg);
 }
 .ck-player :is(.ck-debug, .ck-blank input, .ck-move):focus-visible {
-  outline-color: #ffda91;
+  outline-color: var(--editor-keyword);
 }
 .ck-player .ck-text-answer,
 .ck-player .ck-case {
@@ -2044,7 +2018,7 @@
   flex: 1;
 }
 .ck-player .ck-chip-fern {
-  background: #367b58;
+  background: var(--accent-primary);
 }
 @media (max-width: 520px) {
   .ck-placement-result .ck-stage-score {
@@ -2073,20 +2047,15 @@
   }
 }
 
-:root[data-palette='graphite'] .ck-root {
-  --ck-forest: #202B2C;
-  --ck-forest-deep: #14191D;
-  --ck-fern: #84C8B2;
-  --ck-fern-bright: #A0D9C7;
-  --ck-stone: #16181C;
-  --ck-stone-deep: #292F38;
-  --ck-ink: #EEF1F4;
-  --ck-ink-soft: #B3BCC8;
-  --ck-card: #20242B;
-  --ck-line: #373E49;
-  --ck-good: #8BD5B2;
-  --ck-good-bg: #263A33;
-  --ck-bad: #F2A098;
-  --ck-bad-bg: #422B2B;
-  --ck-warn-bg: #392F1F;
+.ck-player .ck-line-row .ck-move {
+  color: var(--editor-foreground);
+  border-color: var(--border-subtle);
+}
+.ck-player .ck-example .ck-example-out {
+  color: var(--status-warning);
+  border-top-color: var(--border-subtle);
+}
+.ck-player .ck-blank select {
+  color: var(--text-primary);
+  background: var(--surface-elevated);
 }

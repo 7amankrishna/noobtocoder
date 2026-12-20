@@ -240,3 +240,16 @@
   --status-error: #F2A098;
   --status-error-bg: #422B2B;
 }
+
+/* Shared editor semantics derive from each active palette, not a separate theme. */
+:root {
+  --editor-background: var(--surface-elevated);
+  --editor-foreground: var(--text-primary);
+  --editor-keyword: var(--status-success);
+  --editor-literal: var(--status-warning);
+  --editor-comment: var(--text-secondary);
+  --editor-function: var(--text-primary);
+  --editor-type: var(--status-success);
+  --editor-selection: var(--surface-selected);
+  --editor-active-line: var(--surface-hover);
+}
