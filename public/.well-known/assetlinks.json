@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "in.amankrishna.codelook.preview",
+      "sha256_cert_fingerprints": [
+        "1E:7F:D8:81:19:5A:D3:EF:58:A4:E4:A1:57:BF:3D:18:BC:C2:4D:38:7E:3A:79:E5:3A:7F:BF:11:96:06:78:9C"
+      ]
+    }
+  }
+]
