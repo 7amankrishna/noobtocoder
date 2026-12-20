@@ -133,6 +133,7 @@ async function main() {
   const h = harness('learner')
   await h.api.restore()
   h.learning.state.completed.push(1)
+  h.learning.state.drafts={python:{language:'python',source:'import helper',input:'3',files:{'helper.py':'x=1'},activeFile:'helper.py'}}
   h.learning.dirty = true
   h.failSave(true)
   await assert.rejects(h.window.accountSync.flush(), /network unavailable/)
@@ -145,8 +146,11 @@ async function main() {
   assert.equal(h.learning.dirty, false)
   assert.equal(h.saves[0].accountId, 'learner')
   assert.deepEqual(Array.from(h.saves[0].data.completed), [1])
+  assert.equal(h.saves[0].data.drafts.python.activeFile,'helper.py')
+  assert.equal(h.saves[0].data.drafts.python.files['helper.py'],'x=1')
   await h.window.accountSync.logout()
   assert.equal(h.learning.address, '')
+  assert.equal(h.api.useWorkspaceIdentity(),'')
   assert.equal(h.counts().logouts, 1)
   assert.equal(h.counts().reloads, 0)
 

@@ -2,8 +2,24 @@ const learning=(()=>{
  let state=fresh(),address='',dirty=false,cache=new Map(),storageError=''
  try{
   let raw=localStorage.getItem('lens:learning-v2')
-  if(raw)state=validateState(JSON.parse(raw))
+  const saved=raw?JSON.parse(raw):null
+  const needsMigration=!saved||!Object.hasOwn(saved,'drafts')
+  if(saved)state=validateState(saved)
   else for(let i=0;i<11;i++)if(localStorage.getItem('lens:done:'+i)==='yes')state.completed.push(i)
+  // Existing guest drafts were stored as separate browser keys. Migrate only
+  // valid drafts, retain the original keys as a recovery copy, and never
+  // migrate them into an account unless the learner opts into guest import.
+  let migrated=false
+  if(needsMigration)for(const language of ['python','java','c','cpp']){
+   if(state.drafts?.[language])continue
+   const key='lens:play:'+language,source=localStorage.getItem(key)
+   if(source===null)continue
+   try{
+    const draft={language,source,input:localStorage.getItem(key+':input')||'',files:JSON.parse(localStorage.getItem(key+':files')||'{}'),activeFile:''}
+    if(validDraft(draft,language)){state.drafts={...state.drafts,[language]:draft};migrated=true}
+   }catch{}
+  }
+  if(migrated)localStorage.setItem('lens:learning-v2',JSON.stringify(validateState(state)))
  }catch{storageError='Cannot read saved progress. Export work before leaving.'}
  function commit(){
   if(address){

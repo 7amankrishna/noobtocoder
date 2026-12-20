@@ -177,3 +177,7 @@
   .cl-codelab-page .cl-tutor-panel { max-height: 380px; }
   .cl-codelab-page .cl-lab-status-bar { order: 3; }
 }
+
+/* Compact draft feedback uses the active theme. */
+.cl-codelab-page .draft-sync-status { padding: 4px 12px; font-size: 11px; color: var(--text-secondary); flex-shrink: 0; overflow-wrap: anywhere; }
+.cl-codelab-page .draft-sync-status[data-error="true"] { color: var(--status-error); }

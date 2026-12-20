@@ -28,6 +28,7 @@ import { CompareLabView, FunctionExplorerView, StructuresLabView } from '../comp
 import { Button, SmallDialog } from '../components/ui/Primitives'
 import { classTarget } from '../Mobile'
 import { navigateTo } from '../router'
+import { useSyncStatus } from '../session'
 import type { EditorHandle } from '../Editor'
 
 const Editor = lazy(() => import('../Editor'))
@@ -72,7 +73,8 @@ interface CodeLabPageProps {
   onUpdateProgram: (p: Program) => void
   onLoadProgram: (p: Program, sampleIndex: number, patternIndex?: number, autoplay?: boolean) => void
   onSetRows: (r: number) => void
-  onSaveDraft: () => void
+  draftError: string
+  onSaveDraft: () => void | Promise<void>
   onSaveProject: (name: string, overwriteIndex?: number) => { ok: boolean; error?: string }
   focusMode: boolean
   onToggleFocus: () => void
@@ -97,6 +99,7 @@ export function CodeLabPage({
   onLoadProgram,
   onSetRows,
   onSaveDraft,
+  draftError,
   onSaveProject,
   focusMode,
   onToggleFocus,
@@ -111,7 +114,10 @@ export function CodeLabPage({
   const optionsRef = useRef<HTMLDetailsElement>(null)
   const setReviewCursor = useRef(0)
 
-  const [file, setFile] = useState('')
+  const file=program.activeFile&&Object.hasOwn(program.files||{},program.activeFile)?program.activeFile:''
+  const syncStatus=useSyncStatus()
+  const draftStatus=draftError?'Draft not synced':!learning.address?'Local draft':syncStatus==='Sync failed'?'Sync failed':learning.dirty?'Saving…':learning.state.drafts?.[program.language]?'Synced':'Not saved yet'
+  function setFile(name:string){if(name!==file)onUpdateProgram({...program,activeFile:name})}
   const [grid, setGrid] = useState(false)
   const [hint, setHint] = useState('')
   const [target, setTarget] = useState<string | null>(null)
@@ -258,7 +264,6 @@ export function CodeLabPage({
       return
     }
     setHint(engine === 'teacher' ? 'Teacher · offline' : real ? runtimeLabel(language) : 'Server · disabled')
-    setFile('')
     t.run(next, mode, r => {
       if (mode === 'trace' && reviewStep && r.events.length) {
         t.pause()
@@ -282,7 +287,6 @@ export function CodeLabPage({
       source: a >= 0 ? lesson(language, 0, a, n) : j === 97 ? LOOP_WALKTHROUGH : j === 98 ? DIJKSTRA_PROGRAM : example(language, j),
       input: ''
     }
-    setFile('')
     setTarget(null)
     t.clear(true)
     onLoadProgram(next, a >= 0 ? 0 : j, a)
@@ -339,8 +343,7 @@ export function CodeLabPage({
       return
     }
     t.clear()
-    onUpdateProgram({ ...program, files: { ...program.files, [name]: '' } })
-    setFile(name)
+    onUpdateProgram({ ...program, files: { ...program.files, [name]: '' }, activeFile:name })
     setHelperDialog(false)
   }
 
@@ -605,9 +608,8 @@ export function CodeLabPage({
                         if (confirm('Remove ' + file + '?')) {
                           const nextFiles = { ...program.files }
                           delete nextFiles[file]
-                          setFile('')
                           t.clear()
-                          onUpdateProgram({ ...program, files: nextFiles })
+                          onUpdateProgram({ ...program, files: nextFiles, activeFile:'' })
                         }
                       }}
                     >
@@ -615,7 +617,7 @@ export function CodeLabPage({
                     </button>
                   )}
                   <span className="spacer" />
-                  <button type="button" className="draftSave" title="Save draft · Ctrl S" onClick={onSaveDraft}>
+                  <button type="button" className="draftSave" title="Save draft · Ctrl S" onClick={()=>void onSaveDraft()}>
                     Save
                   </button>
                   <button
@@ -660,11 +662,14 @@ export function CodeLabPage({
                   </div>
                 )}
 
+                <div className="draft-sync-status" role="status" data-error={!!draftError||syncStatus==='Sync failed'}>
+                  {draftStatus}{draftError?` · ${draftError}`:syncStatus==='Sync failed'?' · Retry Save or check your connection.':''}
+                </div>
                 <Suspense fallback={<div className="loading">Loading editor…</div>}>
                   <Editor
                     tabSize={tabSize}
                     ref={editorRef}
-                    key={version + ':' + file}
+                    key={language + ':' + version + ':' + file}
                     source={file ? program.files?.[file] || '' : program.source}
                     language={language}
                     line={file ? 0 : t.s?.sourceLine || 0}

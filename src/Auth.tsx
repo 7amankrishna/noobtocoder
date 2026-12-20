@@ -291,7 +291,7 @@ export default function Auth({ mode }: { mode: Mode }) {
                       {guest && (
                         <label className="carry">
                           <input type="checkbox" checked={carry} onChange={e => copy(e.target.checked)} />
-                          Copy this device’s guest progress and saved projects into my account.
+                          Copy this device’s guest progress, saved projects and non-conflicting editor drafts into my account.
                         </label>
                       )}
                     </>

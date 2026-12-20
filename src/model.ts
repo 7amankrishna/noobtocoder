@@ -39,6 +39,7 @@ export interface Step {
 
 export interface Program {
   files?: Record<string, string>
+  activeFile?: string
   source: string
   language: Lang
   input: string
@@ -68,6 +69,7 @@ export type WorkspaceData = {
   projects: SavedProject[]
   goal: string
   preferences?: Record<string, string>
+  drafts?: Partial<Record<Lang, Program>>
 }
 
 export type StudyTask = [

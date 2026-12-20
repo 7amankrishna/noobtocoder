@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import {
   Cloud,
   Copy,
@@ -16,15 +16,18 @@ import {
 } from 'lucide-react'
 import { files, fresh, labels, languages, learning, validateState, type Lang, type Program } from '../model'
 import { navigateTo } from '../router'
+import { storageError } from '../drafts'
 import { useSyncStatus } from '../session'
 import { Button, EmptyState, LanguageBadge, SmallDialog } from '../components/ui/Primitives'
 
 export function WorkPage({
   currentProgram,
-  onOpenProgram
+  onOpenProgram,
+  onRestoreWorkspace
 }: {
   currentProgram: Program
   onOpenProgram: (p: Program) => void
+  onRestoreWorkspace: () => void
 }) {
   const [query, setQuery] = useState('')
   const [langFilter, setLangFilter] = useState<'all' | Lang>('all')
@@ -48,7 +51,7 @@ export function WorkPage({
     setTick(t => t + 1)
   }
 
-  const filtered = useMemo(() => {
+  const filtered = (() => {
     const q = query.trim().toLowerCase()
     return projects
       .map((p, index) => ({ p, index }))
@@ -57,7 +60,7 @@ export function WorkPage({
         if (q && !(p.name + ' ' + labels[p.language]).toLowerCase().includes(q)) return false
         return true
       })
-  }, [projects, query, langFilter])
+  })()
 
   function handleSaveCurrent(e: React.FormEvent) {
     e.preventDefault()
@@ -70,14 +73,19 @@ export function WorkPage({
       setNotice('Limit reached: up to 20 saved programs, 16,000 source chars, and 4,096 input chars.')
       return
     }
-    projects.unshift({
+    const entry={
       name: name.slice(0, 60),
-      files: currentProgram.files || {},
+      files: { ...currentProgram.files },
+      activeFile: currentProgram.activeFile || '',
       language: currentProgram.language,
       source: currentProgram.source,
       input: currentProgram.input,
       time: Date.now()
-    })
+    }
+    const next=[entry,...projects]
+    const error=storageError({...learning.state,projects:next})
+    if(error){setNotice(error);return}
+    learning.state.projects=next
     refresh()
     setSaveOpen(false)
     setNewName('')
@@ -137,6 +145,7 @@ export function WorkPage({
       const s = learning.state as Record<string, unknown>
       for (const key of Object.keys(fresh())) s[key] = (data as Record<string, unknown>)[key]
       refresh()
+      onRestoreWorkspace()
       setNotice('Workspace restored from backup.')
     } catch (e) {
       setNotice(e instanceof Error ? e.message : 'Invalid backup file.')
@@ -152,7 +161,7 @@ export function WorkPage({
           <p className="cl-subtitle">
             {projects.length} / 20 programs synced per user ·{' '}
             {learning.address
-              ? `Firebase Firestore: ${learning.dirty ? 'Syncing…' : syncStatus}`
+              ? `Firebase Firestore: ${syncStatus==='Sync failed'?'Sync failed':learning.dirty ? 'Syncing…' : syncStatus}`
               : 'Saved locally in this browser — sign in to sync up to 20 programs to Firestore'}
           </p>
         </div>

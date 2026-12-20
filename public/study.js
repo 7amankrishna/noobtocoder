@@ -18,7 +18,20 @@ const routes={
  'Data structures':[1,2,3,4,6,7,8,5,9,10,0],
  'Algorithms':[1,2,3,4,9,10,5,8,6,7,0]
 }
-function fresh(){return {goal:'Foundations',rooms:[],mastery:[],completed:[],solved:[],attempts:{},projects:[]}}
+function fresh(){return {goal:'Foundations',rooms:[],mastery:[],completed:[],solved:[],attempts:{},projects:[],drafts:{}}}
+// Drafts use the same bounded file schema as saved projects. A whole draft
+// (source, helpers, input, selected file) is one atomic profile change.
+function validProgramFiles(p){
+ const ext={python:'py',java:'java',c:'h',cpp:'hpp'}[p.language]
+ return (!p.files||(typeof p.files==='object'&&!Array.isArray(p.files)&&Object.keys(p.files).length<=6&&Object.entries(p.files).every(([k,v])=>/^[a-zA-Z][a-zA-Z0-9_]{0,38}\.[a-z]+$/.test(k)&&!/^main\./i.test(k)&&k.split('.')[1]===ext&&typeof v==='string'&&v.length<=16000)))
+  && (p.activeFile===undefined||p.activeFile===''||(typeof p.activeFile==='string'&&Object.hasOwn(p.files||{},p.activeFile)))
+}
+function validDraft(p,lang){
+ return !!p&&p.language===lang&&['python','java','c','cpp'].includes(lang)
+  && typeof p.source==='string'&&p.source.length<=16000&&typeof p.input==='string'&&p.input.length<=4096
+  && (p.name===undefined||(typeof p.name==='string'&&p.name.length<=60))
+  && (p.time===undefined||Number.isSafeInteger(p.time))&&validProgramFiles(p)
+}
 function validateState(s){
  const ok=(a,n)=>Array.isArray(a)&&a.length<=n&&new Set(a).size===a.length&&a.every(i=>Number.isInteger(i)&&i>=0&&i<n)
  if(!s||!Array.isArray(s.mastery??[])||(s.mastery??[]).length>400||!(s.mastery??[]).every(k=>typeof k==='string'&&/^master:(python|cpp|java|c):\d{1,3}$/.test(k))||!Object.hasOwn(routes,s.goal)||!ok(s.completed,11)||!ok(s.solved,tasks.length)||
@@ -29,10 +42,9 @@ function validateState(s){
    throw Error('Invalid learning data or project limits exceeded.')
  s.rooms??=[]
  if(!Array.isArray(s.rooms)||s.rooms.length>500||s.rooms.some(x=>typeof x!=='string'||!/^[a-f0-9]{32}$/.test(x)))throw Error('Invalid classroom links')
- for(const p of s.projects){
-  const ext={python:'py',java:'java',c:'h',cpp:'hpp'}[p.language]
-  if(p.files&&(!(typeof p.files==='object')||Array.isArray(p.files)||Object.keys(p.files).length>6||Object.entries(p.files).some(([k,v])=>!/^[a-zA-Z][a-zA-Z0-9_]{0,38}\.[a-z]+$/.test(k)||/^main\./i.test(k)||k.split('.')[1]!==ext||typeof v!=='string'||v.length>16000)))throw Error('Invalid helper files')
- }
+ for(const p of s.projects)if(!validProgramFiles(p))throw Error('Invalid helper files')
+ s.drafts??={}
+ if(!s.drafts||typeof s.drafts!=='object'||Array.isArray(s.drafts)||Object.entries(s.drafts).some(([lang,p])=>!validDraft(p,lang)))throw Error('Invalid editor draft or file limits exceeded.')
  s.mastery??=[]
  return s
 }

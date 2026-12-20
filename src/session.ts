@@ -18,6 +18,10 @@ function subscribe(fn:()=>void){listeners.add(fn);return ()=>{listeners.delete(f
 export function useSyncStatus(){
  return useSyncExternalStore(subscribe,()=>message,()=>message)
 }
+/** Remount editor state on explicit sign-out or account switch. */
+export function useWorkspaceIdentity(){
+ return useSyncExternalStore(subscribe,()=>learning.address,()=>learning.address)
+}
 /** A verified Auth session whose cloud workspace is not yet open. */
 export function hasPendingSession(){return Boolean(knownUid&&!loadedUid)}
 export function usePendingSession(){
@@ -25,13 +29,15 @@ export function usePendingSession(){
 }
 export function hasGuestWork(){
  const s=window.catalog.validateState(learning.state)
- return !!(s.mastery.length||s.solved.length||s.projects.length||s.completed.length||Object.keys(s.attempts).length)
+ return !!(s.mastery.length||s.solved.length||s.projects.length||s.completed.length||Object.keys(s.attempts).length||Object.keys(s.drafts||{}).length)
 }
 function combine(remote:Progress,local:Progress){
  const merged=structuredClone(remote)
  for(const k of ['completed','solved'] as const)merged[k]=[...new Set([...remote[k],...local[k]])]
  merged.mastery=[...new Set([...remote.mastery,...local.mastery])]
  for(const [key,n] of Object.entries(local.attempts))merged.attempts[key]=Math.max(remote.attempts[key]||0,n)
+ // Cloud drafts win same-language conflicts during explicit guest import.
+ merged.drafts={...local.drafts,...remote.drafts}
  const seen=new Set(remote.projects.map(p=>JSON.stringify(p)))
  for(const p of local.projects)if(!seen.has(JSON.stringify(p)))merged.projects.push(p)
  if(merged.projects.length>20)throw Error('Combined projects exceed 20. Sign in without importing and export guest projects separately.')
@@ -125,7 +131,7 @@ async function drain(){
   if(!accountId||f.uid()!==accountId)throw Error('Account changed. Reload before saving.')
   const snapshot=JSON.stringify(learning.state)
   status('Saving…')
-  await f.saveProfile(JSON.parse(snapshot),accountId)
+  await f.saveProfile(window.catalog.validateState(JSON.parse(snapshot)),accountId)
   if(loadedUid!==accountId||f.uid()!==accountId)throw Error('Account changed during sync.')
   if(JSON.stringify(learning.state)===snapshot)learning.saved()
  }
@@ -146,6 +152,11 @@ document.addEventListener('lens-dirty',()=>{
  timer=window.setTimeout(attempt,450)
 })
 window.addEventListener('online',attempt)
+// A background write is best effort. Warn before navigating away from edits
+// whose cloud acknowledgement has not arrived, instead of silently losing them.
+window.addEventListener('beforeunload',event=>{
+ if(learning.address&&learning.dirty){event.preventDefault();event.returnValue=''}
+})
 document.addEventListener('visibilitychange',()=>{if(document.hidden)attempt()})
 window.accountSync={
  flush,

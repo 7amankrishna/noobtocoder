@@ -1,0 +1,37 @@
+const {test,expect}=require('@playwright/test')
+
+test('active draft and selected helper sync between desktop and mobile',async({browser})=>{
+ test.skip(process.env.LENS_EMULATOR!=='1','Firebase emulator only')
+ test.setTimeout(90000)
+ const origin=process.env.LENS_TEST_URL||'http://localhost:8000/'
+ const email='draft-'+Date.now()+'@example.test',password='test-only-987'
+ const desktop=await browser.newContext({viewport:{width:1280,height:900}}),mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
+ try{
+  const a=await desktop.newPage()
+  await a.goto(origin+'#/signup')
+  await a.locator('#email').fill(email);await a.locator('#password').fill(password);await a.locator('#repeat').fill(password)
+  await a.getByRole('button',{name:'Create account',exact:true}).click()
+  await expect(a).toHaveURL(/#\/home/,{timeout:20000})
+  await a.goto(origin+'#/lab/syntax/python')
+  await a.locator('.cm-content').fill('import helper\nprint(helper.n)')
+  await a.getByRole('button',{name:'Add helper file'}).click()
+  await a.getByRole('button',{name:'Create file',exact:true}).click()
+  await a.locator('.cm-content').fill('n = 42')
+  await expect(a.getByLabel('Project file')).toHaveValue('helper.py')
+  await a.locator('.draftSave').click()
+  await expect(a.locator('.draft-sync-status')).toHaveText('Synced',{timeout:25000})
+  await a.reload();await expect(a.getByLabel('Project file')).toHaveValue('helper.py',{timeout:20000})
+  const b=await mobile.newPage();await b.goto(origin+'#/login')
+  await b.locator('#email').fill(email);await b.locator('#password').fill(password)
+  await b.getByRole('button',{name:'Log in',exact:true}).click();await expect(b).toHaveURL(/#\/home/,{timeout:20000})
+  await b.goto(origin+'#/lab/syntax/python')
+  await expect(b.getByLabel('Project file')).toHaveValue('helper.py',{timeout:20000})
+  await expect(b.locator('.cm-content')).toHaveText('n = 42')
+  await b.getByLabel('Project file').selectOption('')
+  await expect(b.locator('.cm-content')).toContainText('import helper')
+  await expect(b.locator('.draft-sync-status')).toHaveText('Synced',{timeout:25000})
+  await b.reload();await expect(b.getByLabel('Project file')).toHaveValue('',{timeout:20000})
+  await expect(b.locator('.cm-content')).toContainText('print(helper.n)')
+  await a.reload();await expect(a.getByLabel('Project file')).toHaveValue('',{timeout:20000})
+ }finally{await desktop.close();await mobile.close()}
+})
