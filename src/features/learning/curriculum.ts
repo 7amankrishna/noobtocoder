@@ -46,6 +46,7 @@ interface TopicLessonFile {
   title: string
   stage: string
   lesson: Lesson
+  meta?: TopicContent['meta']
 }
 
 interface TopicExercisesFile {
@@ -58,7 +59,15 @@ export async function loadTopic(lang: Lang, topicId: string): Promise<TopicConte
     load<TopicLessonFile>(`/${lang}/${topicId}/lesson.json`),
     load<TopicExercisesFile>(`/${lang}/${topicId}/exercises.json`)
   ])
-  return { id: head.id, language: head.language, title: head.title, stage: head.stage, lesson: head.lesson, exercises: body.exercises }
+  return {
+    id: head.id,
+    language: head.language,
+    title: head.title,
+    stage: head.stage,
+    lesson: head.lesson,
+    meta: head.meta,
+    exercises: body.exercises
+  }
 }
 
 export function loadPlacement(lang: Lang): Promise<PlacementContent> {

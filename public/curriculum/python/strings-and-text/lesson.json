@@ -1,0 +1,38 @@
+{
+ "id": "strings-and-text",
+ "language": "python",
+ "title": "Strings and text",
+ "stage": "foundation",
+ "lesson": {
+  "title": "Text is data too",
+  "summary": "Strings are sequences of characters — index them, transform them and build new ones without changing the originals.",
+  "paragraphs": [
+   "A string is an ordered sequence of characters: \"CodeLook\" has eight of them, numbered 0 through 7. Indexing reads one character (word[0]), negative indexing counts from the end (word[-1]), and slicing (word[1:4]) takes a piece. len asks how many characters are inside.",
+   "String methods never change the original string — they return a new one. upper() returns an uppercase copy, split() breaks text into a list of pieces, strip() removes spaces at both ends. This is because strings are immutable: once created, their characters cannot be rewritten.",
+   "Building text is therefore a matter of combining: + joins two strings, f-strings embed values (\"total: {n}\"), and join glues a list into one string. Choose the method that matches the question you are asking about the text."
+  ],
+  "narration": "Strings behave like read-only lists of characters. We can ask for the first character, the last character and the length. Methods such as upper and strip produce new strings instead of modifying the old one, because strings in Python are immutable. When you need different text, you build a new string from the pieces you already have.",
+  "example": {
+   "code": "word = \"CodeLook\"\nprint(len(word), word[0], word[-1])\nprint(word.upper())",
+   "output": "8 C k\nCODELOOK",
+   "narration": "The word CodeLook holds eight characters. Index zero gives the first character C, and minus one gives the last character k. The upper method returns a brand-new string in uppercase, while the original word stays exactly as it was."
+  },
+  "takeaways": [
+   "Indexing starts at 0; -1 reads the last character.",
+   "String methods return new strings — originals stay unchanged.",
+   "f-strings embed values: f\"total: {n}\"."
+  ]
+ },
+ "meta": {
+  "prereqs": [
+   "variables-and-output"
+  ],
+  "objectives": [
+   "Indexing starts at 0; -1 reads the last character.",
+   "String methods return new strings — originals stay unchanged.",
+   "f-strings embed values: f\"total: {n}\"."
+  ],
+  "concepts": [],
+  "version": 1
+ }
+}

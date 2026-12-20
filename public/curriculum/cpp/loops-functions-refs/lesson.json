@@ -22,5 +22,17 @@
    "const reference passes large inputs cheaply and safely.",
    "Bounds first: think 1 … n inclusive before writing the loop."
   ]
+ },
+ "meta": {
+  "prereqs": [
+   "boolean-expressions"
+  ],
+  "objectives": [
+   "Pass by value copies; pass by reference aliases.",
+   "const reference passes large inputs cheaply and safely.",
+   "Bounds first: think 1 … n inclusive before writing the loop."
+  ],
+  "concepts": [],
+  "version": 1
  }
 }

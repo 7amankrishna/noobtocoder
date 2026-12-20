@@ -32,11 +32,11 @@ Every stage revisits concepts from earlier stages. A **placement assessment**
 (`/#/code/placement/:lang`) lets students skip concepts they already master: stages
 scored ≥ 70% are granted (topic mastery seeded, +200 XP for the assessment).
 
-## Twelve interactive exercise formats
+## Nineteen interactive exercise formats
 
 | Format | id | What it trains |
 | ------ | -- | -------------- |
-| Concept quiz | `quiz` | Scenario-based understanding (~10% of exercises) |
+| Concept quiz | `quiz` | Scenario-based understanding |
 | Predict the output | `predict` | Reading code without executing it |
 | Arrange the code | `arrange` | Program structure and statement order |
 | Find and fix the bug | `debug` | Syntax, logic and implementation errors |
@@ -48,9 +48,30 @@ scored ≥ 70% are granted (topic mastery seeded, +200 XP for the assessment).
 | Trace the calls | `recursion` | Recursion and function-call unwinding |
 | Compare solutions | `compare` | Efficiency and complexity judgement |
 | Explain why | `explain` | Self-assessed reasoning (developer communication) |
+| Repair the program | `fix` | Debugging by editing — graded on real test cases |
+| Multiple answers | `multiselect` | Recognising every true statement |
+| True / false | `truefalse` | Judging claims quickly |
+| Predict the step | `step` | Execution-state prediction |
+| Judge the complexity | `complexity` | Big-O of authored snippets |
+| Array workbench | `arraylab` | Live array manipulation (update/remove/insert) |
+| Memory lab | `memlab` | Pointers, stack, heap, aliasing, dangling references |
 
-`code` exercises run in the in-browser teaching engine (`public/engine.js`) and are
-graded against their test cases — the same runtime learners use in Code Lab.
+The seven formats added in the Phase 2 expansion each have a distinct grader
+(`multi`, `tf`, case-graded `code`, `array`, extra `choice` bodies, `memlab`
+questions) — no placeholders. `arraylab` and `memlab` are stepping simulators, so
+the visualisation engine runs inside the lesson flow.
+
+`code` and `fix` exercises run in the in-browser teaching engine
+(`public/engine.js`) and are graded against their test cases — the same runtime
+learners use in Code Lab. `predict`/`recursion` answers are cross-checked against
+the engine by CI.
+
+### Progressive hints
+
+Every exercise carries `hint` → `hint2` → optional `hint3`: conceptual →
+syntax/example → partial fix. The player reveals rungs one at a time (labels:
+Hint → Example → Partial fix), the Voice Tutor speaks the next available rung,
+and exhausting the ladder opens the full explanation.
 
 ## Five adaptive difficulty levels
 
@@ -68,6 +89,46 @@ revision performance. Three confident answers promote one tier; two wrong answer
 in a row ease the difficulty down and surface worked-example hints. Taking more
 time is never punished — duration is not an input.
 
+## Training sessions
+
+The Practice hub offers twelve seeded session kinds (`sessions.ts →
+SESSION_KINDS`; cards rendered by `CodeLookPage`):
+
+| Session | Pool | Items |
+| ------- | ---- | ----- |
+| Daily Review | due-first, level ≤ 3 | 8 |
+| Weak Spot | mastery < 50 | 6 |
+| Debug Lab | `debug` + `fix` | 6 |
+| Output Lab | `predict`/`trace`/`step`/`recursion` | 6 |
+| Algorithm Lab | `compare`/`complexity`/`pseudocode` + tags | 6 |
+| Memory Lab | `memlab`/`arraylab` + tags | 6 |
+| Syntax Lab | `fill`/`arrange`/`truefalse`/`multiselect`, level ≤ 2 | 6 |
+| Interview Prep | level ≥ 4 stretch formats | 6 |
+| Mixed Practice | due-first pool | 8 |
+| Exam Sprint | level ≥ 4 | 10 |
+| Concept Review | weak-spot tags | 6 |
+| Project Workshop | `project` tags + level ≥ 3 `code`/`fix` | 3 |
+
+Cards show real item counts and difficulty; cards with empty pools are hidden.
+Selecting one opens the **fullscreen session player** — the same progress bar,
+hints, XP, mistake notes and achievements as lesson sessions. Sessions are
+seeded (`shuffleWithSeed(seedFromId(seed + kind + lang))`), so a given seed
+yields a stable, resumable set.
+
+## Lesson metadata
+
+Every `lesson.json` carries structured `meta`:
+
+```json
+{ "prereqs": ["previous-topic-id"], "objectives": ["…"],
+  "concepts": ["from-exercise-tag-histogram"], "version": "2.0.0" }
+```
+
+`loadTopic()` exposes it for adaptive selection: prerequisites follow the
+learning path (the builder guards against self-dependency), objectives come from
+authored content with path-derived fallbacks, and `concepts` is derived from the
+topic's own exercise tags.
+
 ## Gamification
 
 XP measures activity; a separate mastery score measures understanding. There is
@@ -78,7 +139,7 @@ XP measures activity; a separate mastery score measures understanding. There is
 | Basic exercise | 10 |
 | Correct on first attempt | +5 bonus |
 | Debugging challenge | 20 |
-| Independent coding problem | 25 |
+| Independent coding / repair (`code`, `fix`) | 25 |
 | Advanced challenge (level 4–5) | 50 |
 | Complete a topic | 75 |
 | Complete a project | 100 |
@@ -103,23 +164,24 @@ Phase 1 + Phase 2 are live (`src/features/learning/voice.ts`):
   reading symbols ("String name equals quote Ada quote")
 
 Phase 3 (contextual assistance escalation) is partially live as the hint ladder —
-conceptual hint → worked example with different values → explanation. Animated
-execution, topic videos and "similar exercise" generation are roadmap items.
+conceptual hint → worked example with different values → partial fix → explanation.
+Animated execution, topic videos and "similar exercise" generation are roadmap items.
 
 ## Architecture
 
 ```
 src/features/learning/
-├── types.ts          exercise/lesson/state schema (12 formats × 5 levels)
+├── types.ts          exercise/lesson/state schema (19 formats × 5 levels)
 ├── grading.ts        pure deterministic grading for every format
 ├── mastery.ts        MasteryEngine — adaptive difficulty + anti-farm
 ├── rewards.ts        RewardEngine — XP, achievements, streaks, daily goals
 ├── review.ts         ReviewEngine — Mistake Notebook + spaced revision (1-3-7-14d)
+├── sessions.ts       Training sessions — 12 seeded session builders
 ├── voice.ts          Voice Tutor (browser speech synthesis)
 ├── store.ts          local-first persistence (localStorage, summarized cloud sync)
 ├── curriculum.ts     static content loader (fetch + cache)
 ├── useCodeLook.ts    actions: grade, revise, place, award — one store write each
-├── CodeLookPage.tsx  hub: Learn / Practice / Explore + achievements
+├── CodeLookPage.tsx  hub: Learn / Practice / Explore + session picker + player
 ├── codelook.css      Forest Green & Stone design system
 └── ui/               LessonPlayer, ExerciseCard, VoiceTutorBar, PlacementTest
 
@@ -153,18 +215,23 @@ node tests/ssr-smoke.cjs                     # renders every view + exercise for
 ```
 
 `tests/codelook.cjs` is the content quality gate: it schema-validates every
-exercise, runs every `code` reference solution against its test cases in the real
-teaching engine, cross-checks `predict`/`recursion` answers with the engine, and
-unit-tests grading, mastery, rewards and review. 1,646 assertions currently pass.
+exercise, runs every `code` and `fix` reference solution against its test cases
+in the real teaching engine (for `fix`, it also asserts the **broken** version
+fails each case first), cross-checks `predict`/`recursion` answers with the
+engine, validates the `meta` block, detects duplicate IDs, checks the
+array/memory-lab simulators against hand-written golden states, and unit-tests
+grading, mastery, rewards and review. **3,486 assertions currently pass, with 0
+engine warnings.**
 
 Each exercise has its own URL (`/code/learn/:lang/:topicId`) and topic sets can
 grow without new source files — the lesson engine scales to thousands of exercises.
 
 ## Curriculum targets
 
-The initial validated set is **106 exercises + 40 placement questions** across four
-languages, spanning all six stages and all twelve formats. Content targets (design
-decisions, not scientific requirements — quality beats quantity):
+The validated set now stands at **246 exercises + 48 placement questions** across
+four languages (40 topics), spanning all six stages and all nineteen formats —
+about 2.3× the Phase 1 seed. Content targets (design decisions, not scientific
+requirements — quality beats quantity):
 
 | Language | Learning topics | Worked examples | Interactive exercises |
 | -------- | --------------- | --------------- | --------------------- |
@@ -188,6 +255,7 @@ computational complexity through practical lessons.
 | 3. Adaptive learning | ✅ | Mastery tracking, difficulty adjustment, revision, hint ladder |
 | 4. Gamification | ✅ | XP, achievements, streaks, daily goals |
 | 5. Voice tutor | ✅ | TTS narration + intelligent code explanations (en/hi/Hinglish) |
-| 6. Content expansion | 🔜 | Worked-example library, projects, per-language topic depth |
-| 7. Advanced assistance | 🔜 | Animated execution, video explanations, similar-exercise generation |
-| 8. Extras | 🔜 | Weekly quests, editor themes, certificates, Interview Arena, Language Translator, Skill Map |
+| 6. Content expansion | ✅ step 1 | 16 new topics (40 total), 19 formats, 12 training sessions, `meta` — see [EXPANSION_REPORT.md](EXPANSION_REPORT.md) |
+| 7. Content expansion (cont.) | 🔜 | Worked-example library, milestone projects, per-language topic depth toward 600+ |
+| 8. Advanced assistance | 🔜 | Animated execution, video explanations, similar-exercise generation |
+| 9. Extras | 🔜 | Weekly quests, editor themes, certificates, Interview Arena, Language Translator, Skill Map |

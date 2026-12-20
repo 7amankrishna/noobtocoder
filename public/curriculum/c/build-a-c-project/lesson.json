@@ -22,5 +22,17 @@
    "Test edges first: empty, one, zero, negative, huge.",
    "Read every compiler warning as a clue."
   ]
+ },
+ "meta": {
+  "prereqs": [
+   "dynamic-memory"
+  ],
+  "objectives": [
+   "Plan input, output and data before coding.",
+   "Test edges first: empty, one, zero, negative, huge.",
+   "Read every compiler warning as a clue."
+  ],
+  "concepts": [],
+  "version": 1
  }
 }

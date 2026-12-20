@@ -1,0 +1,38 @@
+{
+ "id": "dynamic-memory",
+ "language": "c",
+ "title": "Dynamic memory",
+ "stage": "advanced",
+ "lesson": {
+  "title": "Memory you choose the size of",
+  "summary": "malloc hands out heap blocks at runtime; free gives them back — and every rule about the pair matters.",
+  "paragraphs": [
+   "Arrays on the stack need their size at compile time. malloc(n * sizeof(int)) asks the heap for exactly n integers while the program runs and returns the block's address — or NULL when the request fails. Always check for NULL before using the pointer.",
+   "Every block you allocate should be freed exactly once, before the last pointer to it goes out of scope. After free(p) the block returns to the heap but p still holds the old address: a dangling pointer. Using it is undefined behaviour; freeing twice corrupts the allocator.",
+   "A leak is memory nobody will ever free — the program keeps the block but loses the pointer. Long-running programs leak until they crawl. The discipline is simple to state and hard to keep: allocate, check, use, free — and never use after freeing."
+  ],
+  "narration": "Malloc reserves a block on the heap and gives us its address. We store seven through the pointer. Copying the pointer makes a second name for the same block. Freeing returns the block, but the copies still hold the old address — using them now reads memory that belongs to someone else.",
+  "example": {
+   "code": "#include <stdio.h>\n#include <stdlib.h>\nint main(void) {\n    int *p = (int *)malloc(sizeof(int));\n    if (p == NULL) return 1;\n    *p = 7;\n    printf(\"%d\\n\", *p);\n    free(p);\n    return 0;\n}",
+   "output": "7",
+   "narration": "Malloc asks the heap for one integer and returns its address. We check the pointer is not null, write seven through it, read it back for printing, then free the block so the heap can reuse it."
+  },
+  "takeaways": [
+   "malloc returns an address — check it against NULL.",
+   "free exactly once, before the pointer is lost.",
+   "After free, every pointer to the block is dangling."
+  ]
+ },
+ "meta": {
+  "prereqs": [
+   "memory-and-structs"
+  ],
+  "objectives": [
+   "malloc returns an address — check it against NULL.",
+   "free exactly once, before the pointer is lost.",
+   "After free, every pointer to the block is dangling."
+  ],
+  "concepts": [],
+  "version": 1
+ }
+}

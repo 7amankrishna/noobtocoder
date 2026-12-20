@@ -1,0 +1,141 @@
+{
+ "id": "files-and-exceptions",
+ "exercises": [
+  {
+   "id": "python.files-and-exceptions.quiz-1",
+   "format": "quiz",
+   "level": 2,
+   "prompt": "Which line opens a text file for reading?",
+   "hint": "One builtin does the opening; the mode defaults to reading.",
+   "explanation": "open() returns a file object; \"r\" (read) is the default mode.",
+   "options": [
+    "f = open(\"data.txt\")",
+    "f = read(\"data.txt\")",
+    "f = file.load(\"data.txt\")",
+    "f = get(\"data.txt\")"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "python.files-and-exceptions.truefalse-2",
+   "format": "truefalse",
+   "level": 2,
+   "prompt": "Judge the claim.",
+   "hint": "Run the program in your head — which print statement actually fires?",
+   "explanation": "The exception raised inside try is caught by the matching except, so \"safe\" prints and the program continues.",
+   "code": "try:\n    print(10 / 0)\nexcept ZeroDivisionError:\n    print(\"safe\")",
+   "answer": true
+  },
+  {
+   "id": "python.files-and-exceptions.predict-3",
+   "format": "predict",
+   "level": 3,
+   "prompt": "What does this program print?",
+   "hint": "The division raises; the except block assigns.",
+   "explanation": "5 / 0 raises ZeroDivisionError, the handler sets x to -1, and that is printed.",
+   "answer": "-1",
+   "code": "try:\n    x = 5 / 0\nexcept ZeroDivisionError:\n    x = -1\nprint(x)"
+  },
+  {
+   "id": "python.files-and-exceptions.fill-4",
+   "format": "fill",
+   "level": 3,
+   "prompt": "Complete the file read so text receives the file's contents.",
+   "hint": "The file object offers methods named after what you want to do.",
+   "explanation": "read() returns the whole file as one string; write() would need a different open mode.",
+   "code": "with open(\"notes.txt\") as f:\n    text = f.{{0}}()",
+   "blanks": [
+    {
+     "choices": [
+      "read",
+      "write",
+      "load"
+     ],
+     "answer": "read"
+    }
+   ]
+  },
+  {
+   "id": "python.files-and-exceptions.debug-5",
+   "format": "debug",
+   "level": 4,
+   "prompt": "This handler never fires when the file is missing. Find the bug.",
+   "hint": "Name the exception a missing file actually raises.",
+   "explanation": "Handlers match by exception type: only FileNotFoundError (or OSError) matches a missing file.",
+   "code": "try:\n    f = open(\"notes.txt\")\n    print(f.read())\nexcept ValueError:\n    print(\"missing\")",
+   "bugLine": 4,
+   "lineChoices": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "reasons": [
+    "Line 4 catches ValueError, but a missing file raises FileNotFoundError",
+    "Line 2 should use read() instead of open()",
+    "Line 3 prints the wrong variable",
+    "Line 1 must be inside the except block"
+   ],
+   "reasonAnswer": 0,
+   "fix": "except FileNotFoundError:"
+  },
+  {
+   "id": "python.files-and-exceptions.step-6",
+   "format": "step",
+   "level": 3,
+   "prompt": "The division below raises. Where does execution go next?",
+   "hint": "Python searches for a handler that matches the raised exception.",
+   "explanation": "A matching except block catches the exception, assigns result, and execution continues after the try statement.",
+   "code": "try:\n    result = 10 / 0\nexcept ZeroDivisionError:\n    result = \"undefined\"\nprint(result)",
+   "state": "ZeroDivisionError has just been raised inside the try block",
+   "options": [
+    "The except ZeroDivisionError block runs and result becomes \"undefined\"",
+    "The program crashes immediately",
+    "The try block restarts from the top",
+    "print runs with result unchanged"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "python.files-and-exceptions.code-7",
+   "format": "code",
+   "level": 3,
+   "prompt": "Read a number and print its reciprocal — or \"undefined\" when the number is 0.",
+   "hint": "Guard the risky division with a condition before performing it.",
+   "explanation": "The guard sends zero down the safe branch; every other input gets 1 / n.",
+   "hint2": "Worked example with different values: input 2 prints 0.5.",
+   "cases": [
+    {
+     "input": "4",
+     "output": "0.25"
+    },
+    {
+     "input": "0",
+     "output": "undefined"
+    }
+   ],
+   "stdin": true,
+   "solution": "n = int(input())\nif n == 0:\n    print(\"undefined\")\nelse:\n    print(1 / n)"
+  },
+  {
+   "id": "python.files-and-exceptions.multiselect-8",
+   "format": "multiselect",
+   "level": 3,
+   "prompt": "Which of these can raise an exception at runtime?",
+   "hint": "One of the four is ordinary work that never fails this way.",
+   "explanation": "int(\"abc\") raises ValueError, a missing file raises FileNotFoundError and 10 / 0 raises ZeroDivisionError. print never raises here.",
+   "hint3": "Think about conversions, missing resources and division by zero.",
+   "options": [
+    "int(\"abc\")",
+    "open(\"missing.txt\")",
+    "print(\"hi\")",
+    "10 / 0"
+   ],
+   "answers": [
+    0,
+    1,
+    3
+   ]
+  }
+ ]
+}

@@ -1,0 +1,151 @@
+{
+ "id": "strings-and-cin",
+ "exercises": [
+  {
+   "id": "cpp.strings-and-cin.quiz-1",
+   "format": "quiz",
+   "level": 1,
+   "prompt": "What does cin >> s read when the line is \"Ada Lovelace\"?",
+   "hint": "The extraction operator stops at whitespace.",
+   "explanation": "cin >> reads one token and leaves the rest of the line for the next read — only \"Ada\" is stored.",
+   "options": [
+    "\"Ada\"",
+    "\"Ada Lovelace\"",
+    "\" — nothing, because of the space",
+    "\"Lovelace\""
+   ],
+   "answer": 0
+  },
+  {
+   "id": "cpp.strings-and-cin.truefalse-2",
+   "format": "truefalse",
+   "level": 2,
+   "prompt": "Judge the claim: with input \"Ada Lovelace\", cin >> first stops after \"Ada\" and leaves \" Lovelace\" in the buffer for the next read.",
+   "hint": "Extraction continues from where the previous one stopped.",
+   "explanation": "The first extraction consumes \"Ada\" and the space stays put; the second reads \"Lovelace\" — the claim is correct.",
+   "code": "string first, last;\ncin >> first;\ncin >> last;",
+   "answer": true
+  },
+  {
+   "id": "cpp.strings-and-cin.predict-3",
+   "format": "predict",
+   "level": 2,
+   "prompt": "What does this program print?",
+   "hint": "substr takes characters from position 0 up to (but not including) 4.",
+   "explanation": "Positions 0 through 3 are C, o, d, e — four characters starting at zero.",
+   "hint2": "Worked example with different values: s.substr(1, 3) of \"abcdef\" is \"bcd\".",
+   "answer": "Code",
+   "code": "#include <iostream>\n#include <string>\nusing namespace std;\nint main() {\n    string s = \"CodeLook\";\n    cout << s.substr(0, 4) << endl;\n    return 0;\n}"
+  },
+  {
+   "id": "cpp.strings-and-cin.predict-4",
+   "format": "predict",
+   "level": 2,
+   "prompt": "What does this program print?",
+   "hint": "+ builds a new string from the pieces.",
+   "explanation": "Concatenation joins \"for\" and \"test\" into one new string, printed as fortest.",
+   "answer": "fortest",
+   "code": "#include <iostream>\n#include <string>\nusing namespace std;\nint main() {\n    string a = \"for\";\n    string b = a + \"test\";\n    cout << b << endl;\n    return 0;\n}"
+  },
+  {
+   "id": "cpp.strings-and-cin.fill-5",
+   "format": "fill",
+   "level": 2,
+   "prompt": "Complete the read so the whole line (spaces included) lands in s.",
+   "hint": "cin >> would stop at the first space.",
+   "explanation": "getline(cin, s) reads until the newline; cin >> s would only read one word.",
+   "code": "string s;\n{{0}}(cin, s);",
+   "blanks": [
+    {
+     "choices": [
+      "getline",
+      "cin",
+      "read"
+     ],
+     "answer": "getline"
+    }
+   ]
+  },
+  {
+   "id": "cpp.strings-and-cin.step-6",
+   "format": "step",
+   "level": 3,
+   "prompt": "The input line is \"5 9\". The first read just finished. What happens next?",
+   "hint": "Extraction continues from where the previous read stopped.",
+   "explanation": "Each >> resumes from the current buffer position: m gets 9, and 5 + 9 prints 14.",
+   "code": "int n, m;\ncin >> n;\ncin >> m;\ncout << n + m;",
+   "state": "cin >> n has read 5; the cursor sits after the space",
+   "options": [
+    "cin >> m reads 9 and the program prints 14",
+    "cin >> m reads \"5 9\" again",
+    "An error: the line is already consumed",
+    "cout runs before m is read"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "cpp.strings-and-cin.match-7",
+   "format": "match",
+   "level": 2,
+   "prompt": "Match each reader to its behaviour.",
+   "hint": "One is a word reader, one is a line reader, one slices.",
+   "explanation": ">> reads a token, getline reads a line, substr copies a piece of an existing string.",
+   "pairs": [
+    {
+     "left": "cin >> s",
+     "right": "Stops at the first whitespace"
+    },
+    {
+     "left": "getline(cin, s)",
+     "right": "Reads the whole line including spaces"
+    },
+    {
+     "left": "s.substr(0, 2)",
+     "right": "Takes the first two characters as a new string"
+    }
+   ]
+  },
+  {
+   "id": "cpp.strings-and-cin.code-8",
+   "format": "code",
+   "level": 3,
+   "prompt": "Read a number n and print a line of exactly n stars.",
+   "hint": "A loop from 0 to n - 1 prints one star per pass.",
+   "explanation": "The loop body runs n times, each time writing one star, and endl finishes the line.",
+   "hint2": "Worked example with different values: n = 0 prints an empty line.",
+   "cases": [
+    {
+     "input": "3",
+     "output": "***"
+    },
+    {
+     "input": "0",
+     "output": ""
+    }
+   ],
+   "stdin": true,
+   "solution": "#include <iostream>\nusing namespace std;\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++)\n        cout << \"*\";\n    cout << endl;\n    return 0;\n}",
+   "starter": "#include <iostream>\nusing namespace std;\nint main() {\n    int n;\n    cin >> n;\n    // print exactly n stars on one line\n    return 0;\n}"
+  },
+  {
+   "id": "cpp.strings-and-cin.multiselect-9",
+   "format": "multiselect",
+   "level": 2,
+   "prompt": "Which statements about reading text are true?",
+   "hint": "One of the four describes getline's job, not cin >>'s.",
+   "explanation": ">> reads one token and leaves the newline; getline consumes through the newline. Reading a whole line is getline's job.",
+   "hint3": "Think about where each read stops, and what it leaves behind.",
+   "options": [
+    "cin >> s stops at the first space",
+    "getline(cin, s) reads up to the newline",
+    "cin >> s leaves the newline in the buffer",
+    "cin >> s reads an entire line of words"
+   ],
+   "answers": [
+    0,
+    1,
+    2
+   ]
+  }
+ ]
+}

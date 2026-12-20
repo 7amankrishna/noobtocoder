@@ -1,0 +1,178 @@
+{
+ "id": "boolean-expressions",
+ "exercises": [
+  {
+   "id": "cpp.boolean-expressions.quiz-1",
+   "format": "quiz",
+   "level": 2,
+   "prompt": "In `a || b && c`, which part is evaluated first?",
+   "hint": "Precedence decides grouping, just like arithmetic.",
+   "explanation": "&& has higher precedence, so the expression means a || (b && c).",
+   "options": [
+    "b && c, because && binds tighter than ||",
+    "a || b, because || reads first",
+    "Both run in parallel",
+    "It is undefined"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "cpp.boolean-expressions.predict-2",
+   "format": "predict",
+   "level": 2,
+   "prompt": "What does this program print?",
+   "hint": "The ternary picks the first value when the condition is true.",
+   "explanation": "-3 is not >= 0, so the condition is false and the second value, neg, is printed.",
+   "answer": "neg",
+   "code": "#include <iostream>\nusing namespace std;\nint main() {\n    int n = -3;\n    cout << (n >= 0 ? \"nonneg\" : \"neg\") << endl;\n    return 0;\n}"
+  },
+  {
+   "id": "cpp.boolean-expressions.truefalse-3",
+   "format": "truefalse",
+   "level": 2,
+   "prompt": "Judge the claim: this expression yields 0 and never divides by zero.",
+   "hint": "What does && do once the left side is false?",
+   "explanation": "a is false, && short-circuits, the division never executes, and r is 0 — the claim is correct.",
+   "code": "int a = 0;\nint r = a && (5 / a > 0);",
+   "answer": true
+  },
+  {
+   "id": "cpp.boolean-expressions.step-4",
+   "format": "step",
+   "level": 3,
+   "prompt": "The condition below is about to run with x = 0. What happens next?",
+   "hint": "This is exactly what short-circuiting protects you from.",
+   "explanation": "Once the left side is false, && stops: the right side, including the division, is never evaluated.",
+   "code": "int x = 0;\nint y = 4;\nif (x > 0 && y / x > 0) {\n    cout << \"safe\";\n}",
+   "state": "x > 0 has just evaluated to false",
+   "options": [
+    "y / x is skipped entirely — no division happens",
+    "y / x runs and the program crashes",
+    "Both sides always run in C++",
+    "The body runs because y is positive"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "cpp.boolean-expressions.debug-5",
+   "format": "debug",
+   "level": 3,
+   "prompt": "This always prints \"big\" no matter what the user types. Find the bug.",
+   "hint": "Look closely at the operator inside the if.",
+   "explanation": "= assigns and the value 5 converts to true; == compares. One character changes a question into an action.",
+   "hint2": "Worked example with different values: with input 9 the condition still \"passes\" — because it is not a condition at all.",
+   "code": "#include <iostream>\nusing namespace std;\nint main() {\n    int n;\n    cin >> n;\n    if (n = 5) {\n        cout << \"big\" << endl;\n    } else {\n        cout << \"small\" << endl;\n    }\n    return 0;\n}",
+   "bugLine": 6,
+   "lineChoices": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "reasons": [
+    "Line 6 assigns 5 to n instead of comparing — assignment yields 5, which is always true",
+    "Line 4 should use cin.get instead of cin",
+    "Line 7 is unreachable and should be removed",
+    "Line 9 returns before printing"
+   ],
+   "reasonAnswer": 0,
+   "fix": "if (n == 5)"
+  },
+  {
+   "id": "cpp.boolean-expressions.fill-6",
+   "format": "fill",
+   "level": 2,
+   "prompt": "Complete the ternary so negative numbers print \"neg\".",
+   "hint": "Both branches of ?: must be values of the same kind.",
+   "explanation": "The false branch must be a string literal — quotes included — so both sides are text.",
+   "code": "int n;\ncin >> n;\ncout << (n > 0 ? \"pos\" : {{0}}) << endl;",
+   "blanks": [
+    {
+     "choices": [
+      "\"neg\"",
+      "neg",
+      "0"
+     ],
+     "answer": "\"neg\""
+    }
+   ]
+  },
+  {
+   "id": "cpp.boolean-expressions.code-7",
+   "format": "code",
+   "level": 3,
+   "prompt": "Read a number and clamp it into the range 0..100: print 0 if it is below, 100 if it is above, otherwise the number itself.",
+   "hint": "Three outcomes need two conditions plus a final else.",
+   "explanation": "The branch order handles below range, above range, then the values already inside.",
+   "hint2": "Worked example with different values: input 101 prints 100.",
+   "cases": [
+    {
+     "input": "150",
+     "output": "100"
+    },
+    {
+     "input": "-5",
+     "output": "0"
+    },
+    {
+     "input": "50",
+     "output": "50"
+    }
+   ],
+   "stdin": true,
+   "solution": "#include <iostream>\nusing namespace std;\nint main() {\n    int n;\n    cin >> n;\n    if (n < 0)\n        cout << 0 << endl;\n    else if (n > 100)\n        cout << 100 << endl;\n    else\n        cout << n << endl;\n    return 0;\n}",
+   "starter": "#include <iostream>\nusing namespace std;\nint main() {\n    int n;\n    cin >> n;\n    // clamp n into 0..100 and print the result\n    return 0;\n}"
+  },
+  {
+   "id": "cpp.boolean-expressions.multiselect-8",
+   "format": "multiselect",
+   "level": 2,
+   "prompt": "Which of these are comparison (relational) operators?",
+   "hint": "One of the four performs an action rather than asking a question.",
+   "explanation": "==, <= and != compare. = assigns — inside an if it is a famous bug.",
+   "hint3": "Comparison operators yield true or false; one of these yields the assigned value.",
+   "options": [
+    "==",
+    "<=",
+    "!=",
+    "="
+   ],
+   "answers": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "id": "cpp.boolean-expressions.fix-9",
+   "format": "fix",
+   "level": 4,
+   "prompt": "This clamp prints 150 for input 150 instead of capping at 100. Repair it.",
+   "hint": "There are three outcomes — the broken version only has two branches.",
+   "explanation": "Without the middle branch, values above 100 fall through and print unchanged — the missing else if is the repair.",
+   "hint2": "Worked example with different values: input 101 must print 100, not 101.",
+   "cases": [
+    {
+     "input": "150",
+     "output": "100"
+    },
+    {
+     "input": "-5",
+     "output": "0"
+    },
+    {
+     "input": "50",
+     "output": "50"
+    }
+   ],
+   "stdin": true,
+   "solution": "#include <iostream>\nusing namespace std;\nint main() {\n    int n;\n    cin >> n;\n    if (n < 0)\n        cout << 0 << endl;\n    else if (n > 100)\n        cout << 100 << endl;\n    else\n        cout << n << endl;\n    return 0;\n}",
+   "broken": "#include <iostream>\nusing namespace std;\nint main() {\n    int n;\n    cin >> n;\n    if (n < 0)\n        cout << 0 << endl;\n    else\n        cout << n << endl;\n    return 0;\n}"
+  }
+ ]
+}

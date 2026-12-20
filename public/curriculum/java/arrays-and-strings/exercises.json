@@ -89,6 +89,36 @@
    ],
    "stdin": true,
    "solution": "import java.util.Scanner;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        int n = in.nextInt();\n        int best = 0;\n        for (int i = 0; i < n; i++) {\n            int v = in.nextInt();\n            if (i == 0 || v > best)\n                best = v;\n        }\n        System.out.println(best);\n    }\n}"
+  },
+  {
+   "id": "java.arrays-and-strings.arraylab-5",
+   "format": "arraylab",
+   "level": 3,
+   "prompt": "Work the array: set index 1 to 5, remove index 0, then insert 9 at index 0.",
+   "hint": "The remove shifts every later element one position left.",
+   "explanation": "Update gives 7,5,1; removing index 0 leaves 5,1; inserting 9 at the front gives 9,5,1.",
+   "hint2": "Worked example with different values: after the update the array is 7, 5, 1.",
+   "start": [
+    "7",
+    "3",
+    "1"
+   ],
+   "ops": [
+    {
+     "op": "update",
+     "index": 1,
+     "value": "5"
+    },
+    {
+     "op": "remove",
+     "index": 0
+    },
+    {
+     "op": "insert",
+     "index": 0,
+     "value": "9"
+    }
+   ]
   }
  ]
 }

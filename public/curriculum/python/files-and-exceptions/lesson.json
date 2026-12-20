@@ -1,0 +1,38 @@
+{
+ "id": "files-and-exceptions",
+ "language": "python",
+ "title": "Files and exceptions",
+ "stage": "core",
+ "lesson": {
+  "title": "When things go wrong (and they will)",
+  "summary": "Files end with errors eventually — open them safely, expect failure and handle it where you can actually respond.",
+  "paragraphs": [
+   "open(\"data.txt\") returns a file object; the with statement guarantees it is closed even if something breaks halfway through. Reading gives you the whole text as one string — split() turns it into lines when you need them.",
+   "Exceptions are how Python reports trouble: FileNotFoundError when a file is missing, ZeroDivisionError when dividing by zero, ValueError when int(\"abc\") cannot convert. A try/except block guards the risky lines and gives you a place to respond instead of crashing.",
+   "Catch the exception you actually expect — a broad except hides real bugs. Handle it where the program can react meaningfully (retry, use a default, report to the user), not wherever happens to be convenient."
+  ],
+  "narration": "We guard the division with a try block. When the divisor is zero Python raises ZeroDivisionError, execution jumps to the except block, and x becomes minus one instead of crashing. The program continues and prints minus one. This is the shape of dependable code: risky action, named failure, calm response.",
+  "example": {
+   "code": "try:\n    x = 10 / 0\nexcept ZeroDivisionError:\n    x = -1\nprint(x)",
+   "output": "-1",
+   "narration": "The division by zero raises an error. Because it happens inside the try block, Python looks for a matching except clause. ZeroDivisionError matches, so x is set to minus one and the program keeps running. Without the guard, the program would have stopped right there."
+  },
+  "takeaways": [
+   "with open(...) closes the file for you, even on errors.",
+   "try/except turns a crash into a named, handleable event.",
+   "Catch the specific exception you expect."
+  ]
+ },
+ "meta": {
+  "prereqs": [
+   "lists-and-dicts"
+  ],
+  "objectives": [
+   "with open(...) closes the file for you, even on errors.",
+   "try/except turns a crash into a named, handleable event.",
+   "Catch the specific exception you expect."
+  ],
+  "concepts": [],
+  "version": 1
+ }
+}

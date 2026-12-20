@@ -36,7 +36,7 @@ export const LEVEL_BLURBS: Record<DifficultyLevel, string> = {
   5: 'Debug, optimize and solve independently'
 }
 
-/** The twelve interactive exercise formats. */
+/** The nineteen interactive exercise formats. */
 export type ExerciseFormat =
   | 'quiz' // concept quizzes
   | 'predict' // predict the output
@@ -50,6 +50,13 @@ export type ExerciseFormat =
   | 'recursion' // trace recursion and function calls
   | 'compare' // compare two solutions
   | 'explain' // explain why a solution works
+  | 'multiselect' // pick every correct option
+  | 'truefalse' // judge a statement
+  | 'step' // predict the next execution step
+  | 'complexity' // time and space complexity
+  | 'fix' // repair a broken program (graded on test cases)
+  | 'arraylab' // interactive array manipulation
+  | 'memlab' // interactive memory / pointer lab
 
 export const FORMAT_LABELS: Record<ExerciseFormat, string> = {
   quiz: 'Concept quiz',
@@ -63,7 +70,14 @@ export const FORMAT_LABELS: Record<ExerciseFormat, string> = {
   pseudocode: 'Pseudocode → code',
   recursion: 'Trace the calls',
   compare: 'Compare solutions',
-  explain: 'Explain why'
+  explain: 'Explain why',
+  multiselect: 'Select all that apply',
+  truefalse: 'True or false',
+  step: 'Predict the next step',
+  complexity: 'Complexity challenge',
+  fix: 'Fix the broken program',
+  arraylab: 'Array workbench',
+  memlab: 'Memory lab'
 }
 
 /** Short-answer or multiple-choice answer for one graded question. */
@@ -91,6 +105,8 @@ interface BaseExercise {
   hint: string
   /** Tier-2 hint: a worked example with different values. */
   hint2?: string
+  /** Tier-3 hint: a partial solution — enough to unstick, not to copy. */
+  hint3?: string
   /** Shown after the learner answers (the "why"). */
   explanation: string
   /** XP override; otherwise derived from format + level (see rewards.ts). */
@@ -191,6 +207,82 @@ export interface ExplainExercise extends BaseExercise {
   modelAnswer: string
 }
 
+export interface MultiSelectExercise extends BaseExercise {
+  format: 'multiselect'
+  options: string[]
+  /** Indices of EVERY correct option — at least two must be correct. */
+  answers: number[]
+}
+
+export interface TrueFalseExercise extends BaseExercise {
+  format: 'truefalse'
+  /** Optional statement code shown beside the claim. */
+  code?: string
+  language?: Lang
+  answer: boolean
+}
+
+export interface StepExercise extends BaseExercise {
+  format: 'step'
+  code: string
+  language?: Lang
+  /** Short description of what has already executed (the machine state). */
+  state?: string
+  options: string[]
+  answer: number
+}
+
+export interface ComplexityExercise extends BaseExercise {
+  format: 'complexity'
+  code: string
+  language?: Lang
+  /** Which measure the question asks about. Defaults to time. */
+  measure?: 'time' | 'space'
+  options: string[]
+  answer: number
+}
+
+export interface FixExercise extends BaseExercise {
+  format: 'fix'
+  /** The broken program — serves as the editor's starting source. */
+  broken: string
+  cases: TestCase[]
+  /** Reference repair revealed after the learner passes (or gives up). */
+  solution: string
+  stdin?: boolean
+}
+
+/** One mutation the learner must perform in the array workbench. */
+export type ArrayOp =
+  | { op: 'insert'; index: number; value: string }
+  | { op: 'update'; index: number; value: string }
+  | { op: 'remove'; index: number }
+
+export interface ArrayLabExercise extends BaseExercise {
+  format: 'arraylab'
+  language?: Lang
+  /** Stringified starting cells. */
+  start: string[]
+  /** The operation sequence the learner applies (order matters). */
+  ops: ArrayOp[]
+}
+
+/** Structured memory operations simulated by the memlab engine. */
+export type MemOp =
+  | { op: 'stack'; name: string; value: string } // a stack-local variable
+  | { op: 'alloc'; ptr: string; bytes: number } // p = malloc(bytes) / new object
+  | { op: 'store'; ptr: string; value: string } // *p = value / p.x = value
+  | { op: 'copy'; from: string; to: string } // q = p (alias)
+  | { op: 'free'; ptr: string } // free(p)
+
+export interface MemLabExercise extends BaseExercise {
+  format: 'memlab'
+  language?: Lang
+  /** Operations stepped through in the interactive heap visualization. */
+  ops: MemOp[]
+  asks: Ask[]
+}
+
 export type Exercise =
   | QuizExercise
   | PredictExercise
@@ -204,6 +296,13 @@ export type Exercise =
   | RecursionExercise
   | CompareExercise
   | ExplainExercise
+  | MultiSelectExercise
+  | TrueFalseExercise
+  | StepExercise
+  | ComplexityExercise
+  | FixExercise
+  | ArrayLabExercise
+  | MemLabExercise
 
 export interface WorkedExample {
   code: string
@@ -222,12 +321,25 @@ export interface Lesson {
   takeaways?: string[]
 }
 
+/** Structured curriculum metadata shipped with every lesson.json. */
+export interface LessonMeta {
+  /** Topic ids that should be studied first (logical progression). */
+  prereqs: string[]
+  /** Measurable learning objectives for the lesson. */
+  objectives: string[]
+  /** Concept identifiers used for adaptive session selection. */
+  concepts: string[]
+  /** Content schema version — bumped when the authoring format changes. */
+  version: number
+}
+
 export interface TopicContent {
   id: string
   language: Lang
   title: string
   stage: string
   lesson: Lesson
+  meta?: LessonMeta
   exercises: Exercise[]
 }
 

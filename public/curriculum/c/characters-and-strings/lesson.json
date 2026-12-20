@@ -1,0 +1,38 @@
+{
+ "id": "characters-and-strings",
+ "language": "c",
+ "title": "Characters and strings",
+ "stage": "foundation",
+ "lesson": {
+  "title": "Characters are numbers in disguise",
+  "summary": "A char is a small integer, and a C string is an array of them ending with a zero byte.",
+  "paragraphs": [
+   "Every character is stored as a number: 'A' is 65, 'a' is 97. That is why c + 1 is legal and produces the next character, and why comparing chars with < and > sorts them alphabetically. %c prints one character; %d shows the number behind it.",
+   "A C string is an array of characters terminated by '\\0'. strlen counts characters until it meets that zero — the zero itself is not counted. Because the terminator matters, buffers must be sized to hold it: \"hi\" needs three bytes, not two.",
+   "Strings are just arrays, so the same indexing rules apply: s[0] is the first character, and loops walk them one by one. Choosing between %c, %s and %d is really choosing whether you want a character, a string, or the number behind it."
+  ],
+  "narration": "A character is stored as a small number. Printing c as a number shows sixty five, and printing it as a character shows capital A. A C string is an array of characters ending with a zero byte, which is what strlen counts up to. The same array rules — index zero first, loop through each element — apply to text.",
+  "example": {
+   "code": "#include <stdio.h>\n#include <string.h>\nint main(void) {\n    char s[] = \"code\";\n    printf(\"%c%c %d\\n\", s[0], s[1], (int)strlen(s));\n    return 0;\n}",
+   "output": "co 4",
+   "narration": "The array holds four characters plus the zero terminator. Index zero gives c, index one gives o, and strlen counts the four real characters before the zero, printing four."
+  },
+  "takeaways": [
+   "Characters are small integers — %c prints the character, %d the number.",
+   "A C string ends with a zero byte; strlen stops there.",
+   "Indexing a char array works exactly like indexing any array."
+  ]
+ },
+ "meta": {
+  "prereqs": [
+   "variables-and-io"
+  ],
+  "objectives": [
+   "Characters are small integers — %c prints the character, %d the number.",
+   "A C string ends with a zero byte; strlen stops there.",
+   "Indexing a char array works exactly like indexing any array."
+  ],
+  "concepts": [],
+  "version": 1
+ }
+}

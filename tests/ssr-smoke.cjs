@@ -175,7 +175,8 @@ async function main() {
 
     // 2. hub — practice + explore views
     const practice = renderToString(React.createElement(CodeLookPage, { language: 'python', view: 'practice' }))
-    check('hub/practice', practice, ['Daily revision', 'Mistake notebook', 'Mastery assessment'])
+    check('hub/practice', practice, ['Training sessions', 'Daily Practice', 'Daily revision', 'Mistake notebook', 'Mastery assessment'])
+    if ((practice.match(/ck-session-card/g) || []).length !== 12) failures.push('hub/practice: expected 12 training session cards')
     const explore = renderToString(React.createElement(CodeLookPage, { language: 'c', view: 'explore' }))
     check('hub/explore', explore, ['Learning resources', 'Code Lab', 'Program library', 'Challenge library', 'My Work'])
 
@@ -206,15 +207,49 @@ async function main() {
       { ...base, id: 's.r', format: 'recursion', code: 'f()', answer: '2', choices: ['1', '2'] },
       { ...base, id: 's.c', format: 'compare', a: { label: 'A', code: 'x' }, b: { label: 'B', code: 'y' }, options: ['o1', 'o2'], answer: 1 },
       { ...base, id: 's.e', format: 'explain', modelAnswer: 'model answer here' },
-      { ...base, id: 's.code', format: 'code', cases: [{ input: '1', output: '2' }], solution: 'print(2)' }
+      { ...base, id: 's.code', format: 'code', cases: [{ input: '1', output: '2' }], solution: 'print(2)' },
+      { ...base, id: 's.ms', format: 'multiselect', options: ['a', 'b', 'c'], answers: [0, 2] },
+      { ...base, id: 's.tf', format: 'truefalse', answer: true },
+      { ...base, id: 's.st', format: 'step', code: 'x = 1', options: ['go', 'stop'], answer: 0 },
+      { ...base, id: 's.cx', format: 'complexity', code: 'x = 1', options: ['O(1)', 'O(n)'], answer: 1 },
+      { ...base, id: 's.fix', format: 'fix', broken: 'x = 1', cases: [{ input: '', output: '1' }], solution: 'print(1)' },
+      { ...base, id: 's.al', format: 'arraylab', start: ['1', '2'], ops: [{ op: 'insert', index: 0, value: '9' }] },
+      {
+        ...base, id: 's.ml', format: 'memlab',
+        ops: [{ op: 'alloc', ptr: 'p', bytes: 4 }, { op: 'store', ptr: 'p', value: '7' }],
+        asks: [{ question: 'Where does p point?', answer: '0x1000' }]
+      }
     ]
     for (const ex of samples) {
       const html = renderToString(React.createElement(ExerciseCard, {
         exercise: ex, lang: 'python', answer: null, checked: false, result: null, onAnswer: () => {}
       }))
-      if (!html.includes(ex.format === 'code' ? 'ck-editor' : 'ck-exercise')) failures.push(`exercise/${ex.format}: render broken`)
+      const marker = ex.format === 'code' || ex.format === 'fix' ? 'ck-editor' : 'ck-exercise'
+      if (!html.includes(marker)) failures.push(`exercise/${ex.format}: render broken`)
     }
     console.log(`ok exercise formats (${samples.length} rendered)`)
+
+    // 5b. session engine — build real sessions from the on-disk curriculum
+    const sessions = await server.ssrLoadModule('/src/features/learning/sessions.ts')
+    const bank = await sessions.loadSessionBank('python', Date.now())
+    if (!Array.isArray(bank) || bank.length < 40) failures.push(`sessions: bank too small (${bank && bank.length})`)
+    const daily = sessions.buildSession('daily', bank, 'test-seed')
+    if (!daily || daily.items.length !== 8) failures.push('sessions: daily session did not build 8 items')
+    const debug = sessions.buildSession('debug', bank, 'test-seed')
+    if (!debug || !debug.items.every(i => i.exercise.format === 'debug' || i.exercise.format === 'fix')) {
+      failures.push('sessions: debug lab contains non-debugging formats')
+    }
+    const output = sessions.buildSession('output', bank, 'test-seed')
+    if (!output || !output.items.every(i => ['predict', 'trace', 'step', 'recursion'].includes(i.exercise.format))) {
+      failures.push('sessions: output lab contains non-prediction formats')
+    }
+    const kinds = sessions.availableKinds(bank, 'test-seed')
+    if (kinds.size < 6) failures.push(`sessions: only ${kinds.size} kinds available for python`)
+    const repeat = sessions.buildSession('daily', bank, 'test-seed')
+    if (JSON.stringify(daily.items.map(i => i.exercise.id)) !== JSON.stringify(repeat.items.map(i => i.exercise.id))) {
+      failures.push('sessions: same seed must produce a stable set')
+    }
+    if (!failures.some(f => f.startsWith('sessions'))) console.log(`ok session engine (${kinds.size} kinds, bank ${bank.length})`)
 
     // 6. checked states render without crashing
     for (const ex of samples) {

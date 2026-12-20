@@ -1,0 +1,38 @@
+{
+ "id": "classes-and-objects",
+ "language": "python",
+ "title": "Classes and objects",
+ "stage": "advanced",
+ "lesson": {
+  "title": "Blueprints for your own data",
+  "summary": "A class describes what an object knows (attributes) and what it can do (methods); each object gets its own copy of the state.",
+  "paragraphs": [
+   "A class is a blueprint. __init__ runs when an object is created and sets up its attributes; methods receive the object itself as the first argument, conventionally named self. Every call to tick() updates that object's own state — two instances never share attributes.",
+   "Objects live on the heap; the names in your code are references to them. Assigning b2 = b1 copies the reference, not the object — both names then describe the same object, exactly like p and q pointing at one block in C.",
+   "Classes pay off when several pieces of data must stay consistent together. If you find yourself passing the same three variables to five functions, they are asking to become one object."
+  ],
+  "narration": "The class Counter describes one piece of state, n, and one action, tick. Creating an object runs the initialiser and sets n to zero. Each call to tick adds one and returns the new count. Two counters would keep two separate counts, because each object owns its own attributes.",
+  "example": {
+   "code": "class Counter:\n    def __init__(self):\n        self.n = 0\n    def tick(self):\n        self.n += 1\n        return self.n\n\nc = Counter()\nc.tick()\nprint(c.tick())",
+   "output": "2",
+   "narration": "Creating c runs init and sets n to zero. The first tick makes n one. The second tick makes n two and returns it, which is what gets printed. The method always sees the object it was called on through self."
+  },
+  "takeaways": [
+   "__init__ runs once, when the object is created.",
+   "self is the object the method was called on.",
+   "Assigning copies the reference — both names share one object."
+  ]
+ },
+ "meta": {
+  "prereqs": [
+   "efficiency-and-automation"
+  ],
+  "objectives": [
+   "__init__ runs once, when the object is created.",
+   "self is the object the method was called on.",
+   "Assigning copies the reference — both names share one object."
+  ],
+  "concepts": [],
+  "version": 1
+ }
+}

@@ -22,5 +22,17 @@
    "== compares numbers; .equals() compares text.",
    "The enhanced for visits each element directly."
   ]
+ },
+ "meta": {
+  "prereqs": [
+   "scanner-and-formatting"
+  ],
+  "objectives": [
+   "Java conditions must be boolean.",
+   "== compares numbers; .equals() compares text.",
+   "The enhanced for visits each element directly."
+  ],
+  "concepts": [],
+  "version": 1
  }
 }

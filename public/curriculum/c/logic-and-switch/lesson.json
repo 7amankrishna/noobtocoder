@@ -1,0 +1,38 @@
+{
+ "id": "logic-and-switch",
+ "language": "c",
+ "title": "Logic, switch and decisions",
+ "stage": "logical",
+ "lesson": {
+  "title": "Multi-way decisions without endless else",
+  "summary": "Short-circuit operators combine conditions safely; switch turns one value into a clean set of branches.",
+  "paragraphs": [
+   "&& and || short-circuit: the right side is evaluated only when the left side leaves any doubt. That is why a && b / a > 0 is safe when a is zero — the division never happens. Use this to guard risky expressions instead of nesting ifs.",
+   "switch (value) jumps to the matching case. Execution then falls through into the next case unless break stops it — a feature for sharing code, and a bug factory when forgotten. default catches everything unmatched.",
+   "Choose switch when comparing one value against several constants; keep if/else for ranges and complex conditions. Either way, say the rule out loud first — the code is only the last step of a decision you already made in words."
+  ],
+  "narration": "The logical and operator stops as soon as it sees a false on the left, so the dangerous division on the right never runs. Switch statements jump to the case matching the value and then keep going until a break — which is why a missing break prints both labels. Every branch should end with break or return.",
+  "example": {
+   "code": "#include <stdio.h>\nint main(void) {\n    int n = 2;\n    switch (n) {\n        case 1:\n            printf(\"one\\n\");\n            break;\n        case 2:\n            printf(\"two\\n\");\n            break;\n        default:\n            printf(\"many\\n\");\n    }\n    return 0;\n}",
+   "output": "two",
+   "narration": "The value two matches case two, so that body runs and prints two. The break stops execution before the default label could run. If the break were missing, execution would fall through and print both lines."
+  },
+  "takeaways": [
+   "&& and || short-circuit — the right side may never run.",
+   "switch falls through without break.",
+   "Say the decision in words before writing the branch."
+  ]
+ },
+ "meta": {
+  "prereqs": [
+   "operators-and-decisions"
+  ],
+  "objectives": [
+   "&& and || short-circuit — the right side may never run.",
+   "switch falls through without break.",
+   "Say the decision in words before writing the branch."
+  ],
+  "concepts": [],
+  "version": 1
+ }
+}

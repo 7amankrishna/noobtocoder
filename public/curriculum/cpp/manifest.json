@@ -8,7 +8,8 @@
    "title": "Foundation",
    "blurb": "Variables, input, output and basic syntax",
    "topics": [
-    "io-and-types"
+    "io-and-types",
+    "strings-and-cin"
    ]
   },
   {
@@ -16,7 +17,8 @@
    "title": "Logical thinking",
    "blurb": "Conditions, operators and decision-making",
    "topics": [
-    "control-flow"
+    "control-flow",
+    "boolean-expressions"
    ]
   },
   {
@@ -24,7 +26,8 @@
    "title": "Problem solving",
    "blurb": "Loops, patterns, functions and algorithms",
    "topics": [
-    "loops-functions-refs"
+    "loops-functions-refs",
+    "recursion-and-tracing"
    ]
   },
   {
@@ -32,7 +35,8 @@
    "title": "Core programming",
    "blurb": "Data structures, memory and language features",
    "topics": [
-    "classes-and-stl"
+    "classes-and-stl",
+    "vectors-and-arrays"
    ]
   },
   {
@@ -116,6 +120,52 @@
    "exerciseCount": 3,
    "levels": [
     5
+   ]
+  },
+  {
+   "id": "strings-and-cin",
+   "title": "Strings and cin",
+   "stage": "foundation",
+   "minutes": 14,
+   "exerciseCount": 9,
+   "levels": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "id": "boolean-expressions",
+   "title": "Boolean expressions",
+   "stage": "logical",
+   "minutes": 14,
+   "exerciseCount": 9,
+   "levels": [
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "id": "recursion-and-tracing",
+   "title": "Recursion and call tracing",
+   "stage": "solving",
+   "minutes": 16,
+   "exerciseCount": 8,
+   "levels": [
+    3,
+    4
+   ]
+  },
+  {
+   "id": "vectors-and-arrays",
+   "title": "Vectors and arrays",
+   "stage": "core",
+   "minutes": 15,
+   "exerciseCount": 9,
+   "levels": [
+    2,
+    3
    ]
   }
  ]

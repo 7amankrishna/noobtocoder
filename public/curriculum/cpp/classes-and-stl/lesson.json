@@ -22,5 +22,17 @@
    "vector, map and set cover most storage needs.",
    "STL algorithms express intent in one line."
   ]
+ },
+ "meta": {
+  "prereqs": [
+   "recursion-and-tracing"
+  ],
+  "objectives": [
+   "Classes bundle state and behaviour.",
+   "vector, map and set cover most storage needs.",
+   "STL algorithms express intent in one line."
+  ],
+  "concepts": [],
+  "version": 1
  }
 }

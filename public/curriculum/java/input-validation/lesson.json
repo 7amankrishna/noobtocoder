@@ -1,0 +1,38 @@
+{
+ "id": "input-validation",
+ "language": "java",
+ "title": "Input validation",
+ "stage": "logical",
+ "lesson": {
+  "title": "Trust nothing that comes from outside",
+  "summary": "Validate input at the boundary — before it reaches the logic that assumes it is sane.",
+  "paragraphs": [
+   "Everything a user, file or network sends is a claim, not a fact. \"abc\" is not a number, -5 is not an age, 1000 is not a percentage. Parse with a guard: check the shape (does it parse?), then check the range, and only then let the value into your logic.",
+   "Exceptions are part of the contract: Integer.parseInt(\"abc\") throws NumberFormatException. You can guard with try/catch or pre-check with a regex or character scan — either way, handle the failure where the program can still respond to the user.",
+   "Validate at the edge, once. Deep inside the code every value should already be trustworthy; if the same check appears in five places, it belongs in the one place where the data enters."
+  ],
+  "narration": "Parsing happens before any comparison. If the text is not a number, the program says invalid input instead of crashing. Then the range check sends real numbers to the eligible or not branches. Two guards, each at the boundary, keep the inner logic simple.",
+  "example": {
+   "code": "import java.util.Scanner;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        String text = in.nextLine();\n        try {\n            int age = Integer.parseInt(text);\n            System.out.println(age >= 18 ? \"adult\" : \"minor\");\n        } catch (NumberFormatException e) {\n            System.out.println(\"invalid input\");\n        }\n    }\n}",
+   "output": "adult",
+   "narration": "The line is parsed inside a try block. If parsing succeeds, the ternary prints adult or minor based on the range. If the text is not a number, the catch block runs and reports invalid input instead of crashing."
+  },
+  "takeaways": [
+   "Check the shape (parses?) before the range.",
+   "Catch the specific exception you expect.",
+   "Validate once, at the boundary."
+  ]
+ },
+ "meta": {
+  "prereqs": [
+   "conditions-and-loops"
+  ],
+  "objectives": [
+   "Check the shape (parses?) before the range.",
+   "Catch the specific exception you expect.",
+   "Validate once, at the boundary."
+  ],
+  "concepts": [],
+  "version": 1
+ }
+}

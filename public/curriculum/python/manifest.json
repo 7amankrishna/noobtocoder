@@ -8,7 +8,8 @@
    "title": "Foundation",
    "blurb": "Variables, input, output and basic syntax",
    "topics": [
-    "variables-and-output"
+    "variables-and-output",
+    "strings-and-text"
    ]
   },
   {
@@ -24,7 +25,8 @@
    "title": "Problem solving",
    "blurb": "Loops, patterns, functions and algorithms",
    "topics": [
-    "loops-and-functions"
+    "loops-and-functions",
+    "functions-and-comprehensions"
    ]
   },
   {
@@ -32,7 +34,8 @@
    "title": "Core programming",
    "blurb": "Data structures, memory and language features",
    "topics": [
-    "lists-and-dicts"
+    "lists-and-dicts",
+    "files-and-exceptions"
    ]
   },
   {
@@ -40,7 +43,8 @@
    "title": "Advanced programming",
    "blurb": "Complex problems and real-world applications",
    "topics": [
-    "efficiency-and-automation"
+    "efficiency-and-automation",
+    "classes-and-objects"
    ]
   },
   {
@@ -102,7 +106,7 @@
    "title": "Efficiency and real-world problems",
    "stage": "advanced",
    "minutes": 15,
-   "exerciseCount": 6,
+   "exerciseCount": 7,
    "levels": [
     3,
     4
@@ -117,6 +121,53 @@
    "levels": [
     4,
     5
+   ]
+  },
+  {
+   "id": "strings-and-text",
+   "title": "Strings and text",
+   "stage": "foundation",
+   "minutes": 14,
+   "exerciseCount": 9,
+   "levels": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "id": "functions-and-comprehensions",
+   "title": "Functions and comprehensions",
+   "stage": "solving",
+   "minutes": 15,
+   "exerciseCount": 8,
+   "levels": [
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "id": "files-and-exceptions",
+   "title": "Files and exceptions",
+   "stage": "core",
+   "minutes": 15,
+   "exerciseCount": 8,
+   "levels": [
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "id": "classes-and-objects",
+   "title": "Classes and objects",
+   "stage": "advanced",
+   "minutes": 16,
+   "exerciseCount": 8,
+   "levels": [
+    3,
+    4
    ]
   }
  ]

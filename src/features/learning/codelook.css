@@ -2005,3 +2005,204 @@
   color: var(--text-primary);
   background: var(--surface-elevated);
 }
+
+/* ============ New exercise formats: arraylab, memlab, true/false ============ */
+
+.ck-tf {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+
+.ck-array {
+  display: grid;
+  gap: 14px;
+}
+
+.ck-array-cells {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px;
+  background: var(--ck-stone-deep);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  min-height: 64px;
+  align-items: stretch;
+}
+
+.ck-array-cell {
+  display: grid;
+  gap: 2px;
+  min-width: 56px;
+  padding: 8px 10px;
+  border: 2px solid var(--border-subtle);
+  border-radius: 10px;
+  background: var(--surface-elevated, var(--ck-stone));
+  color: var(--ck-ink);
+  font: inherit;
+  cursor: pointer;
+  text-align: center;
+  transition: border-color 0.15s, transform 0.15s;
+}
+
+.ck-array-cell small {
+  font-size: 11px;
+  color: var(--ck-ink-soft);
+}
+
+.ck-array-cell b {
+  font-family: var(--ck-mono, monospace);
+}
+
+.ck-array-cell.is-selected {
+  border-color: var(--ck-fern);
+  transform: translateY(-2px);
+}
+
+.ck-array-cell.is-ok {
+  border-color: var(--ck-good);
+}
+
+.ck-array-cell.is-bad {
+  border-color: var(--ck-bad);
+  background: var(--ck-bad-bg);
+}
+
+.ck-array-empty {
+  color: var(--ck-ink-soft);
+  font-size: 13px;
+  align-self: center;
+}
+
+.ck-array-ops b {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  color: var(--ck-ink-soft);
+}
+
+.ck-array-ops ol {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+}
+
+.ck-array-ops li[data-done] {
+  color: var(--ck-good);
+  font-weight: 600;
+}
+
+.ck-array-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.ck-array-controls .ck-text-answer {
+  max-width: 140px;
+}
+
+.ck-memlab {
+  display: grid;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  background: var(--surface-secondary, var(--ck-stone));
+}
+
+.ck-memlab-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ck-memlab-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+
+.ck-mem-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-family: var(--ck-mono, monospace);
+}
+
+.ck-mem-table th,
+.ck-mem-table td {
+  text-align: left;
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.ck-mem-table th {
+  color: var(--ck-ink-soft);
+  font-weight: 600;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.ck-mem-table tr[data-freed] td {
+  color: var(--ck-bad);
+  text-decoration: line-through;
+}
+
+.ck-mem-table tr[data-freed] td:last-child {
+  text-decoration: none;
+}
+
+.ck-vars code[data-dangling] b {
+  color: var(--ck-bad);
+}
+
+.ck-vars code[data-dangling] {
+  outline: 1px solid var(--ck-bad);
+}
+
+@media (max-width: 520px) {
+  .ck-array-controls .ck-text-answer {
+    max-width: none;
+    width: 100%;
+  }
+  .ck-array-cell {
+    min-width: 46px;
+  }
+}
+
+/* ============ Training sessions picker ============ */
+
+.ck-session-grid {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+}
+
+button.ck-session-card {
+  font: inherit;
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+
+button.ck-session-card span:last-child {
+  color: var(--ck-ink-soft);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+button.ck-session-card:disabled {
+  opacity: 0.65;
+  cursor: progress;
+  transform: none;
+}
+
+button.ck-session-card:not(:disabled):hover {
+  border-color: var(--ck-fern);
+}

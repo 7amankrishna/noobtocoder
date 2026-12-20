@@ -22,5 +22,17 @@
    "Indexing counts from zero; -1 reads from the end.",
    "Pick the structure that matches the question you keep asking."
   ]
+ },
+ "meta": {
+  "prereqs": [
+   "functions-and-comprehensions"
+  ],
+  "objectives": [
+   "Lists store order; dictionaries store lookups.",
+   "Indexing counts from zero; -1 reads from the end.",
+   "Pick the structure that matches the question you keep asking."
+  ],
+  "concepts": [],
+  "version": 1
  }
 }

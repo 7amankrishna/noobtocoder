@@ -22,5 +22,17 @@
    "Never use memory after freeing it.",
    "Structs group related values into one record."
   ]
+ },
+ "meta": {
+  "prereqs": [
+   "arrays-and-pointers"
+  ],
+  "objectives": [
+   "malloc reserves; free returns; exactly one owner frees each block.",
+   "Never use memory after freeing it.",
+   "Structs group related values into one record."
+  ],
+  "concepts": [],
+  "version": 1
  }
 }

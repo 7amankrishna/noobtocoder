@@ -1,0 +1,181 @@
+{
+ "id": "recursion-and-tracing",
+ "exercises": [
+  {
+   "id": "cpp.recursion-and-tracing.recursion-1",
+   "format": "recursion",
+   "level": 3,
+   "prompt": "Follow the calls and predict what this program prints.",
+   "hint": "Draw the call tree from f(4) down to f(0), then unwind.",
+   "explanation": "f(4) = 4 × f(3) = 4 × 3 × f(2) = … = 4 × 3 × 2 × 1 × 1 = 24, with f(0) returning 1.",
+   "hint2": "Worked example with different values: f(3) = 3 × 2 × 1 × 1 = 6.",
+   "code": "int f(int n) {\n    if (n == 0) return 1;\n    return n * f(n - 1);\n}\nint main() {\n    cout << f(4) << endl;\n    return 0;\n}",
+   "answer": "24",
+   "choices": [
+    "4",
+    "12",
+    "24",
+    "120"
+   ]
+  },
+  {
+   "id": "cpp.recursion-and-tracing.predict-2",
+   "format": "predict",
+   "level": 3,
+   "prompt": "What does this program print?",
+   "hint": "sum(4) = 4 + sum(3), and so on down to sum(0).",
+   "explanation": "4 + 3 + 2 + 1 + 0 = 10.",
+   "hint2": "Worked example with different values: sum(1) = 1.",
+   "answer": "10",
+   "code": "#include <iostream>\nusing namespace std;\nint sum(int n) {\n    if (n <= 0) return 0;\n    return n + sum(n - 1);\n}\nint main() {\n    cout << sum(4) << endl;\n    return 0;\n}"
+  },
+  {
+   "id": "cpp.recursion-and-tracing.trace-3",
+   "format": "trace",
+   "level": 3,
+   "prompt": "Trace the frames of f(3) for the factorial below.",
+   "hint": "The deepest frame answers first, then each waiting frame multiplies.",
+   "explanation": "f(0) returns 1 immediately; f(1) returns 1 × 1, f(2) returns 2 × 1, f(3) returns 3 × 2 = 6.",
+   "code": "int f(int n) {\n    if (n == 0) return 1;\n    return n * f(n - 1);\n}\n// f(3) is called",
+   "table": [
+    {
+     "line": 3,
+     "vars": {
+      "frame": "f(3)",
+      "waiting": "n = 3"
+     },
+     "note": "f(3) calls f(2)"
+    },
+    {
+     "line": 3,
+     "vars": {
+      "frame": "f(2)",
+      "waiting": "n = 2"
+     },
+     "note": "f(2) calls f(1)"
+    },
+    {
+     "line": 3,
+     "vars": {
+      "frame": "f(0)",
+      "waiting": "n = 0"
+     },
+     "note": "base case returns 1"
+    },
+    {
+     "line": 3,
+     "vars": {
+      "frame": "unwind",
+      "result": "6"
+     },
+     "note": "1 × 1 × 2 × 3"
+    }
+   ],
+   "asks": [
+    {
+     "question": "Which call hits the base case first?",
+     "answer": "f(0)"
+    },
+    {
+     "question": "What does f(3) finally return?",
+     "answer": "6"
+    }
+   ]
+  },
+  {
+   "id": "cpp.recursion-and-tracing.step-4",
+   "format": "step",
+   "level": 3,
+   "prompt": "f(5) has just been called and n is not yet 0. What happens next?",
+   "hint": "Each call must wait for the answer of the next one.",
+   "explanation": "The recursive line calls f(n - 1), pushing another frame until n reaches 0.",
+   "code": "int f(int n) {\n    if (n == 0) return 1;\n    return n * f(n - 1);\n}",
+   "state": "a new frame for f(5) exists with n = 5",
+   "options": [
+    "A new frame for f(4) is created on top of f(5)",
+    "f(5) returns 5 immediately",
+    "The base case runs and returns 1",
+    "The program ends — recursion has no frames"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "cpp.recursion-and-tracing.arrange-5",
+   "format": "arrange",
+   "level": 3,
+   "prompt": "Arrange the recursive factorial into working order.",
+   "hint": "The guard must be checked before the recursive call.",
+   "explanation": "Opening line, base case, recursive step, closing brace — check before you recurse.",
+   "lines": [
+    "int f(int n) {",
+    "    if (n == 0) return 1;",
+    "    return n * f(n - 1);",
+    "}"
+   ]
+  },
+  {
+   "id": "cpp.recursion-and-tracing.code-6",
+   "format": "code",
+   "level": 3,
+   "prompt": "Read n and print 1 + 2 + … + n using a recursive function.",
+   "hint": "sum(n) = n + sum(n - 1), with sum(0) = 0.",
+   "explanation": "The base case stops the descent at 0; each frame adds its own n on the way back.",
+   "hint2": "Worked example with different values: sum(3) prints 6.",
+   "cases": [
+    {
+     "input": "4",
+     "output": "10"
+    },
+    {
+     "input": "1",
+     "output": "1"
+    }
+   ],
+   "stdin": true,
+   "solution": "#include <iostream>\nusing namespace std;\nint sum(int n) {\n    if (n <= 0) return 0;\n    return n + sum(n - 1);\n}\nint main() {\n    int n;\n    cin >> n;\n    cout << sum(n) << endl;\n    return 0;\n}",
+   "starter": "#include <iostream>\nusing namespace std;\nint sum(int n) {\n    // base case and recursive step\n}\nint main() {\n    int n;\n    cin >> n;\n    cout << sum(n) << endl;\n    return 0;\n}"
+  },
+  {
+   "id": "cpp.recursion-and-tracing.fill-7",
+   "format": "fill",
+   "level": 3,
+   "prompt": "Complete the base case so the recursion stops at zero.",
+   "hint": "The recursive call subtracts 1 each time — where does it land?",
+   "explanation": "n reaches 0, so the guard n == 0 answers directly and the calls start unwinding.",
+   "code": "int f(int n) {\n    if (n == {{0}}) return 1;\n    return n * f(n - 1);\n}",
+   "blanks": [
+    {
+     "choices": [
+      "0",
+      "1",
+      "n"
+     ],
+     "answer": "0"
+    }
+   ]
+  },
+  {
+   "id": "cpp.recursion-and-tracing.compare-8",
+   "format": "compare",
+   "level": 4,
+   "prompt": "Compare the iterative and recursive factorial.",
+   "hint": "Count the multiplications, then count what each version keeps in memory.",
+   "explanation": "Work is the same order; the price of recursion is the pending frames on the stack.",
+   "a": {
+    "label": "Solution A",
+    "code": "int r = 1;\nfor (int i = 2; i <= n; i++)\n    r *= i;\nreturn r;"
+   },
+   "b": {
+    "label": "Solution B",
+    "code": "if (n == 0) return 1;\nreturn n * f(n - 1);"
+   },
+   "options": [
+    "Both do about n multiplications; B additionally keeps n stack frames alive",
+    "A is O(n) and B is O(n²)",
+    "B is faster because it returns earlier",
+    "They use exactly the same memory"
+   ],
+   "answer": 0
+  }
+ ]
+}

@@ -22,5 +22,17 @@
    "Sets and dictionaries replace repeated searches.",
    "Split big problems into read, transform, report."
   ]
+ },
+ "meta": {
+  "prereqs": [
+   "files-and-exceptions"
+  ],
+  "objectives": [
+   "Count the work: nested loops multiply.",
+   "Sets and dictionaries replace repeated searches.",
+   "Split big problems into read, transform, report."
+  ],
+  "concepts": [],
+  "version": 1
  }
 }

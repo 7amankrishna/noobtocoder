@@ -22,5 +22,15 @@
    "printf formats output; scanf reads input into an address.",
    "%d prints whole numbers, %f prints decimals."
   ]
+ },
+ "meta": {
+  "prereqs": [],
+  "objectives": [
+   "Every C variable has a declared type.",
+   "printf formats output; scanf reads input into an address.",
+   "%d prints whole numbers, %f prints decimals."
+  ],
+  "concepts": [],
+  "version": 1
  }
 }

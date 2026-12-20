@@ -15,17 +15,34 @@ import { Source } from './Walkthrough'
 import { ExerciseCard, isReady } from './ExerciseCard'
 import { VoiceTutorBar } from './VoiceTutorBar'
 
+/** One exercise inside a generated practice session, with its home topic. */
+export interface SessionItem {
+  lang: Lang
+  topicId: string
+  exercise: Exercise
+}
+
+/** A generated practice session (Daily Practice, Debugging Lab, …). */
+export interface PracticeSession {
+  id: string
+  title: string
+  blurb: string
+  items: SessionItem[]
+}
+
 export interface LessonPlayerProps {
   lang: Lang
   topicId: string
   onExit: () => void
   onOpenTopic: (topicId: string) => void
   topicIds: string[]
+  /** When present, plays a generated session instead of a topic lesson. */
+  session?: PracticeSession
 }
 
 type Screen = 'loading' | 'intro' | 'exercise' | 'summary' | 'error'
 
-export function LessonPlayer({ lang, topicId, onExit, onOpenTopic, topicIds }: LessonPlayerProps) {
+export function LessonPlayer({ lang, topicId, onExit, onOpenTopic, topicIds, session }: LessonPlayerProps) {
   const state = useCodeLookState()
   const [topic, setTopic] = useState<TopicContent | null>(null)
   const [screen, setScreen] = useState<Screen>('loading')
@@ -55,6 +72,19 @@ export function LessonPlayer({ lang, topicId, onExit, onOpenTopic, topicIds }: L
   useEffect(() => {
     let alive = true
     setScreen('loading')
+    if (session) {
+      // Generated practice session: items arrive fully built.
+      setTopic(null)
+      setOrdered(session.items.map((i) => i.exercise))
+      setResume([])
+      setScreen('intro')
+      setIndex(0)
+      resetExercise()
+      return () => {
+        alive = false
+        abortRef.current?.abort()
+      }
+    }
     loadTopic(lang, topicId)
       .then((t) => {
         if (!alive) return
@@ -79,7 +109,7 @@ export function LessonPlayer({ lang, topicId, onExit, onOpenTopic, topicIds }: L
       abortRef.current?.abort()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lang, topicId])
+  }, [lang, topicId, session])
 
   function resetExercise() {
     setAnswer(null)
@@ -98,9 +128,22 @@ export function LessonPlayer({ lang, topicId, onExit, onOpenTopic, topicIds }: L
     window.setTimeout(() => setToast(''), 2600)
   }
 
+  /** Progressive hint ladder: conceptual → worked example → partial solution. */
+  function maxHints(ex: Exercise): number {
+    return ex.hint3 ? (ex.hint2 ? 3 : 2) : ex.hint2 ? 2 : 1
+  }
+
   function revealHint() {
-    setHints((h) => Math.min(2, h + 1))
+    if (!exercise) return
+    setHints((h) => Math.min(maxHints(exercise), h + 1))
     setFirstTry(false)
+  }
+
+  function nextHintLabel(ex: Exercise, hints: number): string {
+    if (hints === 0) return 'Hint'
+    if (hints >= maxHints(ex)) return 'Hints shown'
+    if (hints === 1) return ex.hint2 ? 'Example' : 'Partial fix'
+    return 'Partial fix'
   }
 
   /* ---------------- checking ---------------- */
@@ -111,7 +154,7 @@ export function LessonPlayer({ lang, topicId, onExit, onOpenTopic, topicIds }: L
       setChecked(true)
       return // self-grade buttons decide the result
     }
-    if (exercise.format === 'code') {
+    if (exercise.format === 'code' || exercise.format === 'fix') {
       await runCodeCases(exercise)
       return
     }
@@ -119,8 +162,9 @@ export function LessonPlayer({ lang, topicId, onExit, onOpenTopic, topicIds }: L
     finish(r)
   }
 
-  async function runCodeCases(ex: Extract<Exercise, { format: 'code' }>) {
-    const source = answer?.kind === 'text' ? answer.text : (ex.starter ?? '')
+  async function runCodeCases(ex: Extract<Exercise, { format: 'code' | 'fix' }>) {
+    const source =
+      answer?.kind === 'text' ? answer.text : ex.format === 'code' ? (ex.starter ?? '') : ex.broken
     if (!source.trim()) {
       showToast('Write your program first')
       return
@@ -172,7 +216,7 @@ export function LessonPlayer({ lang, topicId, onExit, onOpenTopic, topicIds }: L
 
   function finish(r: CheckResult) {
     if (!exercise) return
-    const out = submitAnswer(lang, topicId, exercise, r, {
+    const out = submitAnswer(lang, session?.items[index]?.topicId ?? topicId, exercise, r, {
       firstTryCorrect: r.ok && firstTry && hints === 0,
       hintsUsed: hints,
       attempts,
@@ -194,7 +238,7 @@ export function LessonPlayer({ lang, topicId, onExit, onOpenTopic, topicIds }: L
   function onSelfGrade(ok: boolean) {
     if (!exercise) return
     const r: CheckResult = { ok }
-    const out = submitAnswer(lang, topicId, exercise, r, {
+    const out = submitAnswer(lang, session?.items[index]?.topicId ?? topicId, exercise, r, {
       firstTryCorrect: ok && firstTry && hints === 0,
       hintsUsed: hints,
       attempts,
@@ -272,13 +316,13 @@ export function LessonPlayer({ lang, topicId, onExit, onOpenTopic, topicIds }: L
   }, [])
   const voiceSettings = state.profile.voice
   const narrationText = useMemo(() => {
+    if (session) return session.blurb
     if (!topic) return ''
     const l = topic.lesson
     return [l.summary, ...(l.paragraphs || []), l.example?.narration || ''].filter(Boolean).join(' ')
-  }, [topic])
+  }, [topic, session])
 
-  const progressPct =
-    topic && ordered.length ? Math.round(((index + (checked ? 1 : 0)) / ordered.length) * 100) : 0
+  const progressPct = ordered.length ? Math.round(((index + (checked ? 1 : 0)) / ordered.length) * 100) : 0
 
   return (
     <div className="ck-player">
@@ -320,7 +364,7 @@ export function LessonPlayer({ lang, topicId, onExit, onOpenTopic, topicIds }: L
         </div>
       )}
 
-      {screen === 'intro' && topic && (
+      {screen === 'intro' && (topic || session) && (
         <>
           <VoiceTutorBar
             text={narrationText}
@@ -328,48 +372,73 @@ export function LessonPlayer({ lang, topicId, onExit, onOpenTopic, topicIds }: L
             onSettings={(s) => saveVoice(s)}
             label="Voice tutor"
           />
-          <article className="ck-lesson">
-            <span className="ck-chip ck-chip-outline">
-              {LEVEL_NAMES[mastery.level]} stage · {topic.title}
-            </span>
-            <h1>{topic.lesson.title}</h1>
-            <p className="ck-summary">{topic.lesson.summary}</p>
-            {topic.lesson.paragraphs.map((p, i) => (
-              <p key={i}>{p}</p>
-            ))}
-            {topic.lesson.example && (
-              <div className="ck-example">
-                <Source code={topic.lesson.example.code} lang={lang} />
-                {topic.lesson.example.output !== undefined && (
-                  <div className="ck-example-out">Output → {topic.lesson.example.output}</div>
-                )}
-              </div>
-            )}
-            {topic.lesson.example?.narration && (
-              <div className="ck-hint">
-                <b>What this code means</b>
-                <div>{topic.lesson.example.narration}</div>
-              </div>
-            )}
-            {topic.lesson.takeaways && (
+          {session ? (
+            <article className="ck-lesson">
+              <span className="ck-chip ck-chip-outline">Practice session</span>
+              <h1>{session.title}</h1>
+              <p className="ck-summary">{session.blurb}</p>
               <ul className="ck-takeaways">
-                {topic.lesson.takeaways.map((t, i) => (
-                  <li key={i}>
-                    <Check size={15} style={{ color: 'var(--ck-fern)', flex: 'none', marginTop: 3 }} /> {t}
-                  </li>
-                ))}
+                <li>
+                  <Check size={15} style={{ color: 'var(--ck-fern)', flex: 'none', marginTop: 3 }} />{' '}
+                  {ordered.length} exercises, drawn from your learning history
+                </li>
+                <li>
+                  <Check size={15} style={{ color: 'var(--ck-fern)', flex: 'none', marginTop: 3 }} /> Mistakes feed
+                  your notebook; XP and mastery update as in any lesson
+                </li>
               </ul>
-            )}
-          </article>
+            </article>
+          ) : (
+            topic && (
+              <article className="ck-lesson">
+                <span className="ck-chip ck-chip-outline">
+                  {LEVEL_NAMES[mastery.level]} stage · {topic.title}
+                </span>
+                <h1>{topic.lesson.title}</h1>
+                <p className="ck-summary">{topic.lesson.summary}</p>
+                {topic.lesson.paragraphs.map((p, i) => (
+                  <p key={i}>{p}</p>
+                ))}
+                {topic.lesson.example && (
+                  <div className="ck-example">
+                    <Source code={topic.lesson.example.code} lang={lang} />
+                    {topic.lesson.example.output !== undefined && (
+                      <div className="ck-example-out">Output → {topic.lesson.example.output}</div>
+                    )}
+                  </div>
+                )}
+                {topic.lesson.example?.narration && (
+                  <div className="ck-hint">
+                    <b>What this code means</b>
+                    <div>{topic.lesson.example.narration}</div>
+                  </div>
+                )}
+                {topic.lesson.takeaways && (
+                  <ul className="ck-takeaways">
+                    {topic.lesson.takeaways.map((t, i) => (
+                      <li key={i}>
+                        <Check size={15} style={{ color: 'var(--ck-fern)', flex: 'none', marginTop: 3 }} /> {t}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </article>
+            )
+          )}
           <div className="ck-actionbar">
             <button
               type="button"
               className={resume.length ? 'ck-btn ck-btn-ghost' : 'ck-btn ck-btn-primary'}
               onClick={() => setScreen('exercise')}
             >
-              {resume.length ? 'Restart lesson' : `Start ${ordered.length} exercises`} <ChevronRight size={17} />
+              {session
+                ? `Start ${ordered.length} exercises`
+                : resume.length
+                  ? 'Restart lesson'
+                  : `Start ${ordered.length} exercises`}{' '}
+              <ChevronRight size={17} />
             </button>
-            {!!resume.length && (
+            {!session && !!resume.length && (
               <button
                 className="ck-btn ck-btn-primary"
                 onClick={() => {
@@ -390,11 +459,13 @@ export function LessonPlayer({ lang, topicId, onExit, onOpenTopic, topicIds }: L
             text={
               checked
                 ? exercise.explanation
-                : hints > 1
-                  ? exercise.hint2 || exercise.hint
-                  : hints
-                    ? exercise.hint
-                    : exercise.prompt
+                : hints >= 3
+                  ? exercise.hint3 || exercise.hint2 || exercise.hint
+                  : hints === 2
+                    ? exercise.hint2 || exercise.hint3 || exercise.hint
+                    : hints
+                      ? exercise.hint
+                      : exercise.prompt
             }
             settings={voiceSettings}
             onSettings={saveVoice}
@@ -415,10 +486,16 @@ export function LessonPlayer({ lang, topicId, onExit, onOpenTopic, topicIds }: L
                 <b>Hint</b>
                 {exercise.hint}
               </div>
-              {hints > 1 && exercise.hint2 && (
+              {hints > 1 && (exercise.hint2 || exercise.hint3) && (
                 <div className="ck-hint">
-                  <b>Worked example</b>
-                  {exercise.hint2}
+                  <b>{exercise.hint2 ? 'Worked example' : 'Partial solution'}</b>
+                  {exercise.hint2 || exercise.hint3}
+                </div>
+              )}
+              {hints > 2 && exercise.hint2 && exercise.hint3 && (
+                <div className="ck-hint">
+                  <b>Partial solution</b>
+                  {exercise.hint3}
                 </div>
               )}
             </div>
@@ -482,10 +559,9 @@ export function LessonPlayer({ lang, topicId, onExit, onOpenTopic, topicIds }: L
                 type="button"
                 className="ck-btn ck-btn-ghost"
                 onClick={revealHint}
-                disabled={hints >= 2 || (!exercise.hint2 && hints >= 1)}
+                disabled={hints >= maxHints(exercise)}
               >
-                <Lightbulb size={16} />{' '}
-                {hints === 0 ? 'Hint' : hints === 1 && exercise.hint2 ? 'Example' : 'Hint shown'}
+                <Lightbulb size={16} /> {nextHintLabel(exercise, hints)}
               </button>
               <button
                 type="button"
@@ -511,28 +587,37 @@ export function LessonPlayer({ lang, topicId, onExit, onOpenTopic, topicIds }: L
                 onClick={onNext}
                 disabled={exercise.format === 'explain' && !selfGraded}
               >
-                {index + 1 < ordered.length ? 'Continue' : 'Finish lesson'} <ChevronRight size={17} />
+                {index + 1 < ordered.length
+                  ? 'Continue'
+                  : session
+                    ? 'Finish session'
+                    : 'Finish lesson'}{' '}
+                <ChevronRight size={17} />
               </button>
             </div>
           )}
         </>
       )}
 
-      {screen === 'summary' && topic && (
+      {screen === 'summary' && (topic || session) && (
         <div className="ck-summary-card">
-          <span className="ck-chip ck-chip-gold">Lesson complete</span>
+          <span className="ck-chip ck-chip-gold">{session ? 'Session complete' : 'Lesson complete'}</span>
           <h1>Nicely done! 🌿</h1>
           <p style={{ color: 'var(--ck-ink-soft)' }}>
-            {topic.title} · you solved {sessionCorrect} of {ordered.length}
+            {session ? session.title : topic?.title} · you solved {sessionCorrect} of {ordered.length}
           </p>
           <div className="ck-xp-award">
             +{sessionXp} <small>XP this session</small>
           </div>
           <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap', marginTop: 8 }}>
-            <span className="ck-chip">Mastery {Math.round(mastery.mastery)}%</span>
-            <span className="ck-chip ck-chip-fern">
-              Level {mastery.level} · {LEVEL_NAMES[mastery.level]}
-            </span>
+            {topic && !session && (
+              <>
+                <span className="ck-chip">Mastery {Math.round(mastery.mastery)}%</span>
+                <span className="ck-chip ck-chip-fern">
+                  Level {mastery.level} · {LEVEL_NAMES[mastery.level]}
+                </span>
+              </>
+            )}
             <span className="ck-chip">
               <Flame size={12} /> {state.profile.streak}-day streak
             </span>
@@ -544,9 +629,9 @@ export function LessonPlayer({ lang, topicId, onExit, onOpenTopic, topicIds }: L
           )}
           <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap', marginTop: 22 }}>
             <button type="button" className="ck-btn ck-btn-primary" onClick={onExit}>
-              Back to the path
+              {session ? 'Back to practice' : 'Back to the path'}
             </button>
-            {topicIds.indexOf(topicId) >= 0 && topicIds.indexOf(topicId) + 1 < topicIds.length && (
+            {!session && topicIds.indexOf(topicId) >= 0 && topicIds.indexOf(topicId) + 1 < topicIds.length && (
               <button
                 type="button"
                 className="ck-btn ck-btn-gold"

@@ -1,0 +1,38 @@
+{
+ "id": "vectors-and-arrays",
+ "language": "cpp",
+ "title": "Vectors and arrays",
+ "stage": "core",
+ "lesson": {
+  "title": "Containers that grow with the data",
+  "summary": "Arrays have fixed size; vectors manage their own memory and still give O(1) indexing.",
+  "paragraphs": [
+   "A built-in array has a size baked in at compile time: int a[3] will never hold four values. std::vector<int> starts empty, grows with push_back, and keeps elements in order with v[i] indexing that costs about the same as a raw array access.",
+   "v.size() tells you how many elements are inside — use it as the loop bound, not a guessed constant. The classic bug is i <= v.size(), which reads one past the end; loops should run while i < v.size().",
+   "Range-for (for (int x : v)) is the clean way to visit every element when you do not need the index. Choose arrays when the size is a compile-time constant; choose vectors when the data decides the size at runtime."
+  ],
+  "narration": "The vector starts empty, grows as we push values, and answers v of zero and v of one with the stored numbers. Size reports how many are inside. The loop bound uses less than size, never less than or equal — one past the end is out of bounds.",
+  "example": {
+   "code": "#include <iostream>\n#include <vector>\nusing namespace std;\nint main() {\n    vector<int> v;\n    v.push_back(3);\n    v.push_back(9);\n    cout << v[0] + v[1] << \" \" << v.size() << endl;\n    return 0;\n}",
+   "output": "12 2",
+   "narration": "Two push_back calls grow the vector to two elements. Indexing reads them for the sum, and size reports two — both printed on one line."
+  },
+  "takeaways": [
+   "Vectors grow; raw arrays do not.",
+   "Loop while i < v.size() — never <=.",
+   "Range-for visits elements when the index is not needed."
+  ]
+ },
+ "meta": {
+  "prereqs": [
+   "classes-and-stl"
+  ],
+  "objectives": [
+   "Vectors grow; raw arrays do not.",
+   "Loop while i < v.size() — never <=.",
+   "Range-for visits elements when the index is not needed."
+  ],
+  "concepts": [],
+  "version": 1
+ }
+}

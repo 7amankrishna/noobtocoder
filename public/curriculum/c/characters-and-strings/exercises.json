@@ -1,0 +1,162 @@
+{
+ "id": "characters-and-strings",
+ "exercises": [
+  {
+   "id": "c.characters-and-strings.quiz-1",
+   "format": "quiz",
+   "level": 1,
+   "prompt": "How is a C string stored in memory?",
+   "hint": "strlen can find the end without being told the length.",
+   "explanation": "The zero terminator marks the end — strlen counts up to it and printf %s stops at it.",
+   "options": [
+    "An array of characters ending with a zero byte",
+    "A length prefix before the characters",
+    "Each character in its own heap block",
+    "It depends on the compiler version"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "c.characters-and-strings.truefalse-2",
+   "format": "truefalse",
+   "level": 1,
+   "prompt": "Judge the claim.",
+   "hint": "Characters are stored as numbers — look up the ASCII value of h.",
+   "explanation": "h is ASCII 104, so printing the first element as a number gives 104. Characters are small integers.",
+   "code": "char s[] = \"hi\";\nprintf(\"%d\\n\", s[0]);",
+   "answer": true
+  },
+  {
+   "id": "c.characters-and-strings.predict-3",
+   "format": "predict",
+   "level": 2,
+   "prompt": "What does this program print?",
+   "hint": "'A' + 1 is arithmetic on the ASCII value.",
+   "explanation": "'A' is 65, so 65 + 1 prints 66; %c prints the character B.",
+   "answer": "66 B",
+   "code": "#include <stdio.h>\nint main(void) {\n    printf(\"%d %c\\n\", 'A' + 1, 'B');\n    return 0;\n}"
+  },
+  {
+   "id": "c.characters-and-strings.predict-4",
+   "format": "predict",
+   "level": 2,
+   "prompt": "What does this program print?",
+   "hint": "strlen counts characters before the zero terminator.",
+   "explanation": "The string holds four characters — c, o, d, e — before the terminator, so strlen reports 4.",
+   "hint2": "Worked example with different values: strlen(\"hi\") is 2.",
+   "answer": "4",
+   "code": "#include <stdio.h>\n#include <string.h>\nint main(void) {\n    char s[] = \"code\";\n    printf(\"%d\\n\", (int)strlen(s));\n    return 0;\n}"
+  },
+  {
+   "id": "c.characters-and-strings.fill-5",
+   "format": "fill",
+   "level": 2,
+   "prompt": "Complete the include so strlen is declared.",
+   "hint": "The function lives with the string helpers.",
+   "explanation": "strlen is declared in <string.h>; stdio.h alone only covers input/output.",
+   "code": "#include <stdio.h>\n#include <{{0}}>\nint main(void) {\n    char s[] = \"loop\";\n    printf(\"%d\\n\", (int)strlen(s));\n    return 0;\n}",
+   "blanks": [
+    {
+     "choices": [
+      "string.h",
+      "math.h",
+      "time.h"
+     ],
+     "answer": "string.h"
+    }
+   ]
+  },
+  {
+   "id": "c.characters-and-strings.arraylab-6",
+   "format": "arraylab",
+   "level": 2,
+   "prompt": "Treat the characters as an array. Set index 0 to \"C\", insert \"!\" at index 4, then remove index 1.",
+   "hint": "Each operation changes what the later indices point at — follow the order.",
+   "explanation": "Update gives C,o,d,e; inserting ! at the end gives C,o,d,e,!; removing index 1 drops the o — leaving C,d,e,!.",
+   "hint2": "Worked example with different values: after the update the array is C, o, d, e.",
+   "start": [
+    "c",
+    "o",
+    "d",
+    "e"
+   ],
+   "ops": [
+    {
+     "op": "update",
+     "index": 0,
+     "value": "C"
+    },
+    {
+     "op": "insert",
+     "index": 4,
+     "value": "!"
+    },
+    {
+     "op": "remove",
+     "index": 1
+    }
+   ]
+  },
+  {
+   "id": "c.characters-and-strings.code-7",
+   "format": "code",
+   "level": 3,
+   "prompt": "Read an ASCII code as an integer and print the character it stands for.",
+   "hint": "%d reads a number; %c prints it as a character.",
+   "explanation": "The same value is just reinterpreted: %c displays the character whose code was read.",
+   "hint2": "Worked example with different values: input 66 prints B.",
+   "starter": "#include <stdio.h>\nint main(void) {\n    int c;\n    scanf(\"%d\", &c);\n    // print the character whose code was read\n    return 0;\n}",
+   "cases": [
+    {
+     "input": "65",
+     "output": "A"
+    },
+    {
+     "input": "98",
+     "output": "b"
+    }
+   ],
+   "stdin": true,
+   "solution": "#include <stdio.h>\nint main(void) {\n    int c;\n    scanf(\"%d\", &c);\n    printf(\"%c\\n\", c);\n    return 0;\n}"
+  },
+  {
+   "id": "c.characters-and-strings.fix-8",
+   "format": "fix",
+   "level": 3,
+   "prompt": "This program should print the grade as a letter, but it prints a number. Repair it.",
+   "hint": "The value is correct — the format specifier decides how it is displayed.",
+   "explanation": "A char holds a character code; %c renders it as the character, %d as the number behind it.",
+   "hint2": "Worked example: %d shows 65, %c shows A, for the same byte.",
+   "broken": "#include <stdio.h>\nint main(void) {\n    char grade = 'A';\n    printf(\"%d\\n\", grade);\n    return 0;\n}",
+   "cases": [
+    {
+     "input": "",
+     "output": "A"
+    }
+   ],
+   "solution": "#include <stdio.h>\nint main(void) {\n    char grade = 'A';\n    printf(\"%c\\n\", grade);\n    return 0;\n}"
+  },
+  {
+   "id": "c.characters-and-strings.match-9",
+   "format": "match",
+   "level": 2,
+   "prompt": "Match each tool to its job.",
+   "hint": "One counts, one prints a single char, one prints until the terminator.",
+   "explanation": "strlen measures, %c prints one character, %s prints the entire zero-terminated string.",
+   "pairs": [
+    {
+     "left": "strlen(s)",
+     "right": "Counts characters before the zero byte"
+    },
+    {
+     "left": "%c",
+     "right": "Prints one single character"
+    },
+    {
+     "left": "%s",
+     "right": "Prints a whole C string"
+    }
+   ]
+  }
+ ]
+}

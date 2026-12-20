@@ -580,6 +580,526 @@ export function python() {
     placementOf({ format: 'predict', answer: 'True', level: 3, prompt: 'What does this program print?', code: 'seen = set()\nseen.add(3)\nprint(3 in seen)', hint: 'A set remembers what was added.', explanation: '3 was added to the set, so the membership test prints True.' }, 'advanced', 'python.placement.p10')
   ]
 
+
+  /* ================================================================ */
+  /* Phase 2 expansion — four new topics across the learning path     */
+  /* ================================================================ */
+
+  topics.push(
+    topic('python', 'foundation', 'strings-and-text', 'Strings and text', 14, {
+      title: 'Text is data too',
+      summary: 'Strings are sequences of characters — index them, transform them and build new ones without changing the originals.',
+      paragraphs: [
+        'A string is an ordered sequence of characters: "CodeLook" has eight of them, numbered 0 through 7. Indexing reads one character (word[0]), negative indexing counts from the end (word[-1]), and slicing (word[1:4]) takes a piece. len asks how many characters are inside.',
+        'String methods never change the original string — they return a new one. upper() returns an uppercase copy, split() breaks text into a list of pieces, strip() removes spaces at both ends. This is because strings are immutable: once created, their characters cannot be rewritten.',
+        'Building text is therefore a matter of combining: + joins two strings, f-strings embed values ("total: {n}"), and join glues a list into one string. Choose the method that matches the question you are asking about the text.'
+      ],
+      narration:
+        'Strings behave like read-only lists of characters. We can ask for the first character, the last character and the length. Methods such as upper and strip produce new strings instead of modifying the old one, because strings in Python are immutable. When you need different text, you build a new string from the pieces you already have.',
+      example: {
+        code: 'word = "CodeLook"\nprint(len(word), word[0], word[-1])\nprint(word.upper())',
+        output: '8 C k\nCODELOOK',
+        narration:
+          'The word CodeLook holds eight characters. Index zero gives the first character C, and minus one gives the last character k. The upper method returns a brand-new string in uppercase, while the original word stays exactly as it was.'
+      },
+      takeaways: [
+        'Indexing starts at 0; -1 reads the last character.',
+        'String methods return new strings — originals stay unchanged.',
+        'f-strings embed values: f"total: {n}".'
+      ]
+    }),
+
+    topic('python', 'solving', 'functions-and-comprehensions', 'Functions and comprehensions', 15, {
+      title: 'Small pieces, clearly named',
+      summary: 'Functions package work behind a name; comprehensions build lists from a single expressive pass.',
+      paragraphs: [
+        'A function receives arguments, works in its own local scope and returns a result. Locals live only inside the call — outside they do not exist. Default arguments (def greet(name="you")) let one function serve two call styles, and returning early keeps edge cases near the top.',
+        'A list comprehension is a loop compressed into one line: [n * n for n in nums] builds a new list by visiting every value. It always produces a new list, never edits the original — exactly the same rule as string methods.',
+        'Use functions to name the steps of a problem and comprehensions to express simple transformations. When a comprehension needs three lines of explanation, it has stopped being a comprehension and should become a loop.'
+      ],
+      narration:
+        'This function takes a list and returns a new list where every value has been doubled. The comprehension on the second line does the same job in one expression: visit each value, transform it, collect the results. Both approaches create a new list and leave the original untouched.',
+      example: {
+        code: 'def double_all(nums):\n    return [n * 2 for n in nums]\n\nvalues = [1, 2, 3]\nprint(double_all(values), values)',
+        output: '[2, 4, 6] [1, 2, 3]',
+        narration:
+          'The function double of all takes a list and returns a doubled copy built with a comprehension. The original list stays one, two, three — the function never modified it, it only read from it.'
+      },
+      takeaways: [
+        'Locals exist only while their function runs.',
+        'Comprehensions build new lists; they never mutate the source.',
+        'Return early for edge cases, then handle the normal path.'
+      ]
+    }),
+
+    topic('python', 'core', 'files-and-exceptions', 'Files and exceptions', 15, {
+      title: 'When things go wrong (and they will)',
+      summary: 'Files end with errors eventually — open them safely, expect failure and handle it where you can actually respond.',
+      paragraphs: [
+        'open("data.txt") returns a file object; the with statement guarantees it is closed even if something breaks halfway through. Reading gives you the whole text as one string — split() turns it into lines when you need them.',
+        'Exceptions are how Python reports trouble: FileNotFoundError when a file is missing, ZeroDivisionError when dividing by zero, ValueError when int("abc") cannot convert. A try/except block guards the risky lines and gives you a place to respond instead of crashing.',
+        'Catch the exception you actually expect — a broad except hides real bugs. Handle it where the program can react meaningfully (retry, use a default, report to the user), not wherever happens to be convenient.'
+      ],
+      narration:
+        'We guard the division with a try block. When the divisor is zero Python raises ZeroDivisionError, execution jumps to the except block, and x becomes minus one instead of crashing. The program continues and prints minus one. This is the shape of dependable code: risky action, named failure, calm response.',
+      example: {
+        code: 'try:\n    x = 10 / 0\nexcept ZeroDivisionError:\n    x = -1\nprint(x)',
+        output: '-1',
+        narration:
+          'The division by zero raises an error. Because it happens inside the try block, Python looks for a matching except clause. ZeroDivisionError matches, so x is set to minus one and the program keeps running. Without the guard, the program would have stopped right there.'
+      },
+      takeaways: [
+        'with open(...) closes the file for you, even on errors.',
+        'try/except turns a crash into a named, handleable event.',
+        'Catch the specific exception you expect.'
+      ]
+    }),
+
+    topic('python', 'advanced', 'classes-and-objects', 'Classes and objects', 16, {
+      title: 'Blueprints for your own data',
+      summary: 'A class describes what an object knows (attributes) and what it can do (methods); each object gets its own copy of the state.',
+      paragraphs: [
+        'A class is a blueprint. __init__ runs when an object is created and sets up its attributes; methods receive the object itself as the first argument, conventionally named self. Every call to tick() updates that object\'s own state — two instances never share attributes.',
+        'Objects live on the heap; the names in your code are references to them. Assigning b2 = b1 copies the reference, not the object — both names then describe the same object, exactly like p and q pointing at one block in C.',
+        'Classes pay off when several pieces of data must stay consistent together. If you find yourself passing the same three variables to five functions, they are asking to become one object.'
+      ],
+      narration:
+        'The class Counter describes one piece of state, n, and one action, tick. Creating an object runs the initialiser and sets n to zero. Each call to tick adds one and returns the new count. Two counters would keep two separate counts, because each object owns its own attributes.',
+      example: {
+        code: 'class Counter:\n    def __init__(self):\n        self.n = 0\n    def tick(self):\n        self.n += 1\n        return self.n\n\nc = Counter()\nc.tick()\nprint(c.tick())',
+        output: '2',
+        narration:
+          'Creating c runs init and sets n to zero. The first tick makes n one. The second tick makes n two and returns it, which is what gets printed. The method always sees the object it was called on through self.'
+      },
+      takeaways: [
+        '__init__ runs once, when the object is created.',
+        'self is the object the method was called on.',
+        'Assigning copies the reference — both names share one object.'
+      ]
+    })
+  )
+
+  /* ---------- strings and text ---------- */
+  topics[6].ex.quiz({
+    level: 1,
+    prompt: 'What does s[0] give you for s = "CodeLook"?',
+    options: ['The character "C"', 'The whole string "CodeLook"', 'An error — strings have no index 0', 'The last character'],
+    answer: 0,
+    hint: 'Counting of positions starts at zero.',
+    explanation: 'Python counts positions from 0, so s[0] reads the first character, "C".'
+  })
+  topics[6].ex.truefalse({
+    level: 1,
+    prompt: 'Judge the claim.',
+    code: 's = "ad"\nt = s.upper()\nprint(s, t)',
+    answer: false,
+    hint: 'Look at what print shows for s after the method call.',
+    explanation: 'upper() returns a new string — t holds "AD" while s is still "ad". Strings are immutable.'
+  })
+  topics[6].ex.predict({
+    level: 2,
+    prompt: 'What does this program print?',
+    answer: 'o p 4',
+    code: 'word = "loop"\nprint(word[1], word[-1], len(word))',
+    hint: 'word[1] is the second character; word[-1] counts from the end.',
+    hint2: 'Worked example with different values: for "hi", word[1] is "i", word[-1] is "i", len is 2.',
+    explanation: 'Index 1 is "o", index -1 is the last character "p", and the word has 4 characters.'
+  })
+  topics[6].ex.fill({
+    level: 2,
+    prompt: 'Complete the program so it prints Ada from the lowercase name.',
+    code: 'name = "ada"\nprint(name{{0}})',
+    blanks: [
+      {
+        choices: ['.capitalize()', '.split()', '[0]', '.append()'],
+        answer: '.capitalize()'
+      }
+    ],
+    hint: 'You need a method that returns a new string with the first letter uppercase.',
+    explanation: 'capitalize() returns a new string with only the first character uppercase: "Ada".'
+  })
+  topics[6].ex.step({
+    level: 2,
+    prompt: 'The loop below walks over the characters of a string. What happens next?',
+    code: 'total = 0\nfor ch in "abc":\n    total += 1\nprint(total)',
+    state: 'the loop has already visited "a" and "b"; total is 2',
+    options: [
+      'total becomes 3 for "c", then prints 3',
+      'total stays 2 and prints 2',
+      'the loop stops — strings cannot be looped',
+      'an error: ch is not a number'
+    ],
+    answer: 0,
+    hint: 'A for loop over a string visits every character, one per pass.',
+    explanation: 'Three characters mean three passes: after "c", total is 3, and that is what prints.'
+  })
+  topics[6].ex.multiselect({
+    level: 2,
+    prompt: 'Which of these are string methods?',
+    options: ['upper()', 'split()', 'push_back()', 'strip()', 'append()'],
+    answers: [0, 1, 3],
+    hint: 'Two of the five belong to lists, one to a C++ vector.',
+    hint3: 'upper, split and strip all start with a string and return text-shaped results.',
+    explanation: 'upper(), split() and strip() are string methods. append() belongs to lists and push_back() to C++ vectors.'
+  })
+  topics[6].ex.code({
+    level: 3,
+    prompt: 'Read one word and print how many characters it has.',
+    starter: 'word = input().strip()\n',
+    cases: [
+      { input: 'hello', output: '5' },
+      { input: 'CodeLook', output: '8' }
+    ],
+    stdin: true,
+    solution: 'word = input().strip()\nprint(len(word))',
+    hint: 'Strip the trailing newline, then ask for the length.',
+    hint2: 'Worked example with different values: input "abc" prints 3.',
+    explanation: 'input() includes the newline, strip() removes it, and len() counts the remaining characters.'
+  })
+  topics[6].ex.match({
+    level: 2,
+    prompt: 'Match each string method to the job it does.',
+    pairs: [
+      { left: 'strip()', right: 'Removes spaces at both ends' },
+      { left: 'split()', right: 'Breaks text into a list of pieces' },
+      { left: 'join()', right: 'Combines a list into one string' }
+    ],
+    hint: 'Think about what shape the data has before and after each call.',
+    explanation: 'strip cleans the edges, split explodes text into a list, and join glues a list back into text.'
+  })
+
+  /* ---------- functions and comprehensions ---------- */
+  topics[7].ex.quiz({
+    level: 2,
+    prompt: 'Where can a local variable be used?',
+    options: [
+      'Only inside the function that created it',
+      'Anywhere in the program after the function is defined',
+      'Only inside loops',
+      'In every function that has the same name'
+    ],
+    answer: 0,
+    hint: 'Locals are created when the function runs and destroyed when it returns.',
+    explanation: 'A local lives in the function\'s own scope — outside it does not exist.'
+  })
+  topics[7].ex.predict({
+    level: 2,
+    prompt: 'What does this program print?',
+    answer: '[2, 4, 6]',
+    code: 'nums = [1, 2, 3]\ndouble = [n * 2 for n in nums]\nprint(double)',
+    hint: 'The comprehension visits each value once and collects n * 2.',
+    explanation: 'Each value is doubled into a new list: 2, 4 and 6.'
+  })
+  topics[7].ex.arrange({
+    level: 2,
+    prompt: 'Arrange these lines into a working program that prints the area of a 3 × 4 rectangle.',
+    lines: ['def area(w, h):', '    return w * h', 'first = area(3, 4)', 'print(first)'],
+    hint: 'Define the function before you call it, and calculate before you print.',
+    explanation: 'The def creates area, the call computes 12, and print shows it.'
+  })
+  topics[7].ex.arraylab({
+    level: 3,
+    prompt: 'Use the workbench to apply these operations to the list: set index 1 to 7, insert 1 at index 0, then remove index 2.',
+    start: ['5', '2', '9'],
+    ops: [
+      { op: 'update', index: 1, value: '7' },
+      { op: 'insert', index: 0, value: '1' },
+      { op: 'remove', index: 2 }
+    ],
+    hint: 'Apply them in the order written — each operation changes what index 2 means.',
+    hint2: 'Worked example with different values: after the first operation the list is [5, 7, 9].',
+    explanation: 'Update gives [5, 7, 9], the insert gives [1, 5, 7, 9], and removing index 2 drops the 7 — leaving [1, 5, 9].'
+  })
+  topics[7].ex.fill({
+    level: 3,
+    prompt: 'Complete the comprehension so the program prints 4 (the number of squares collected).',
+    code: 'squares = [{{0}} for n in range(4)]\nprint(len(squares))',
+    blanks: [
+      { choices: ['n * n', 'range', 'len'], answer: 'n * n' }
+    ],
+    hint: 'The expression before "for" is what gets collected into the list.',
+    explanation: 'range(4) produces four values, so four squares are collected and len reports 4.'
+  })
+  topics[7].ex.step({
+    level: 3,
+    prompt: 'The program is about to call add(2, 3). What happens first?',
+    code: 'def add(a, b):\n    return a + b\n\nx = add(2, 3)\nprint(x)',
+    state: 'the call add(2, 3) is about to execute',
+    options: [
+      'A new frame is created binding a = 2 and b = 3',
+      'x becomes 5 without any frame',
+      'An error — add is not defined yet',
+      'print runs before the call'
+    ],
+    answer: 0,
+    hint: 'Every call gets its own workspace for its parameters.',
+    explanation: 'A call creates a new frame where the parameters hold the arguments; only then does the body run.'
+  })
+  topics[7].ex.code({
+    level: 3,
+    prompt: 'Read one word and print it reversed.',
+    starter: 'word = input().strip()\n',
+    cases: [
+      { input: 'abc', output: 'cba' },
+      { input: 'Ada', output: 'adA' }
+    ],
+    stdin: true,
+    solution: 'word = input().strip()\nprint("".join(reversed(word)))',
+    hint: 'reversed() walks the string backwards; join() glues the pieces into text.',
+    hint2: 'Worked example with different values: "de" reversed is "ed".',
+    explanation: 'reversed(word) yields the characters from last to first, and join combines them into one new string.'
+  })
+  topics[7].ex.compare({
+    level: 4,
+    prompt: 'Which statement compares these two ways of building a list?',
+    a: { label: 'Solution A', code: 'result = []\nfor n in nums:\n    result.append(n * 2)' },
+    b: { label: 'Solution B', code: 'result = [n * 2 for n in nums]' },
+    options: [
+      'They take about the same time — B just expresses the same single pass more directly',
+      'A is always faster because loops avoid function calls',
+      'B is O(n²) because of the brackets',
+      'They produce different lists'
+    ],
+    answer: 0,
+    hint: 'Count the passes over nums in each solution.',
+    explanation: 'Both visit every value exactly once — same work, same result; the comprehension is simply the shorter spelling.'
+  })
+
+  /* ---------- files and exceptions ---------- */
+  topics[8].ex.quiz({
+    level: 2,
+    prompt: 'Which line opens a text file for reading?',
+    options: ['f = open("data.txt")', 'f = read("data.txt")', 'f = file.load("data.txt")', 'f = get("data.txt")'],
+    answer: 0,
+    hint: 'One builtin does the opening; the mode defaults to reading.',
+    explanation: 'open() returns a file object; "r" (read) is the default mode.'
+  })
+  topics[8].ex.truefalse({
+    level: 2,
+    prompt: 'Judge the claim.',
+    code: 'try:\n    print(10 / 0)\nexcept ZeroDivisionError:\n    print("safe")',
+    answer: true,
+    hint: 'Run the program in your head — which print statement actually fires?',
+    explanation: 'The exception raised inside try is caught by the matching except, so "safe" prints and the program continues.'
+  })
+  topics[8].ex.predict({
+    level: 3,
+    prompt: 'What does this program print?',
+    answer: '-1',
+    code: 'try:\n    x = 5 / 0\nexcept ZeroDivisionError:\n    x = -1\nprint(x)',
+    hint: 'The division raises; the except block assigns.',
+    explanation: '5 / 0 raises ZeroDivisionError, the handler sets x to -1, and that is printed.'
+  })
+  topics[8].ex.fill({
+    level: 3,
+    prompt: 'Complete the file read so text receives the file\'s contents.',
+    code: 'with open("notes.txt") as f:\n    text = f.{{0}}()',
+    blanks: [{ choices: ['read', 'write', 'load'], answer: 'read' }],
+    hint: 'The file object offers methods named after what you want to do.',
+    explanation: 'read() returns the whole file as one string; write() would need a different open mode.'
+  })
+  topics[8].ex.debug({
+    level: 4,
+    prompt: 'This handler never fires when the file is missing. Find the bug.',
+    code: 'try:\n    f = open("notes.txt")\n    print(f.read())\nexcept ValueError:\n    print("missing")',
+    bugLine: 4,
+    lineChoices: [1, 2, 3, 4],
+    reasons: [
+      'Line 4 catches ValueError, but a missing file raises FileNotFoundError',
+      'Line 2 should use read() instead of open()',
+      'Line 3 prints the wrong variable',
+      'Line 1 must be inside the except block'
+    ],
+    reasonAnswer: 0,
+    fix: 'except FileNotFoundError:',
+    hint: 'Name the exception a missing file actually raises.',
+    explanation: 'Handlers match by exception type: only FileNotFoundError (or OSError) matches a missing file.'
+  })
+  topics[8].ex.step({
+    level: 3,
+    prompt: 'The division below raises. Where does execution go next?',
+    code: 'try:\n    result = 10 / 0\nexcept ZeroDivisionError:\n    result = "undefined"\nprint(result)',
+    state: 'ZeroDivisionError has just been raised inside the try block',
+    options: [
+      'The except ZeroDivisionError block runs and result becomes "undefined"',
+      'The program crashes immediately',
+      'The try block restarts from the top',
+      'print runs with result unchanged'
+    ],
+    answer: 0,
+    hint: 'Python searches for a handler that matches the raised exception.',
+    explanation: 'A matching except block catches the exception, assigns result, and execution continues after the try statement.'
+  })
+  topics[8].ex.code({
+    level: 3,
+    prompt: 'Read a number and print its reciprocal — or "undefined" when the number is 0.',
+    cases: [
+      { input: '4', output: '0.25' },
+      { input: '0', output: 'undefined' }
+    ],
+    stdin: true,
+    solution: 'n = int(input())\nif n == 0:\n    print("undefined")\nelse:\n    print(1 / n)',
+    hint: 'Guard the risky division with a condition before performing it.',
+    hint2: 'Worked example with different values: input 2 prints 0.5.',
+    explanation: 'The guard sends zero down the safe branch; every other input gets 1 / n.'
+  })
+  topics[8].ex.multiselect({
+    level: 3,
+    prompt: 'Which of these can raise an exception at runtime?',
+    options: ['int("abc")', 'open("missing.txt")', 'print("hi")', '10 / 0'],
+    answers: [0, 1, 3],
+    hint: 'One of the four is ordinary work that never fails this way.',
+    hint3: 'Think about conversions, missing resources and division by zero.',
+    explanation: 'int("abc") raises ValueError, a missing file raises FileNotFoundError and 10 / 0 raises ZeroDivisionError. print never raises here.'
+  })
+
+  /* ---------- classes and objects ---------- */
+  topics[9].ex.quiz({
+    level: 3,
+    prompt: 'When does __init__ run?',
+    options: [
+      'When an object is created',
+      'Every time a method is called',
+      'When the class file is imported, once per program',
+      'Only when the object is deleted'
+    ],
+    answer: 0,
+    hint: 'Its other name is "constructor".',
+    explanation: '__init__ initialises a brand-new object at the moment of creation.'
+  })
+  topics[9].ex.predict({
+    level: 3,
+    prompt: 'What does this program print?',
+    answer: '2',
+    code: 'class Counter:\n    def __init__(self):\n        self.n = 0\n    def tick(self):\n        self.n += 1\n        return self.n\n\nc = Counter()\nc.tick()\nprint(c.tick())',
+    hint: 'Each tick adds one to the same object.',
+    hint2: 'Worked example with different values: a third tick would return 3.',
+    explanation: 'The first tick makes n = 1, the second makes n = 2 and returns it — that is what prints.'
+  })
+  topics[9].ex.truefalse({
+    level: 3,
+    prompt: 'Judge the claim.',
+    code: 'class Box:\n    def __init__(self, v):\n        self.v = v\n\nb = Box(7)\nprint(b.v)',
+    answer: true,
+    hint: 'Ask what self refers to when the method runs.',
+    explanation: 'self is the object the method was called on, so self.v stores the value on that object — b.v then reads it.'
+  })
+  topics[9].ex.fill({
+    level: 3,
+    prompt: 'Complete the constructor so each Box remembers its own value.',
+    code: 'class Box:\n    def __init__(self, v):\n        {{0}}.v = v',
+    blanks: [{ choices: ['self', 'this', 'Box'], answer: 'self' }],
+    hint: 'Python passes the object explicitly as the first parameter.',
+    explanation: 'self is the conventional first parameter — it is the object being built.'
+  })
+  topics[9].ex.arrange({
+    level: 4,
+    prompt: 'Arrange these lines into a program that defines a class and uses it.',
+    lines: ['class Dog:', '    def bark(self):', '        return "woof"', 'd = Dog()', 'print(d.bark())'],
+    hint: 'The class must exist before you instantiate it; the object before you call on it.',
+    explanation: 'Define the class, create an instance, then call the method — printing "woof".'
+  })
+  topics[9].ex.memlab({
+    level: 3,
+    prompt: 'Step through the reference assignments, then answer the questions.',
+    ops: [
+      { op: 'alloc', ptr: 'p', bytes: 8 },
+      { op: 'store', ptr: 'p', value: '7' },
+      { op: 'copy', from: 'p', to: 'q' }
+    ],
+    asks: [
+      {
+        question: 'What address do p and q both hold after q = p?',
+        answer: '0x1000',
+        choices: ['0x1000', '0x1010', 'NULL']
+      },
+      {
+        question: 'Do p and q describe the same object?',
+        answer: 'yes',
+        choices: ['yes', 'no']
+      }
+    ],
+    hint: 'Copying a reference copies the address, not the object.',
+    hint2: 'Worked example: a second alloc would get the next address, 0x1010.',
+    explanation: 'Both names hold 0x1000 — they alias one object, so writing through either is visible through both.'
+  })
+  topics[9].ex.code({
+    level: 4,
+    prompt: 'Define a class Box that stores one value, then read a number, wrap it and print the stored value.',
+    cases: [
+      { input: '5', output: '5' },
+      { input: '-2', output: '-2' }
+    ],
+    stdin: true,
+    solution: 'class Box:\n    def __init__(self, v):\n        self.v = v\n\nn = int(input())\nb = Box(n)\nprint(b.v)',
+    hint: 'The constructor takes the value and stores it on self.',
+    hint2: 'Worked example with different values: input 9 creates Box(9) and prints 9.',
+    explanation: 'init stores the argument as an attribute; creating the object with n passes the value in, and b.v reads it back.'
+  })
+  topics[9].ex.debug({
+    level: 4,
+    prompt: 'Creating the object works, but calling tick crashes. Find the bug.',
+    code: 'class Counter:\n    def __init__(self):\n        self.n = 0\n    def tick():\n        self.n += 1\n\nc = Counter()\nc.tick()',
+    bugLine: 4,
+    lineChoices: [1, 2, 3, 4, 5, 6, 7],
+    reasons: [
+      'Line 4 defines tick without self, so the method never receives the object',
+      'Line 2 should not use self',
+      'Line 7 creates the wrong class',
+      'Line 5 should use a local variable instead'
+    ],
+    reasonAnswer: 0,
+    fix: 'def tick(self):',
+    hint: 'Compare the parameters of __init__ with the parameters of tick.',
+    explanation: 'Every instance method receives the object as its first argument — without self, the body cannot reach the object\'s state.'
+  })
+
+
+  topics[6].ex.fix({
+    level: 3,
+    prompt: 'This program should print the length of the word, but it prints the word itself. Repair it.',
+    broken: 'word = input().strip()\nprint(word)\n',
+    cases: [
+      { input: 'hello', output: '5' },
+      { input: 'Ada', output: '3' }
+    ],
+    stdin: true,
+    solution: 'word = input().strip()\nprint(len(word))',
+    hint: 'The prompt asks how many characters, not what they are.',
+    hint2: 'Worked example with different values: input "abc" should print 3.',
+    explanation: 'print(word) echoes the text; print(len(word)) prints the count of characters.'
+  })
+  topics[4].ex.complexity({
+    level: 4,
+    prompt: 'What is the time cost of this double loop as n grows?',
+    code: 'total = 0\nfor i in range(n):\n    for j in range(n):\n        total += 1',
+    options: ['O(1)', 'O(n)', 'O(n²)', 'O(log n)'],
+    answer: 2,
+    hint: 'How many times does the inner line run in total?',
+    explanation: 'n outer passes each run n inner steps — about n × n additions, which is O(n²).'
+  })
+
+  placement.push(
+    placementOf({
+      format: 'truefalse',
+      level: 1,
+      prompt: 'Judge the claim: "Python numbers the first character of a string as 1."',
+      answer: false,
+      hint: 'Count positions the way Python does.',
+      explanation: 'Positions start at 0 — s[0] is the first character.'
+    }, 'foundation', 'python.placement.p11'),
+    placementOf({
+      format: 'multiselect',
+      level: 2,
+      prompt: 'Which of these are Python collection types?',
+      options: ['List', 'Dictionary', 'Integer', 'Set'],
+      answers: [0, 1, 3],
+      hint: 'One of the four stores a single value, not a collection.',
+      hint3: 'Lists hold order, dictionaries hold key→value pairs, sets hold unique values.',
+      explanation: 'List, Dictionary and Set are collections; Integer is a single numeric value.'
+    }, 'core', 'python.placement.p12')
+  )
+
   return {
     lang: 'python',
     title: 'Python',

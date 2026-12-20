@@ -22,5 +22,17 @@
    "Arguments are copied — pass a pointer to share and change.",
    "Recursion needs a base case."
   ]
+ },
+ "meta": {
+  "prereqs": [
+   "logic-and-switch"
+  ],
+  "objectives": [
+   "for (init; condition; update) holds the whole loop plan.",
+   "Arguments are copied — pass a pointer to share and change.",
+   "Recursion needs a base case."
+  ],
+  "concepts": [],
+  "version": 1
  }
 }

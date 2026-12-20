@@ -1,0 +1,38 @@
+{
+ "id": "functions-and-comprehensions",
+ "language": "python",
+ "title": "Functions and comprehensions",
+ "stage": "solving",
+ "lesson": {
+  "title": "Small pieces, clearly named",
+  "summary": "Functions package work behind a name; comprehensions build lists from a single expressive pass.",
+  "paragraphs": [
+   "A function receives arguments, works in its own local scope and returns a result. Locals live only inside the call — outside they do not exist. Default arguments (def greet(name=\"you\")) let one function serve two call styles, and returning early keeps edge cases near the top.",
+   "A list comprehension is a loop compressed into one line: [n * n for n in nums] builds a new list by visiting every value. It always produces a new list, never edits the original — exactly the same rule as string methods.",
+   "Use functions to name the steps of a problem and comprehensions to express simple transformations. When a comprehension needs three lines of explanation, it has stopped being a comprehension and should become a loop."
+  ],
+  "narration": "This function takes a list and returns a new list where every value has been doubled. The comprehension on the second line does the same job in one expression: visit each value, transform it, collect the results. Both approaches create a new list and leave the original untouched.",
+  "example": {
+   "code": "def double_all(nums):\n    return [n * 2 for n in nums]\n\nvalues = [1, 2, 3]\nprint(double_all(values), values)",
+   "output": "[2, 4, 6] [1, 2, 3]",
+   "narration": "The function double of all takes a list and returns a doubled copy built with a comprehension. The original list stays one, two, three — the function never modified it, it only read from it."
+  },
+  "takeaways": [
+   "Locals exist only while their function runs.",
+   "Comprehensions build new lists; they never mutate the source.",
+   "Return early for edge cases, then handle the normal path."
+  ]
+ },
+ "meta": {
+  "prereqs": [
+   "loops-and-functions"
+  ],
+  "objectives": [
+   "Locals exist only while their function runs.",
+   "Comprehensions build new lists; they never mutate the source.",
+   "Return early for edge cases, then handle the normal path."
+  ],
+  "concepts": [],
+  "version": 1
+ }
+}

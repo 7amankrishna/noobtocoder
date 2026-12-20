@@ -11,12 +11,18 @@ import { useEffect, useMemo, useState } from 'react'
 import {
   BookOpenCheck,
   Brain,
+  Briefcase,
+  Bug,
   CalendarClock,
   Check,
   ChevronRight,
+  ClipboardCheck,
   Compass,
+  Cpu,
   Dumbbell,
+  Eye,
   GraduationCap,
+  Hammer,
   Keyboard,
   Lock,
   Repeat,
@@ -24,8 +30,13 @@ import {
   Clock,
   ArrowRight,
   Play,
+  Shuffle,
   Target,
+  Workflow,
+  Zap,
 } from 'lucide-react'
+import { SESSION_KINDS, buildSession, loadSessionBank, type SessionKind } from './sessions'
+import type { PracticeSession } from './ui/LessonPlayer'
 import type { Exercise, Lang, Manifest, MistakeEntry } from './types'
 import { LANG_LABELS, LANGS, LEVEL_NAMES } from './types'
 import { loadTopic, preloadLanguage } from './curriculum'
@@ -70,6 +81,7 @@ export function CodeLookPage({ language, view, topicId }: CodeLookPageProps) {
   const [failed, setFailed] = useState<Partial<Record<Lang, boolean>>>({})
   const [manifests, setManifests] = useState<Partial<Record<Lang, Manifest>>>({})
   const [placementResult, setPlacementResult] = useState<PlacementOutcome | null>(null)
+  const [session, setSession] = useState<PracticeSession | null>(null)
 
   useEffect(() => {
     let alive = true
@@ -160,6 +172,23 @@ export function CodeLookPage({ language, view, topicId }: CodeLookPageProps) {
     )
   }
 
+  /* -------- generated practice session (fullscreen player) -------- */
+  if (view === 'practice' && session) {
+    return (
+      <div className="ck-root">
+        <LessonPlayer
+          key={'session:' + session.id}
+          lang={lang}
+          topicId={session.id}
+          session={session}
+          topicIds={[]}
+          onExit={() => setSession(null)}
+          onOpenTopic={() => setSession(null)}
+        />
+      </div>
+    )
+  }
+
   return (
     <div className="ck-root">
       <div className="ck-page">
@@ -201,8 +230,13 @@ export function CodeLookPage({ language, view, topicId }: CodeLookPageProps) {
             onPlacement={() => go(lang, 'placement')}
           />
         )}
-        {view === 'practice' && (
-          <PracticeView lang={lang} state={state} onPlacement={() => go(lang, 'placement')} />
+        {view === 'practice' && !session && (
+          <PracticeView
+            lang={lang}
+            state={state}
+            onPlacement={() => go(lang, 'placement')}
+            onStartSession={setSession}
+          />
         )}
         {view === 'explore' && <ExploreView lang={lang} />}
         {view === 'progress' && (
@@ -378,19 +412,51 @@ export function LearnView({
 
 /* ================= Practice view ================= */
 
+const SESSION_ICONS: Record<SessionKind, typeof Dumbbell> = {
+  daily: Dumbbell,
+  quick: Zap,
+  weak: Target,
+  debug: Bug,
+  output: Eye,
+  algorithm: Workflow,
+  memory: Cpu,
+  syntax: Keyboard,
+  interview: Briefcase,
+  mixed: Shuffle,
+  exam: ClipboardCheck,
+  project: Hammer,
+}
+
 function PracticeView({
   lang,
   state,
   onPlacement,
+  onStartSession,
 }: {
   lang: Lang
   state: ReturnType<typeof useCodeLookState>
   onPlacement: () => void
+  onStartSession: (s: PracticeSession) => void
 }) {
   const [revision, setRevision] = useState<MistakeEntry[] | null>(null)
+  const [building, setBuilding] = useState<SessionKind | null>(null)
 
   const due = dueMistakes(state.mistakes)
   const open = openMistakes(state.mistakes)
+
+  async function startSession(kind: SessionKind) {
+    if (building) return
+    setBuilding(kind)
+    try {
+      const bank = await loadSessionBank(lang)
+      const built = buildSession(kind, bank, todayKey() + lang)
+      if (built) onStartSession(built)
+    } catch {
+      // Bank failed to load — keep the picker visible so the learner can retry.
+    } finally {
+      setBuilding(null)
+    }
+  }
 
   if (revision && revision.length) {
     return <RevisionSession lang={lang} entries={revision} onDone={() => setRevision(null)} />
@@ -398,6 +464,36 @@ function PracticeView({
 
   return (
     <>
+      <section className="ck-section">
+        <h2>Training sessions</h2>
+        <p className="ck-lede">
+          Short sessions generated from your question bank and learning history — due revisions and weak topics
+          rise to the top, and repeat questions are avoided unless revision needs them.
+        </p>
+        <div className="ck-session-grid">
+          {SESSION_KINDS.map((k) => {
+            const Icon = SESSION_ICONS[k.id]
+            const busy = building === k.id
+            return (
+              <button
+                key={k.id}
+                type="button"
+                className="ck-tool-card ck-session-card"
+                disabled={!!building}
+                aria-busy={busy || undefined}
+                onClick={() => startSession(k.id)}
+              >
+                <span className="ck-tool-icon">
+                  <Icon size={18} />
+                </span>
+                <b>{busy ? 'Building…' : k.title}</b>
+                <span>{k.blurb}</span>
+              </button>
+            )
+          })}
+        </div>
+      </section>
+
       <section className="ck-section">
         <h2>Daily revision</h2>
         <p className="ck-lede">
