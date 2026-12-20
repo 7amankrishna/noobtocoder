@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { languages, learning, type Lang, type Program } from './model'
 import { example, topics } from './course'
 import type { Engine } from './runtime'
-import { restore } from './session'
+import { restore, usePendingSession } from './session'
 import { classTarget } from './Mobile'
 import { navigateTo, parseRoute, resumeLesson, type AppRoute } from './router'
 import { AppShell } from './components/shell/AppShell'
@@ -328,6 +328,10 @@ function App() {
 function Root() {
   const [mode, setMode] = useState(authPage)
   const [stage, setStage] = useState<'loading' | 'ready' | 'error'>('loading')
+  // Observe the session even on auth routes. Never render a guest workspace
+  // when credentials succeeded but the cloud workspace is still unavailable.
+  const pendingSession = usePendingSession()
+  const waitingForWorkspace = stage === 'ready' && !mode && pendingSession
 
   function init() {
     setStage('loading')
@@ -354,11 +358,18 @@ function Root() {
     if (mode) applyTheme(readDevicePreferences().theme)
   }, [stage, mode])
 
-  if (stage === 'error') {
+  useEffect(() => {
+    if (stage !== 'error' && !waitingForWorkspace) return
+    const reconnect = () => init()
+    window.addEventListener('online', reconnect)
+    return () => window.removeEventListener('online', reconnect)
+  }, [stage, waitingForWorkspace])
+
+  if (stage === 'error' || waitingForWorkspace) {
     return (
       <main className="accessBody cl-boot-state">
         <h1>Progress unavailable</h1>
-        <p>We couldn’t load your cloud workspace. Check your connection and try again.</p>
+        <p>We couldn’t load your cloud workspace. A sync error does not sign you out. Check your connection and try again.</p>
         <div className="cl-work-actions">
           <button type="button" className="cl-btn cl-btn-primary" onClick={init}>
             Try again
@@ -371,7 +382,7 @@ function Root() {
               location.reload()
             }}
           >
-            Continue as guest
+            Sign out and continue as guest
           </button>
         </div>
       </main>

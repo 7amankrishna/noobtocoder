@@ -4,15 +4,23 @@ import {learning} from './model'
 export const enabled=!!(import.meta.env.DEV&&import.meta.env.VITE_FIREBASE_EMULATOR==='1'&&location.hostname==='localhost'||
  import.meta.env.VITE_FIREBASE_API_KEY&&import.meta.env.VITE_FIREBASE_APP_ID&&import.meta.env.VITE_FIREBASE_PROJECT_ID)
 type Progress=ReturnType<typeof window.catalog.fresh>
+type Firebase=typeof import('./firebase')
 let message='Guest',pending:Promise<void>|undefined,timer=0
+let loadedUid:string|undefined,knownUid:string|undefined,watching=false,changingAuth=false
 const listeners=new Set<()=>void>()
 function status(value:string){
  message=value
  listeners.forEach(fn=>fn())
  document.dispatchEvent(new Event('lens-save'))
 }
+function subscribe(fn:()=>void){listeners.add(fn);return ()=>{listeners.delete(fn)}}
 export function useSyncStatus(){
- return useSyncExternalStore(fn=>{listeners.add(fn);return ()=>{listeners.delete(fn)}},()=>message,()=>message)
+ return useSyncExternalStore(subscribe,()=>message,()=>message)
+}
+/** A verified Auth session whose cloud workspace is not yet open. */
+export function hasPendingSession(){return Boolean(knownUid&&!loadedUid)}
+export function usePendingSession(){
+ return useSyncExternalStore(subscribe,hasPendingSession,hasPendingSession)
 }
 export function hasGuestWork(){
  const s=window.catalog.validateState(learning.state)
@@ -28,42 +36,94 @@ function combine(remote:Progress,local:Progress){
  if(merged.projects.length>20)throw Error('Combined projects exceed 20. Sign in without importing and export guest projects separately.')
  return window.catalog.validateState(merged)
 }
-async function load(includeGuest=false){
+
+// Durable sign-ins are shared across normal tabs on this origin. A real
+// account change in another tab (or revoked credentials) must tear down the
+// current workspace instead of continuing to show or upload another user's data.
+function watchAccount(f:Firebase){
+ if(watching)return
+ watching=true
+ knownUid=f.uid()
+ f.observeAuth(next=>{
+  if(changingAuth||next===knownUid)return
+  knownUid=next
+  loadedUid=undefined
+  clearTimeout(timer)
+  learning.leave()
+  status(next?'Opening account…':'Guest')
+  location.reload()
+ })
+}
+async function getClient(){
  const f=await import('./firebase')
- const email=f.email()
- if(!email)return
- const profile=await f.loadProfile()
+ await f.ready()
+ watchAccount(f)
+ return f
+}
+async function load(f:Firebase,includeGuest=false){
+ const accountId=f.uid(),email=f.email()
+ if(!accountId||!email)throw Error('Your session has ended. Sign in again.')
+ status('Loading workspace…')
+ const profile=await f.loadProfile(accountId)
  const base=window.catalog.validateState(profile??window.catalog.fresh())
  const data=includeGuest?combine(base,window.catalog.validateState(learning.state)):base
- if(!profile||includeGuest)await f.saveProfile(data)
+ if(f.uid()!==accountId)throw Error('Your account changed. Reload before continuing.')
+ if(!profile||includeGuest)await f.saveProfile(data,accountId)
+ if(f.uid()!==accountId)throw Error('Your account changed. Reload before continuing.')
  learning.enter(email,data)
+ loadedUid=accountId
  status('Synced')
+}
+
+export class WorkspaceLoadError extends Error{
+ constructor(cause:unknown){
+  super('Signed in, but your cloud workspace could not be loaded.',{cause})
+  this.name='WorkspaceLoadError'
+ }
+}
+async function openWorkspace(f:Firebase,includeGuest=false){
+ try{await load(f,includeGuest)}
+ catch(e){
+  status('Sync failed')
+  // Firebase authentication and Firestore profile sync are separate. Preserve
+  // a valid login (including a newly created account) if the network, quota,
+  // or Firestore rules prevent the workspace from opening.
+  throw new WorkspaceLoadError(e)
+ }
 }
 export async function restore(){
  if(!enabled)return
- const f=await import('./firebase')
- await f.ready()
- if(f.uid())await load()
+ const f=await getClient()
+ if(f.uid())await openWorkspace(f)
 }
 export async function authenticate(mode:'signup'|'login'|'google',email:string,password:string,includeGuest:boolean){
- const f=await import('./firebase')
- if(mode==='google')await f.googleLogin()
- else await f.login(email,password,mode==='signup')
- try{await load(includeGuest)}catch(e){
-  await f.logout()
-  if(mode==='signup')throw Error('Account created. Sign in again to finish loading your progress. Guest work is still on this device.')
-  throw e
+ const f=await getClient()
+ changingAuth=true
+ try{
+  if(mode==='google')await f.googleLogin()
+  else await f.login(email,password,mode==='signup')
+ }finally{
+  knownUid=f.uid()
+  changingAuth=false
  }
+ await openWorkspace(f,includeGuest)
+}
+/** Retry a profile read without asking the learner for their credentials again. */
+export async function retryWorkspace(includeGuest=false){
+ await openWorkspace(await getClient(),includeGuest)
 }
 async function drain(){
- const f=await import('./firebase')
+ const f=await getClient()
  while(learning.dirty&&learning.address){
+  const accountId=loadedUid
+  if(!accountId||f.uid()!==accountId)throw Error('Account changed. Reload before saving.')
   const snapshot=JSON.stringify(learning.state)
   status('Saving…')
-  await f.saveProfile(JSON.parse(snapshot))
+  await f.saveProfile(JSON.parse(snapshot),accountId)
+  if(loadedUid!==accountId||f.uid()!==accountId)throw Error('Account changed during sync.')
   if(JSON.stringify(learning.state)===snapshot)learning.saved()
  }
- status('Synced')
+ if(loadedUid&&f.uid()===loadedUid)status('Synced')
 }
 export function flush(){
  clearTimeout(timer)
@@ -86,12 +146,16 @@ window.accountSync={
  async reload(){
   clearTimeout(timer)
   await pending?.catch(()=>{})
-  await load()
+  await openWorkspace(await getClient())
  },
  async logout(){
   if(learning.dirty)await flush()
-  const f=await import('./firebase')
-  await f.logout()
+  const f=await getClient()
+  changingAuth=true
+  try{await f.logout()}
+  finally{knownUid=f.uid();changingAuth=false}
+  clearTimeout(timer)
+  loadedUid=undefined
   learning.leave()
   status('Guest')
  }

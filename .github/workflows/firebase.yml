@@ -1,7 +1,7 @@
 name: Firebase isolation
 on:
   push:
-    paths: ['firestore.rules','firebase.json','tests/firebase.mjs','tests/classroom.cjs','src/Classroom.tsx','src/firebase.ts','.github/workflows/firebase.yml']
+    paths: ['firestore.rules','firebase.json','tests/firebase.mjs','tests/classroom.cjs','tests/auth-session.cjs','tests/auth-persistence.spec.js','src/Classroom.tsx','src/firebase.ts','src/session.ts','src/Auth.tsx','src/main.tsx','.github/workflows/firebase.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,6 +22,8 @@ jobs:
           java-version: 21
       - run: npm ci --no-audit --no-fund
       - run: npm run assets
+      - run: node tests/auth-session.cjs
+      - run: google-chrome --version
       - run: |
           VITE_FIREBASE_EMULATOR=1 npx vite --port 8000 --strictPort &
-          npx --yes firebase-tools@14.22.0 emulators:exec --project demo-codelens --only auth,firestore "node tests/firebase.mjs && node tests/classroom.cjs"
+          npx --yes firebase-tools@14.22.0 emulators:exec --project demo-codelens --only auth,firestore "node tests/firebase.mjs && node tests/classroom.cjs && LENS_EMULATOR=1 LENS_TEST_URL=http://localhost:8000/ npx playwright test tests/auth-persistence.spec.js --workers=1 --reporter=list"

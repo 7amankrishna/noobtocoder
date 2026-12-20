@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ArrowLeft, ArrowRight, Check, Cloud, Eye, EyeOff, MailCheck } from 'lucide-react'
-import { authenticate, enabled, hasGuestWork, useSyncStatus } from './session'
+import { authenticate, enabled, hasGuestWork, retryWorkspace, useSyncStatus, WorkspaceLoadError } from './session'
 import { learning } from './model'
 import { BrandMark } from './components/ui/Primitives'
 import { navigateTo } from './router'
@@ -18,6 +18,7 @@ export function authPage(): Mode | null {
 }
 
 function humanError(e: unknown) {
+  if (e instanceof WorkspaceLoadError) e = e.cause
   const code = (e as { code?: string })?.code || ''
   if (/invalid-credential|user-not-found|wrong-password/.test(code)) {
     return 'We couldn’t sign you in. Check your email and password or reset your password.'
@@ -76,6 +77,7 @@ export default function Auth({ mode }: { mode: Mode }) {
   const [busy, wait] = useState(false)
   const [sent, confirm] = useState(false)
   const [error, fail] = useState('')
+  const [workspacePending, setWorkspacePending] = useState(false)
 
   useEffect(() => {
     document.title = titles[mode] + ' · CodeLens'
@@ -106,6 +108,39 @@ export default function Auth({ mode }: { mode: Mode }) {
         location.replace('#/home')
       }
     } catch (e) {
+      if (e instanceof WorkspaceLoadError) {
+        setWorkspacePending(true)
+        setPassword('')
+        setRepeat('')
+      }
+      fail(humanError(e))
+    } finally {
+      wait(false)
+    }
+  }
+
+  async function retryLoad(includeGuest = carry) {
+    if (busy) return
+    wait(true)
+    fail('')
+    try {
+      await retryWorkspace(includeGuest)
+      location.replace('#/home')
+    } catch (e) {
+      fail(humanError(e))
+    } finally {
+      wait(false)
+    }
+  }
+
+  async function endPendingSession() {
+    if (busy) return
+    wait(true)
+    fail('')
+    try {
+      await window.accountSync.logout()
+      setWorkspacePending(false)
+    } catch (e) {
       fail(humanError(e))
     } finally {
       wait(false)
@@ -127,7 +162,7 @@ export default function Auth({ mode }: { mode: Mode }) {
           <span>CodeLens</span>
         </a>
         <div className="accessBody">
-          <a
+          {!workspacePending && <a
             className="backLink"
             href={forgot ? '#/login' : '#/home'}
             onClick={e => {
@@ -137,8 +172,24 @@ export default function Auth({ mode }: { mode: Mode }) {
           >
             <ArrowLeft size={15} />
             {forgot ? 'Back to login' : 'Back to workspace'}
-          </a>
-          {sent ? (
+          </a>}
+          {workspacePending ? (
+            <div className="cl-sent-box">
+              <Cloud size={32} />
+              <h1>You’re signed in.</h1>
+              <p>Your learning workspace couldn’t open. Your login is still active; retry without entering your password again.</p>
+              {error && <p className="accessError" role="alert">{error}</p>}
+              <div className="cl-sent-actions">
+                <button type="button" className="cl-btn cl-btn-primary cl-btn-md" disabled={busy} onClick={() => retryLoad()}>
+                  {busy ? 'Loading…' : 'Retry workspace'}
+                </button>
+                {carry && <button type="button" className="cl-btn cl-btn-secondary cl-btn-md" disabled={busy} onClick={() => {copy(false); void retryLoad(false)}}>
+                  Retry without importing guest work
+                </button>}
+                <button type="button" className="cl-btn cl-btn-secondary cl-btn-md" disabled={busy} onClick={endPendingSession}>Sign out</button>
+              </div>
+            </div>
+          ) : sent ? (
             <div role="status" className="cl-sent-box">
               <MailCheck size={32} />
               <h1>Check your inbox.</h1>
@@ -281,7 +332,7 @@ export default function Auth({ mode }: { mode: Mode }) {
             </>
           )}
         </div>
-        <a
+        {!workspacePending && <a
           className="guestEntry"
           href="#/lab/syntax"
           onClick={e => {
@@ -290,7 +341,7 @@ export default function Auth({ mode }: { mode: Mode }) {
           }}
         >
           Continue as guest <ArrowRight size={15} />
-        </a>
+        </a>}
       </section>
 
       <aside className="accessAside" aria-label="Learning preview">

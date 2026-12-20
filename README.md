@@ -100,7 +100,7 @@ On the deployed hostname, check that:
 
 - Email/password signup, login and password reset work.
 - The **Continue with Google** button opens Google's account chooser and returns to the site.
-- A newly signed-in account can save progress, reload and see it again.
+- A newly signed-in account can save progress, reload, close and reopen the app on the same browser, and see it again. A profile-sync failure should offer a retry without signing out. Explicit sign-out must remove the saved session.
 - Classroom creation, joining, assignment submission and review work between two test accounts.
 - No browser console errors report an unauthorized domain, disabled provider, missing Firebase config or denied Firestore rule.
 
