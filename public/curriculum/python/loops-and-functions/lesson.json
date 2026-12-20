@@ -22,5 +22,17 @@
    "Accumulators keep a running result across loop passes.",
    "Every recursion needs a base case that stops the descent."
   ]
+ },
+ "meta": {
+  "prereqs": [
+   "conditions-and-operators"
+  ],
+  "objectives": [
+   "range(a, b) stops before b.",
+   "Accumulators keep a running result across loop passes.",
+   "Every recursion needs a base case that stops the descent."
+  ],
+  "concepts": [],
+  "version": 1
  }
 }

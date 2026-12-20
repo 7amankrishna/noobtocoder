@@ -1,0 +1,211 @@
+{
+ "id": "inheritance-and-polymorphism",
+ "exercises": [
+  {
+   "id": "java.inheritance-and-polymorphism.quiz-1",
+   "format": "quiz",
+   "level": 3,
+   "prompt": "What does `class Dog extends Animal` establish?",
+   "hint": "Read it as an English sentence.",
+   "explanation": "extends builds an is-a relationship: a Dog object is an Animal wherever an Animal is expected.",
+   "options": [
+    "Dog is an Animal: it inherits Animal's fields and methods",
+    "Animal is a Dog: Animal inherits from Dog",
+    "Dog and Animal are unrelated classes with similar names",
+    "Dog copies Animal's source code at compile time"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "java.inheritance-and-polymorphism.predict-2",
+   "format": "predict",
+   "level": 3,
+   "prompt": "What does this program print?",
+   "hint": "The reference type picks the visible methods; the object picks the behaviour.",
+   "explanation": "x is declared Animal but holds a Dog, so the overridden speak() runs — polymorphism in one line.",
+   "hint2": "Worked example with different values: new Animal() would print \"...\".",
+   "answer": "woof",
+   "code": "class Animal {\n    String speak() { return \"...\"; }\n}\nclass Dog extends Animal {\n    String speak() { return \"woof\"; }\n}\npublic class Main {\n    public static void main(String[] args) {\n        Animal x = new Dog();\n        System.out.println(x.speak());\n    }\n}"
+  },
+  {
+   "id": "java.inheritance-and-polymorphism.truefalse-3",
+   "format": "truefalse",
+   "level": 3,
+   "prompt": "Judge the claim: a subclass inherits the public methods of its superclass unless it overrides them.",
+   "hint": "What does a Dog object have unless it redefines something?",
+   "explanation": "Inheritance brings the parent's methods along; an override replaces one, the rest remain available.",
+   "code": "class Animal {\n    public String speak() { return \"...\"; }\n}\nclass Dog extends Animal {\n    public String speak() { return \"woof\"; }\n}",
+   "answer": true
+  },
+  {
+   "id": "java.inheritance-and-polymorphism.match-4",
+   "format": "match",
+   "level": 3,
+   "prompt": "Match each keyword to its job.",
+   "hint": "One builds the relationship, one documents a replacement, one reaches upward.",
+   "explanation": "extends inherits, @Override documents, super delegates to the parent.",
+   "pairs": [
+    {
+     "left": "extends",
+     "right": "Creates an is-a relationship with a superclass"
+    },
+    {
+     "left": "@Override",
+     "right": "Documents that a method intentionally replaces a parent method"
+    },
+    {
+     "left": "super",
+     "right": "Calls the parent constructor or parent method"
+    }
+   ]
+  },
+  {
+   "id": "java.inheritance-and-polymorphism.fill-5",
+   "format": "fill",
+   "level": 3,
+   "prompt": "Complete the declaration so Dog inherits from Animal.",
+   "hint": "The parent class comes after extends.",
+   "explanation": "extends names the superclass — Animal is the one being inherited.",
+   "code": "class Animal { }\nclass Dog extends {{0}} { }",
+   "blanks": [
+    {
+     "choices": [
+      "Animal",
+      "Dog",
+      "String"
+     ],
+     "answer": "Animal"
+    }
+   ]
+  },
+  {
+   "id": "java.inheritance-and-polymorphism.debug-6",
+   "format": "debug",
+   "level": 4,
+   "prompt": "Creating a Dog prints \"...\" instead of \"woof\". Find the bug.",
+   "hint": "An override must match the parent's name and signature exactly.",
+   "explanation": "Java only overrides on an exact signature match — a differently named method simply adds a new one.",
+   "hint2": "Worked example: with speak() spelled correctly, the Dog version runs.",
+   "code": "class Animal {\n    String speak() { return \"...\"; }\n}\nclass Dog extends Animal {\n    String Speaks() { return \"woof\"; }\n}\npublic class Main {\n    public static void main(String[] args) {\n        Dog d = new Dog();\n        System.out.println(d.speak());\n    }\n}",
+   "bugLine": 5,
+   "lineChoices": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "reasons": [
+    "Line 5 is named Speaks, not speak — so it is a new method, not an override",
+    "Line 2 should be private",
+    "Line 10 creates the wrong class",
+    "Line 11 should print Speaks()"
+   ],
+   "reasonAnswer": 0,
+   "fix": "Rename Speaks to speak."
+  },
+  {
+   "id": "java.inheritance-and-polymorphism.code-7",
+   "format": "code",
+   "level": 4,
+   "prompt": "Define a Counter class with a tick() method, then read n, tick n times, and print the count.",
+   "hint": "The object keeps its own state — tick updates that state, main only calls it.",
+   "explanation": "Each tick() call increments the object's own field; after n calls the field holds n.",
+   "hint2": "Worked example with different values: input 1 prints 1.",
+   "cases": [
+    {
+     "input": "3",
+     "output": "3"
+    },
+    {
+     "input": "0",
+     "output": "0"
+    }
+   ],
+   "stdin": true,
+   "solution": "import java.util.Scanner;\nclass Counter {\n    int n = 0;\n    void tick() {\n        n++;\n    }\n}\npublic class Main {\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        int times = in.nextInt();\n        Counter c = new Counter();\n        for (int i = 0; i < times; i++) {\n            c.tick();\n        }\n        System.out.println(c.n);\n    }\n}",
+   "starter": "import java.util.Scanner;\nclass Counter {\n    // a field n and a method tick() that increments it\n}\npublic class Main {\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        int times = in.nextInt();\n        Counter c = new Counter();\n        // tick n times, then print c.n\n    }\n}"
+  },
+  {
+   "id": "java.inheritance-and-polymorphism.multiselect-8",
+   "format": "multiselect",
+   "level": 3,
+   "prompt": "Which of these are object-oriented programming principles?",
+   "hint": "One of the four is something a compiler does, not a design idea.",
+   "explanation": "Encapsulation, inheritance and polymorphism are OOP pillars; compilation is just how Java runs.",
+   "hint3": "Think about bundling data with behaviour, is-a relationships, and many shapes behind one interface.",
+   "options": [
+    "Encapsulation",
+    "Inheritance",
+    "Polymorphism",
+    "Compilation"
+   ],
+   "answers": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "id": "java.inheritance-and-polymorphism.explain-9",
+   "format": "explain",
+   "level": 4,
+   "prompt": "When would you model a Car with an Engine field instead of extending Engine? Explain the rule of thumb.",
+   "hint": "Ask \"is a car an engine?\" out loud.",
+   "explanation": "Inheritance couples types along a real is-a axis; composition assembles behaviour from parts that stay interchangeable.",
+   "modelAnswer": "extends should model a true is-a relationship: a Car is not an Engine, so inheriting from it would be nonsense — you could not drive() an Engine or honk() a Car through that hierarchy. Composition (\"Car has an Engine\") keeps the two concepts independent: the engine can be swapped, tested and replaced without touching Car's type. The rule of thumb: if you can honestly say \"every X is a Y\" forever, extend; otherwise, hold it as a field."
+  },
+  {
+   "id": "java.inheritance-and-polymorphism.memlab-10",
+   "format": "memlab",
+   "level": 3,
+   "prompt": "Step through the allocations and the shared reference — then answer.",
+   "hint": "In Java a variable holds a reference — copying it copies the address.",
+   "explanation": "Both names hold 0x1000: one object, two references — exactly the aliasing behaviour of Dog d2 = d1.",
+   "hint2": "Worked example: a second new would get the next address, 0x1010.",
+   "ops": [
+    {
+     "op": "alloc",
+     "ptr": "a",
+     "bytes": 8
+    },
+    {
+     "op": "store",
+     "ptr": "a",
+     "value": "woof"
+    },
+    {
+     "op": "copy",
+     "from": "a",
+     "to": "b"
+    }
+   ],
+   "asks": [
+    {
+     "question": "What address do a and b share after b = a?",
+     "answer": "0x1000",
+     "choices": [
+      "0x1000",
+      "0x1010",
+      "NULL"
+     ]
+    },
+    {
+     "question": "How many objects exist after the copy?",
+     "answer": "1",
+     "choices": [
+      "1",
+      "2",
+      "0"
+     ]
+    }
+   ]
+  }
+ ]
+}

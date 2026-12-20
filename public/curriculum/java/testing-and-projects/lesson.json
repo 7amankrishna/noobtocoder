@@ -22,5 +22,17 @@
    "Name tests after behaviour; cover edges first.",
    "Reproduce small, fix the cause, re-run everything."
   ]
+ },
+ "meta": {
+  "prereqs": [
+   "collections-and-errors"
+  ],
+  "objectives": [
+   "Separate model, logic and wiring.",
+   "Name tests after behaviour; cover edges first.",
+   "Reproduce small, fix the cause, re-run everything."
+  ],
+  "concepts": [],
+  "version": 1
  }
 }

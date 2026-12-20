@@ -22,5 +22,17 @@
    "Strings are immutable — build new ones.",
    "Methods take arguments and return exactly one result."
   ]
+ },
+ "meta": {
+  "prereqs": [
+   "input-validation"
+  ],
+  "objectives": [
+   "Array indices run 0 … length-1; bad ones throw.",
+   "Strings are immutable — build new ones.",
+   "Methods take arguments and return exactly one result."
+  ],
+  "concepts": [],
+  "version": 1
  }
 }

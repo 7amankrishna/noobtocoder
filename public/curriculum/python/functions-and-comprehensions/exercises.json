@@ -1,0 +1,155 @@
+{
+ "id": "functions-and-comprehensions",
+ "exercises": [
+  {
+   "id": "python.functions-and-comprehensions.quiz-1",
+   "format": "quiz",
+   "level": 2,
+   "prompt": "Where can a local variable be used?",
+   "hint": "Locals are created when the function runs and destroyed when it returns.",
+   "explanation": "A local lives in the function's own scope — outside it does not exist.",
+   "options": [
+    "Only inside the function that created it",
+    "Anywhere in the program after the function is defined",
+    "Only inside loops",
+    "In every function that has the same name"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "python.functions-and-comprehensions.predict-2",
+   "format": "predict",
+   "level": 2,
+   "prompt": "What does this program print?",
+   "hint": "The comprehension visits each value once and collects n * 2.",
+   "explanation": "Each value is doubled into a new list: 2, 4 and 6.",
+   "answer": "[2, 4, 6]",
+   "code": "nums = [1, 2, 3]\ndouble = [n * 2 for n in nums]\nprint(double)"
+  },
+  {
+   "id": "python.functions-and-comprehensions.arrange-3",
+   "format": "arrange",
+   "level": 2,
+   "prompt": "Arrange these lines into a working program that prints the area of a 3 × 4 rectangle.",
+   "hint": "Define the function before you call it, and calculate before you print.",
+   "explanation": "The def creates area, the call computes 12, and print shows it.",
+   "lines": [
+    "def area(w, h):",
+    "    return w * h",
+    "first = area(3, 4)",
+    "print(first)"
+   ]
+  },
+  {
+   "id": "python.functions-and-comprehensions.arraylab-4",
+   "format": "arraylab",
+   "level": 3,
+   "prompt": "Use the workbench to apply these operations to the list: set index 1 to 7, insert 1 at index 0, then remove index 2.",
+   "hint": "Apply them in the order written — each operation changes what index 2 means.",
+   "explanation": "Update gives [5, 7, 9], the insert gives [1, 5, 7, 9], and removing index 2 drops the 7 — leaving [1, 5, 9].",
+   "hint2": "Worked example with different values: after the first operation the list is [5, 7, 9].",
+   "start": [
+    "5",
+    "2",
+    "9"
+   ],
+   "ops": [
+    {
+     "op": "update",
+     "index": 1,
+     "value": "7"
+    },
+    {
+     "op": "insert",
+     "index": 0,
+     "value": "1"
+    },
+    {
+     "op": "remove",
+     "index": 2
+    }
+   ]
+  },
+  {
+   "id": "python.functions-and-comprehensions.fill-5",
+   "format": "fill",
+   "level": 3,
+   "prompt": "Complete the comprehension so the program prints 4 (the number of squares collected).",
+   "hint": "The expression before \"for\" is what gets collected into the list.",
+   "explanation": "range(4) produces four values, so four squares are collected and len reports 4.",
+   "code": "squares = [{{0}} for n in range(4)]\nprint(len(squares))",
+   "blanks": [
+    {
+     "choices": [
+      "n * n",
+      "range",
+      "len"
+     ],
+     "answer": "n * n"
+    }
+   ]
+  },
+  {
+   "id": "python.functions-and-comprehensions.step-6",
+   "format": "step",
+   "level": 3,
+   "prompt": "The program is about to call add(2, 3). What happens first?",
+   "hint": "Every call gets its own workspace for its parameters.",
+   "explanation": "A call creates a new frame where the parameters hold the arguments; only then does the body run.",
+   "code": "def add(a, b):\n    return a + b\n\nx = add(2, 3)\nprint(x)",
+   "state": "the call add(2, 3) is about to execute",
+   "options": [
+    "A new frame is created binding a = 2 and b = 3",
+    "x becomes 5 without any frame",
+    "An error — add is not defined yet",
+    "print runs before the call"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "python.functions-and-comprehensions.code-7",
+   "format": "code",
+   "level": 3,
+   "prompt": "Read one word and print it reversed.",
+   "hint": "reversed() walks the string backwards; join() glues the pieces into text.",
+   "explanation": "reversed(word) yields the characters from last to first, and join combines them into one new string.",
+   "hint2": "Worked example with different values: \"de\" reversed is \"ed\".",
+   "starter": "word = input().strip()\n",
+   "cases": [
+    {
+     "input": "abc",
+     "output": "cba"
+    },
+    {
+     "input": "Ada",
+     "output": "adA"
+    }
+   ],
+   "stdin": true,
+   "solution": "word = input().strip()\nprint(\"\".join(reversed(word)))"
+  },
+  {
+   "id": "python.functions-and-comprehensions.compare-8",
+   "format": "compare",
+   "level": 4,
+   "prompt": "Which statement compares these two ways of building a list?",
+   "hint": "Count the passes over nums in each solution.",
+   "explanation": "Both visit every value exactly once — same work, same result; the comprehension is simply the shorter spelling.",
+   "a": {
+    "label": "Solution A",
+    "code": "result = []\nfor n in nums:\n    result.append(n * 2)"
+   },
+   "b": {
+    "label": "Solution B",
+    "code": "result = [n * 2 for n in nums]"
+   },
+   "options": [
+    "They take about the same time — B just expresses the same single pass more directly",
+    "A is always faster because loops avoid function calls",
+    "B is O(n²) because of the brackets",
+    "They produce different lists"
+   ],
+   "answer": 0
+  }
+ ]
+}

@@ -22,5 +22,17 @@
    "&& needs both sides true; || needs one.",
    "Say the rule in English before writing the condition."
   ]
+ },
+ "meta": {
+  "prereqs": [
+   "characters-and-strings"
+  ],
+  "objectives": [
+   "== compares; = assigns.",
+   "&& needs both sides true; || needs one.",
+   "Say the rule in English before writing the condition."
+  ],
+  "concepts": [],
+  "version": 1
  }
 }

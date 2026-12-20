@@ -4,7 +4,7 @@
 
 [Open Syntax in Action](https://noobtocoder.vercel.app/#/syntax/python) · [Learn Programming](https://noobtocoder.vercel.app/#/code)
 
-Meet **CodeLook** at `/#/code` — the adaptive learning studio: bite-sized lessons across C, C++, Java and Python with 12 interactive exercise formats (predict the output, find the bug, arrange the code, write the program…), five adaptive difficulty levels, XP, achievements, a Mistake Notebook with spaced revision, a placement assessment and the Voice Tutor. Don't memorize code — learn to think in code. The classic program curriculum remains at `/#/learn`.
+Meet **CodeLook** at `/#/code` — the adaptive learning studio: bite-sized lessons across C, C++, Java and Python with 19 interactive exercise formats (predict the output, find the bug, repair the program, array workbench, memory lab, write the program…), five adaptive difficulty levels, twelve seeded training sessions, XP, achievements, a Mistake Notebook with spaced revision, a placement assessment and the Voice Tutor. Don't memorize code — learn to think in code. The classic program curriculum remains at `/#/learn`.
 
 Follow your own program through the editor, the values it changes and the text it prints. Choose **Python → Examples → Dijkstra · heapq** and press **Visualize**. Jump to the end for the shortest distances, then use Previous iteration to inspect `dist`. Change the B → D weight from 5 to 1. The distance to D drops from 8 to 4.
 

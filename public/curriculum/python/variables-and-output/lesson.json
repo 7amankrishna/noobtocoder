@@ -22,5 +22,15 @@
    "print evaluates expressions before printing them.",
    "input() returns text; int(...) converts it to a number."
   ]
+ },
+ "meta": {
+  "prereqs": [],
+  "objectives": [
+   "A variable is a name attached to a value.",
+   "print evaluates expressions before printing them.",
+   "input() returns text; int(...) converts it to a number."
+  ],
+  "concepts": [],
+  "version": 1
  }
 }

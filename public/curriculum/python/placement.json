@@ -136,6 +136,37 @@
    "explanation": "3 was added to the set, so the membership test prints True.",
    "id": "python.placement.p10",
    "stage": "advanced"
+  },
+  {
+   "format": "truefalse",
+   "level": 1,
+   "prompt": "Judge the claim: \"Python numbers the first character of a string as 1.\"",
+   "answer": false,
+   "hint": "Count positions the way Python does.",
+   "explanation": "Positions start at 0 — s[0] is the first character.",
+   "id": "python.placement.p11",
+   "stage": "foundation"
+  },
+  {
+   "format": "multiselect",
+   "level": 2,
+   "prompt": "Which of these are Python collection types?",
+   "options": [
+    "List",
+    "Dictionary",
+    "Integer",
+    "Set"
+   ],
+   "answers": [
+    0,
+    1,
+    3
+   ],
+   "hint": "One of the four stores a single value, not a collection.",
+   "hint3": "Lists hold order, dictionaries hold key→value pairs, sets hold unique values.",
+   "explanation": "List, Dictionary and Set are collections; Integer is a single numeric value.",
+   "id": "python.placement.p12",
+   "stage": "core"
   }
  ]
 }

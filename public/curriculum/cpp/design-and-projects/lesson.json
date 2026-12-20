@@ -22,5 +22,17 @@
    "Test edges and state invariants early.",
    "Reproduce bugs small; fix the first wrong assumption."
   ]
+ },
+ "meta": {
+  "prereqs": [
+   "modern-cpp"
+  ],
+  "objectives": [
+   "Separate interface from implementation.",
+   "Test edges and state invariants early.",
+   "Reproduce bugs small; fix the first wrong assumption."
+  ],
+  "concepts": [],
+  "version": 1
  }
 }

@@ -136,6 +136,37 @@
    "explanation": "3 > 2 is true, so the result is 10.",
    "id": "java.placement.p10",
    "stage": "advanced"
+  },
+  {
+   "format": "truefalse",
+   "level": 1,
+   "prompt": "Judge the claim: \"nextLine() reads the whole line, including spaces between words.\"",
+   "answer": true,
+   "hint": "Compare it with next(), which stops at the first space.",
+   "explanation": "nextLine consumes up to the newline — spaces and all; next and nextInt stop earlier.",
+   "id": "java.placement.p11",
+   "stage": "foundation"
+  },
+  {
+   "format": "multiselect",
+   "level": 3,
+   "prompt": "Which statements about Java methods are true?",
+   "options": [
+    "Parameters are local to the method",
+    "A method must be declared with a return type",
+    "Methods may be called before they appear in the file",
+    "Methods can only ever return int"
+   ],
+   "answers": [
+    0,
+    1,
+    2
+   ],
+   "hint": "One of the four contradicts everything you have seen.",
+   "hint3": "Think about scope, the header syntax, and where Java looks up methods.",
+   "explanation": "Parameters are locals, every header names a return type (void included), and class members may be used in any order — but returning values is not limited to int.",
+   "id": "java.placement.p12",
+   "stage": "solving"
   }
  ]
 }

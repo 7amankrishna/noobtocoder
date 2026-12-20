@@ -22,5 +22,15 @@
    "Every variable has a declared type the compiler checks.",
    "endl finishes the output line."
   ]
+ },
+ "meta": {
+  "prereqs": [],
+  "objectives": [
+   "cout writes; cin reads.",
+   "Every variable has a declared type the compiler checks.",
+   "endl finishes the output line."
+  ],
+  "concepts": [],
+  "version": 1
  }
 }

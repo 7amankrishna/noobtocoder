@@ -1,0 +1,38 @@
+{
+ "id": "recursion-and-tracing",
+ "language": "cpp",
+ "title": "Recursion and call tracing",
+ "stage": "solving",
+ "lesson": {
+  "title": "Solving smaller copies of the problem",
+  "summary": "A recursive function calls itself on a smaller input until a base case answers directly — then the stack unwinds.",
+  "paragraphs": [
+   "Every recursive function needs two parts: a base case that stops the descent (n == 0 returns 1) and a recursive step that moves toward it (n * f(n - 1)). Without the base case the calls never end and the stack overflows.",
+   "Each call gets its own frame with its own copy of the parameters. Tracing means drawing these frames: f(4) waits for f(3), which waits for f(2) — and only when the base case answers do the multiplications actually happen, on the way back up.",
+   "Recursion mirrors how you would explain the problem out loud (\"the sum of 1..n is n plus the sum of 1..n-1\"), which is why it maps so cleanly onto tree and graph problems. The cost is the stack: depth equals the number of pending calls."
+  ],
+  "narration": "The function asks the same question about a smaller number each time, until it reaches zero and answers one. Then each waiting frame multiplies its own value with the answer coming back: one, two, six, twenty four. The frames exist on the call stack and disappear as the answers return.",
+  "example": {
+   "code": "#include <iostream>\nusing namespace std;\nint sum(int n) {\n    if (n <= 0) return 0;\n    return n + sum(n - 1);\n}\nint main() {\n    cout << sum(4) << endl;\n    return 0;\n}",
+   "output": "10",
+   "narration": "sum of four calls sum of three, which calls sum of two, then sum of one, then sum of zero. Zero answers zero, and each frame adds its own n on the way back: ten in total."
+  },
+  "takeaways": [
+   "Base case first — it is what stops the descent.",
+   "Each call has its own frame and its own parameters.",
+   "The real work often happens while unwinding."
+  ]
+ },
+ "meta": {
+  "prereqs": [
+   "loops-functions-refs"
+  ],
+  "objectives": [
+   "Base case first — it is what stops the descent.",
+   "Each call has its own frame and its own parameters.",
+   "The real work often happens while unwinding."
+  ],
+  "concepts": [],
+  "version": 1
+ }
+}

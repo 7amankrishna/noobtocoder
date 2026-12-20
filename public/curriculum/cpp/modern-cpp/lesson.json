@@ -22,5 +22,17 @@
    "smart pointers make ownership explicit.",
    "templates write the logic once for every type."
   ]
+ },
+ "meta": {
+  "prereqs": [
+   "vectors-and-arrays"
+  ],
+  "objectives": [
+   "RAII releases resources automatically at scope exit.",
+   "smart pointers make ownership explicit.",
+   "templates write the logic once for every type."
+  ],
+  "concepts": [],
+  "version": 1
  }
 }

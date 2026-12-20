@@ -4,10 +4,30 @@
  * live in the LessonPlayer.
  */
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowDown, ArrowUp, GripVertical } from 'lucide-react'
+import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUp,
+  GripVertical,
+  Plus,
+  RotateCcw,
+  Trash2,
+  Undo2,
+  Check as CheckIcon
+} from 'lucide-react'
 import type { Exercise, Lang } from '../types'
 import { FORMAT_LABELS } from '../types'
-import { normalize, seedFromId, shuffleWithSeed, type CheckResult, type ExerciseAnswer } from '../grading'
+import {
+  describeArrayOp,
+  normalize,
+  seedFromId,
+  shuffleWithSeed,
+  simulateArray,
+  simulateMemory,
+  type CheckResult,
+  type ExerciseAnswer
+} from '../grading'
 
 import { Source, Memory, Calls } from './Walkthrough'
 
@@ -21,9 +41,11 @@ export function isReady(ex: Exercise, a: ExerciseAnswer | null) {
     case 'fill':
       return ex.format === 'fill' && ex.blanks.every((_, i) => !!a.tokens[i]?.trim())
     case 'trace':
-      return ex.format === 'trace' && ex.asks.every((_, i) => !!a.answers[i]?.trim())
+      return (ex.format === 'trace' || ex.format === 'memlab') && ex.asks.every((_, i) => !!a.answers[i]?.trim())
     case 'match':
       return ex.format === 'match' && ex.pairs.every((_, i) => a.pairs[i] >= 0)
+    case 'multi':
+      return a.indices.length > 0
     default:
       return true
   }
@@ -77,6 +99,10 @@ function Body(props: BodyProps) {
     case 'quiz':
     case 'compare':
       return <ChoiceBody {...props} options={exercise.options} correct={exercise.answer} />
+    case 'step':
+      return <StepBody {...props} />
+    case 'complexity':
+      return <ComplexityBody {...props} />
     case 'predict':
     case 'recursion':
       return <PredictBody {...props} />
@@ -87,11 +113,20 @@ function Body(props: BodyProps) {
       return <DebugBody {...props} />
     case 'trace':
       return <TraceBody {...props} />
+    case 'memlab':
+      return <MemLabBody {...props} />
     case 'fill':
       return <FillBody {...props} />
     case 'match':
       return <MatchBody {...props} />
+    case 'multiselect':
+      return <MultiSelectBody {...props} />
+    case 'truefalse':
+      return <TrueFalseBody {...props} />
+    case 'arraylab':
+      return <ArrayLabBody {...props} />
     case 'code':
+    case 'fix':
       return <CodeBody {...props} />
     case 'explain':
       return <ExplainBody {...props} />
@@ -570,20 +605,162 @@ function MatchBody(props: BodyProps) {
   )
 }
 
-/* ---------------- code ---------------- */
+/* ---------------- step (predict next execution) ---------------- */
+
+function StepBody(props: BodyProps) {
+  const ex = props.exercise
+  if (ex.format !== 'step') return null
+  return (
+    <>
+      <div className="ck-code-block">
+        <span className="ck-code-lang">{ex.language || props.lang}</span>
+        <Source code={ex.code} lang={ex.language || props.lang} />
+      </div>
+      {ex.state && (
+        <p className="ck-prompt-extra">
+          <b>Machine state:</b> {ex.state}
+        </p>
+      )}
+      <p className="ck-prompt-extra">What happens next?</p>
+      <OptionRows
+        options={ex.options}
+        selected={props.answer?.kind === 'choice' ? props.answer.index : null}
+        correct={ex.answer}
+        checked={props.checked}
+        onSelect={(i) => props.onAnswer({ kind: 'choice', index: i })}
+      />
+    </>
+  )
+}
+
+/* ---------------- complexity (time / space) ---------------- */
+
+function ComplexityBody(props: BodyProps) {
+  const ex = props.exercise
+  if (ex.format !== 'complexity') return null
+  return (
+    <>
+      <div className="ck-code-block">
+        <span className="ck-code-lang">
+          {ex.language || props.lang} · {ex.measure === 'space' ? 'space cost' : 'time cost'}
+        </span>
+        <Source code={ex.code} lang={ex.language || props.lang} />
+      </div>
+      <OptionRows
+        options={ex.options}
+        selected={props.answer?.kind === 'choice' ? props.answer.index : null}
+        correct={ex.answer}
+        checked={props.checked}
+        onSelect={(i) => props.onAnswer({ kind: 'choice', index: i })}
+      />
+    </>
+  )
+}
+
+/* ---------------- multiselect (all that apply) ---------------- */
+
+function MultiSelectBody(props: BodyProps) {
+  const ex = props.exercise
+  if (ex.format !== 'multiselect') return null
+  const chosen = props.answer?.kind === 'multi' ? props.answer.indices : []
+  const toggle = (i: number) => {
+    if (props.checked) return
+    const next = chosen.includes(i) ? chosen.filter(x => x !== i) : [...chosen, i].sort((a, b) => a - b)
+    props.onAnswer({ kind: 'multi', indices: next })
+  }
+  return (
+    <>
+      <p className="ck-prompt-extra">Select every correct option — there is more than one.</p>
+      <div className="ck-options" role="group" aria-label="Choose all correct options">
+        {ex.options.map((opt, i) => {
+          const picked = chosen.includes(i)
+          const correct = ex.answers.includes(i)
+          let cls = 'ck-option'
+          if (!props.checked && picked) cls += ' is-selected'
+          if (props.checked && correct) cls += ' is-correct'
+          if (props.checked && picked && !correct) cls += ' is-wrong'
+          return (
+            <button
+              key={i}
+              type="button"
+              className={cls}
+              aria-pressed={picked}
+              disabled={props.checked}
+              onClick={() => toggle(i)}
+            >
+              <span className="ck-key">
+                {props.checked ? (correct ? '✓' : picked ? '×' : '·') : picked ? '☑' : '☐'}
+              </span>
+              <span>{opt}</span>
+            </button>
+          )
+        })}
+      </div>
+      {props.checked && props.result?.parts && (
+        <small style={{ color: props.result.ok ? 'var(--ck-good)' : 'var(--ck-ink-soft)' }}>
+          {props.result.parts.filter(Boolean).length} of {ex.options.length} options judged correctly
+        </small>
+      )}
+    </>
+  )
+}
+
+/* ---------------- true / false ---------------- */
+
+function TrueFalseBody(props: BodyProps) {
+  const ex = props.exercise
+  if (ex.format !== 'truefalse') return null
+  const sel = props.answer?.kind === 'tf' ? props.answer.value : null
+  return (
+    <>
+      {ex.code && (
+        <div className="ck-code-block">
+          <span className="ck-code-lang">{ex.language || props.lang}</span>
+          <Source code={ex.code} lang={ex.language || props.lang} />
+        </div>
+      )}
+      <div className="ck-options ck-tf" role="group" aria-label="True or false">
+        {[true, false].map((v) => {
+          const isCorrect = v === ex.answer
+          let cls = 'ck-option'
+          if (!props.checked && sel === v) cls += ' is-selected'
+          if (props.checked && isCorrect) cls += ' is-correct'
+          if (props.checked && sel === v && !isCorrect) cls += ' is-wrong'
+          return (
+            <button
+              key={String(v)}
+              type="button"
+              className={cls}
+              aria-pressed={sel === v}
+              disabled={props.checked}
+              onClick={() => props.onAnswer({ kind: 'tf', value: v })}
+            >
+              <span className="ck-key">{props.checked ? (isCorrect ? '✓' : sel === v ? '×' : '·') : v ? 'T' : 'F'}</span>
+              <span>{v ? 'True' : 'False'}</span>
+            </button>
+          )
+        })}
+      </div>
+    </>
+  )
+}
+
+/* ---------------- code / fix ---------------- */
 
 function CodeBody(props: BodyProps) {
   const ex = props.exercise
-  if (ex.format !== 'code') return null
-  const source = props.answer?.kind === 'text' ? props.answer.text : (ex.starter ?? '')
+  if (ex.format !== 'code' && ex.format !== 'fix') return null
+  const isFix = ex.format === 'fix'
+  const source = props.answer?.kind === 'text' ? props.answer.text : isFix ? ex.broken : (ex.starter ?? '')
+  const cases = ex.cases
   return (
     <>
       <div className="ck-split">
         <div>
-          <h3>Editor · {props.lang}</h3>
+          <h3>{isFix ? 'Repair the program' : 'Editor'} · {props.lang}</h3>
           <textarea
             className="ck-editor"
-            aria-label="Program editor"
+            aria-label={isFix ? 'Broken program editor' : 'Program editor'}
             disabled={props.checked}
             autoCapitalize="off"
             autoCorrect="off"
@@ -595,7 +772,7 @@ function CodeBody(props: BodyProps) {
         <div>
           <h3>Test cases</h3>
           <div className="ck-cases">
-            {ex.cases.map((c, i) => {
+            {cases.map((c, i) => {
               const st = props.caseStates?.[i] ?? 'idle'
               return (
                 <div key={i} className={`ck-case ${st === 'pass' ? 'is-pass' : st === 'fail' ? 'is-fail' : ''}`}>
@@ -623,6 +800,327 @@ function CodeBody(props: BodyProps) {
             })}
           </div>
         </div>
+      </div>
+    </>
+  )
+}
+
+/* ---------------- arraylab (interactive array workbench) ---------------- */
+
+function sameArray(a: string[], b: string[]): boolean {
+  return a.length === b.length && a.every((v, i) => normalize(v) === normalize(b[i]))
+}
+
+function ArrayLabBody(props: BodyProps) {
+  const ex = props.exercise
+  if (ex.format !== 'arraylab') return null
+  const start = ex.start // captured: hoisted helpers below need the narrowed value
+  const values = props.answer?.kind === 'array' ? props.answer.values : start
+  const [selected, setSelected] = useState(0)
+  const [val, setVal] = useState('')
+  const [history, setHistory] = useState<string[][]>([])
+
+  // Publish the starting array once so Check works even if untouched.
+  useEffect(() => {
+    if (!props.checked && props.answer?.kind !== 'array') props.onAnswer({ kind: 'array', values: start })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ex.id])
+
+  // Expected state after each prefix of the authored operation list.
+  const states = useMemo(() => {
+    const s = [ex.start]
+    for (let k = 1; k <= ex.ops.length; k++) s.push(simulateArray(ex.start, ex.ops.slice(0, k)))
+    return s
+  }, [ex])
+
+  const idx = Math.max(0, Math.min(selected, Math.max(0, values.length - 1)))
+  const target = states[states.length - 1]
+  const parts = props.checked && props.result?.parts ? props.result.parts : null
+
+  function apply(next: string[]) {
+    if (props.checked) return
+    setHistory((h) => [...h, values])
+    props.onAnswer({ kind: 'array', values: next })
+  }
+
+  function insert() {
+    const v = val.trim()
+    if (!v) return
+    const next = values.slice()
+    next.splice(idx, 0, v)
+    apply(next)
+    setVal('')
+  }
+
+  function update() {
+    const v = val.trim()
+    if (!v || idx >= values.length) return
+    const next = values.slice()
+    next[idx] = v
+    apply(next)
+    setVal('')
+  }
+
+  function remove() {
+    if (idx >= values.length) return
+    const next = values.slice()
+    next.splice(idx, 1)
+    apply(next)
+    setSelected(Math.max(0, idx - 1))
+  }
+
+  function undo() {
+    if (!history.length) return
+    const prev = history[history.length - 1]
+    setHistory(history.slice(0, -1))
+    props.onAnswer({ kind: 'array', values: prev })
+  }
+
+  function reset() {
+    setHistory([])
+    setSelected(0)
+    setVal('')
+    props.onAnswer({ kind: 'array', values: start })
+  }
+
+  return (
+    <>
+      <div className="ck-array">
+        <div className="ck-array-cells" role="group" aria-label="Array cells">
+          {values.map((v, i) => {
+            let cls = 'ck-array-cell'
+            if (!props.checked && i === idx) cls += ' is-selected'
+            if (parts && parts[i] === false) cls += ' is-bad'
+            if (parts && parts[i] === true) cls += ' is-ok'
+            return (
+              <button
+                key={i}
+                type="button"
+                className={cls}
+                aria-pressed={i === idx}
+                aria-label={`Index ${i}, value ${v}`}
+                disabled={props.checked}
+                onClick={() => setSelected(i)}
+              >
+                <small>{i}</small>
+                <b>{v}</b>
+              </button>
+            )
+          })}
+          {values.length === 0 && <span className="ck-array-empty">array is empty</span>}
+        </div>
+
+        <div className="ck-array-ops">
+          <b>Operations · apply in order</b>
+          <ol>
+            {ex.ops.map((o, k) => {
+              const done = sameArray(values, states[k + 1])
+              return (
+                <li key={k} data-done={done || undefined}>
+                  {describeArrayOp(o)} {done && <CheckIcon size={13} aria-label="done" />}
+                </li>
+              )
+            })}
+          </ol>
+        </div>
+
+        <div className="ck-array-controls">
+          <input
+            className="ck-text-answer"
+            aria-label="Value"
+            placeholder="value…"
+            value={val}
+            disabled={props.checked}
+            autoCapitalize="off"
+            spellCheck={false}
+            onChange={(e) => setVal(e.target.value)}
+          />
+          <button type="button" className="ck-btn ck-btn-ghost ck-btn-sm" disabled={props.checked} onClick={insert}>
+            <Plus size={14} /> Insert at {idx}
+          </button>
+          <button type="button" className="ck-btn ck-btn-ghost ck-btn-sm" disabled={props.checked} onClick={update}>
+            Set {idx} =
+          </button>
+          <button type="button" className="ck-btn ck-btn-ghost ck-btn-sm" disabled={props.checked} onClick={remove}>
+            <Trash2 size={14} /> Remove {idx}
+          </button>
+          <button
+            type="button"
+            className="ck-btn ck-btn-ghost ck-btn-sm"
+            disabled={props.checked || !history.length}
+            onClick={undo}
+          >
+            <Undo2 size={14} /> Undo
+          </button>
+          <button type="button" className="ck-btn ck-btn-ghost ck-btn-sm" disabled={props.checked} onClick={reset}>
+            <RotateCcw size={14} /> Reset
+          </button>
+        </div>
+        <p className="ck-prompt-extra">
+          Tap a cell to select index {idx}, then use the controls. Apply every operation, then check.
+        </p>
+      </div>
+      {props.checked && target && (
+        <p className="ck-prompt-extra">
+          <b>Target state:</b> [{target.join(', ')}]
+        </p>
+      )}
+    </>
+  )
+}
+
+/* ---------------- memlab (interactive memory / pointer lab) ---------------- */
+
+function MemLabBody(props: BodyProps) {
+  const ex = props.exercise
+  if (ex.format !== 'memlab') return null
+  const frames = useMemo(() => simulateMemory(ex.ops), [ex])
+  const [step, setStep] = useState(0)
+  const frame = frames[Math.min(step, Math.max(0, frames.length - 1))]
+  const answers = props.answer?.kind === 'trace' ? props.answer.answers : []
+
+  return (
+    <>
+      <div className="ck-memlab" data-sim="conceptual">
+        <div className="ck-memlab-head">
+          <span className="ck-chip ck-chip-outline">Conceptual simulation</span>
+          <div className="ck-stepper">
+            <button
+              type="button"
+              aria-label="Previous memory step"
+              disabled={!step || props.checked}
+              onClick={() => setStep((s) => Math.max(0, s - 1))}
+            >
+              <ArrowLeft size={15} />
+            </button>
+            Step {frames.length ? step + 1 : 0} / {frames.length}
+            <button
+              type="button"
+              aria-label="Next memory step"
+              disabled={step >= frames.length - 1 || props.checked}
+              onClick={() => setStep((s) => Math.min(frames.length - 1, s + 1))}
+            >
+              <ArrowRight size={15} />
+            </button>
+          </div>
+        </div>
+
+        {frame && (
+          <>
+            <div className="ck-code-block">
+              <span className="ck-code-lang">operation</span>
+              <pre>{frame.label}</pre>
+            </div>
+            <div className="ck-memlab-grid">
+              <div>
+                <b className="ck-eyebrow">Stack</b>
+                <div className="ck-vars">
+                  {Object.keys(frame.stack).length === 0 && <small>—</small>}
+                  {Object.entries(frame.stack).map(([k, v]) => (
+                    <code key={k}>
+                      {k}
+                      <b>{v}</b>
+                    </code>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <b className="ck-eyebrow">Heap</b>
+                <table className="ck-mem-table">
+                  <thead>
+                    <tr>
+                      <th>addr</th>
+                      <th>size</th>
+                      <th>value</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {frame.heap.length === 0 && (
+                      <tr>
+                        <td colSpan={4}>
+                          <small>no blocks yet</small>
+                        </td>
+                      </tr>
+                    )}
+                    {frame.heap.map((b) => (
+                      <tr key={b.id} data-freed={b.freed || undefined}>
+                        <td>{b.addr}</td>
+                        <td>{b.bytes}B</td>
+                        <td>{b.value ?? '—'}</td>
+                        <td>{b.freed ? 'freed' : 'live'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <div>
+                <b className="ck-eyebrow">Pointers</b>
+                <div className="ck-vars">
+                  {Object.keys(frame.pointers).length === 0 && <small>—</small>}
+                  {Object.entries(frame.pointers).map(([k, v]) => {
+                    const dangling =
+                      v !== null && frame.heap.some((b) => b.addr === v && b.freed)
+                    return (
+                      <code key={k} data-dangling={dangling || undefined}>
+                        {k}
+                        <b>{v ?? 'NULL'}</b>
+                      </code>
+                    )
+                  })}
+                </div>
+              </div>
+            </div>
+            {frame.note && <p className="ck-prompt-extra">{frame.note}</p>}
+          </>
+        )}
+      </div>
+
+      <div className="ck-asks">
+        {ex.asks.map((a, i) => (
+          <div className="ck-ask" key={i}>
+            <label>
+              {i + 1}. {a.question}
+            </label>
+            {a.choices ? (
+              <OptionRows
+                options={a.choices}
+                selected={
+                  answers[i] !== undefined
+                    ? a.choices.findIndex((c) => normalize(c) === normalize(answers[i]))
+                    : null
+                }
+                correct={a.choices.findIndex((c) => normalize(c) === normalize(a.answer))}
+                checked={props.checked}
+                onSelect={(k) => {
+                  const next = answers.slice()
+                  next[i] = a.choices![k]
+                  props.onAnswer({ kind: 'trace', answers: next })
+                }}
+              />
+            ) : (
+              <input
+                className="ck-text-answer"
+                value={answers[i] ?? ''}
+                disabled={props.checked}
+                aria-label={a.question}
+                placeholder="Your answer…"
+                onChange={(e) => {
+                  const next = answers.slice()
+                  next[i] = e.target.value
+                  props.onAnswer({ kind: 'trace', answers: next })
+                }}
+              />
+            )}
+            {props.checked && props.result?.parts && (
+              <small
+                style={{ color: props.result.parts[i] ? 'var(--ck-good)' : 'var(--ck-bad)', fontWeight: 700 }}
+              >
+                {props.result.parts[i] ? '✓ correct' : `✕ the answer is ${a.answer}`}
+              </small>
+            )}
+          </div>
+        ))}
       </div>
     </>
   )

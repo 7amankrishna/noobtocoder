@@ -1,0 +1,168 @@
+{
+ "id": "classes-and-objects",
+ "exercises": [
+  {
+   "id": "python.classes-and-objects.quiz-1",
+   "format": "quiz",
+   "level": 3,
+   "prompt": "When does __init__ run?",
+   "hint": "Its other name is \"constructor\".",
+   "explanation": "__init__ initialises a brand-new object at the moment of creation.",
+   "options": [
+    "When an object is created",
+    "Every time a method is called",
+    "When the class file is imported, once per program",
+    "Only when the object is deleted"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "python.classes-and-objects.predict-2",
+   "format": "predict",
+   "level": 3,
+   "prompt": "What does this program print?",
+   "hint": "Each tick adds one to the same object.",
+   "explanation": "The first tick makes n = 1, the second makes n = 2 and returns it — that is what prints.",
+   "hint2": "Worked example with different values: a third tick would return 3.",
+   "answer": "2",
+   "code": "class Counter:\n    def __init__(self):\n        self.n = 0\n    def tick(self):\n        self.n += 1\n        return self.n\n\nc = Counter()\nc.tick()\nprint(c.tick())"
+  },
+  {
+   "id": "python.classes-and-objects.truefalse-3",
+   "format": "truefalse",
+   "level": 3,
+   "prompt": "Judge the claim.",
+   "hint": "Ask what self refers to when the method runs.",
+   "explanation": "self is the object the method was called on, so self.v stores the value on that object — b.v then reads it.",
+   "code": "class Box:\n    def __init__(self, v):\n        self.v = v\n\nb = Box(7)\nprint(b.v)",
+   "answer": true
+  },
+  {
+   "id": "python.classes-and-objects.fill-4",
+   "format": "fill",
+   "level": 3,
+   "prompt": "Complete the constructor so each Box remembers its own value.",
+   "hint": "Python passes the object explicitly as the first parameter.",
+   "explanation": "self is the conventional first parameter — it is the object being built.",
+   "code": "class Box:\n    def __init__(self, v):\n        {{0}}.v = v",
+   "blanks": [
+    {
+     "choices": [
+      "self",
+      "this",
+      "Box"
+     ],
+     "answer": "self"
+    }
+   ]
+  },
+  {
+   "id": "python.classes-and-objects.arrange-5",
+   "format": "arrange",
+   "level": 4,
+   "prompt": "Arrange these lines into a program that defines a class and uses it.",
+   "hint": "The class must exist before you instantiate it; the object before you call on it.",
+   "explanation": "Define the class, create an instance, then call the method — printing \"woof\".",
+   "lines": [
+    "class Dog:",
+    "    def bark(self):",
+    "        return \"woof\"",
+    "d = Dog()",
+    "print(d.bark())"
+   ]
+  },
+  {
+   "id": "python.classes-and-objects.memlab-6",
+   "format": "memlab",
+   "level": 3,
+   "prompt": "Step through the reference assignments, then answer the questions.",
+   "hint": "Copying a reference copies the address, not the object.",
+   "explanation": "Both names hold 0x1000 — they alias one object, so writing through either is visible through both.",
+   "hint2": "Worked example: a second alloc would get the next address, 0x1010.",
+   "ops": [
+    {
+     "op": "alloc",
+     "ptr": "p",
+     "bytes": 8
+    },
+    {
+     "op": "store",
+     "ptr": "p",
+     "value": "7"
+    },
+    {
+     "op": "copy",
+     "from": "p",
+     "to": "q"
+    }
+   ],
+   "asks": [
+    {
+     "question": "What address do p and q both hold after q = p?",
+     "answer": "0x1000",
+     "choices": [
+      "0x1000",
+      "0x1010",
+      "NULL"
+     ]
+    },
+    {
+     "question": "Do p and q describe the same object?",
+     "answer": "yes",
+     "choices": [
+      "yes",
+      "no"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "python.classes-and-objects.code-7",
+   "format": "code",
+   "level": 4,
+   "prompt": "Define a class Box that stores one value, then read a number, wrap it and print the stored value.",
+   "hint": "The constructor takes the value and stores it on self.",
+   "explanation": "init stores the argument as an attribute; creating the object with n passes the value in, and b.v reads it back.",
+   "hint2": "Worked example with different values: input 9 creates Box(9) and prints 9.",
+   "cases": [
+    {
+     "input": "5",
+     "output": "5"
+    },
+    {
+     "input": "-2",
+     "output": "-2"
+    }
+   ],
+   "stdin": true,
+   "solution": "class Box:\n    def __init__(self, v):\n        self.v = v\n\nn = int(input())\nb = Box(n)\nprint(b.v)"
+  },
+  {
+   "id": "python.classes-and-objects.debug-8",
+   "format": "debug",
+   "level": 4,
+   "prompt": "Creating the object works, but calling tick crashes. Find the bug.",
+   "hint": "Compare the parameters of __init__ with the parameters of tick.",
+   "explanation": "Every instance method receives the object as its first argument — without self, the body cannot reach the object's state.",
+   "code": "class Counter:\n    def __init__(self):\n        self.n = 0\n    def tick():\n        self.n += 1\n\nc = Counter()\nc.tick()",
+   "bugLine": 4,
+   "lineChoices": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "reasons": [
+    "Line 4 defines tick without self, so the method never receives the object",
+    "Line 2 should not use self",
+    "Line 7 creates the wrong class",
+    "Line 5 should use a local variable instead"
+   ],
+   "reasonAnswer": 0,
+   "fix": "def tick(self):"
+  }
+ ]
+}

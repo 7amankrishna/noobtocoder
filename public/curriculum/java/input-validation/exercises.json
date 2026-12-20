@@ -1,0 +1,152 @@
+{
+ "id": "input-validation",
+ "exercises": [
+  {
+   "id": "java.input-validation.quiz-1",
+   "format": "quiz",
+   "level": 2,
+   "prompt": "Where should input from the user be validated?",
+   "hint": "One check at the door beats five checks in the hallway.",
+   "explanation": "Validating at the boundary keeps the inner logic simple and the checks in one place.",
+   "options": [
+    "As early as possible, before the value reaches the logic",
+    "Only in the final output stage",
+    "Nowhere — the compiler checks it",
+    "Inside every method that uses the value"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "java.input-validation.truefalse-2",
+   "format": "truefalse",
+   "level": 2,
+   "prompt": "Judge the claim: Integer.parseInt(\"abc\") throws NumberFormatException.",
+   "hint": "What kind of value is \"abc\" when a number is demanded?",
+   "explanation": "The text cannot be parsed as an integer, so the conversion throws NumberFormatException — which this catch handles.",
+   "code": "try {\n    int n = Integer.parseInt(\"abc\");\n} catch (NumberFormatException e) {\n    System.out.println(\"invalid\");\n}",
+   "answer": true
+  },
+  {
+   "id": "java.input-validation.debug-3",
+   "format": "debug",
+   "level": 3,
+   "prompt": "A 18-year-old is rejected as under age. Find the bug.",
+   "hint": "The rule is \"18 or more\" — check whether the boundary value itself passes.",
+   "explanation": "Off-by-one at the boundary: >= includes 18, > excludes it.",
+   "hint2": "Worked example with different values: age 17 correctly fails; age 18 should not.",
+   "code": "import java.util.Scanner;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        int age = in.nextInt();\n        if (age > 18) {\n            System.out.println(\"ELIGIBLE\");\n        } else {\n            System.out.println(\"NOT ELIGIBLE\");\n        }\n    }\n}",
+   "bugLine": 6,
+   "lineChoices": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "reasons": [
+    "Line 6 uses > instead of >=, so exactly 18 falls into the else branch",
+    "Line 5 should read a String instead of an int",
+    "Line 7 prints the wrong label",
+    "Line 10 closes the class too early"
+   ],
+   "reasonAnswer": 0,
+   "fix": "if (age >= 18)"
+  },
+  {
+   "id": "java.input-validation.fill-4",
+   "format": "fill",
+   "level": 3,
+   "prompt": "Complete the condition so adults (18 and over) pass the check.",
+   "hint": "The boundary value itself must be included.",
+   "explanation": ">= reads \"greater than or equal to\" and admits exactly-18 users.",
+   "code": "int age = in.nextInt();\nif (age {{0}} 18) {\n    System.out.println(\"ELIGIBLE\");\n}",
+   "blanks": [
+    {
+     "choices": [
+      ">=",
+      ">",
+      "=="
+     ],
+     "answer": ">="
+    }
+   ]
+  },
+  {
+   "id": "java.input-validation.step-5",
+   "format": "step",
+   "level": 3,
+   "prompt": "The user typed -5 for a score. What should the guarded program do next?",
+   "hint": "Validation means the bad value never reaches the logic.",
+   "explanation": "A failed check must divert the flow — report or re-prompt — so the logic only ever sees valid data.",
+   "code": "int score = in.nextInt();\nif (score < 0 || score > 100) {\n    // ???\n}\n// use score",
+   "state": "the range check has just evaluated to true",
+   "options": [
+    "Reject the value — report the error instead of using score",
+    "Continue and use -5 in the logic",
+    "Silently change the score to 0 without telling the user",
+    "Throw away the whole program"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "java.input-validation.code-6",
+   "format": "code",
+   "level": 3,
+   "prompt": "Read a score and print PASS (50–100), FAIL (0–49), or INVALID when outside 0–100.",
+   "hint": "Check the range first, then the pass mark.",
+   "explanation": "The first branch traps out-of-range values; the remaining two split at the pass mark.",
+   "hint2": "Worked example with different values: 101 prints INVALID, 50 prints PASS.",
+   "cases": [
+    {
+     "input": "75",
+     "output": "PASS"
+    },
+    {
+     "input": "30",
+     "output": "FAIL"
+    },
+    {
+     "input": "150",
+     "output": "INVALID"
+    }
+   ],
+   "stdin": true,
+   "solution": "import java.util.Scanner;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        int score = in.nextInt();\n        if (score < 0 || score > 100) {\n            System.out.println(\"INVALID\");\n        } else if (score >= 50) {\n            System.out.println(\"PASS\");\n        } else {\n            System.out.println(\"FAIL\");\n        }\n    }\n}",
+   "starter": "import java.util.Scanner;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        int score = in.nextInt();\n        // INVALID outside 0..100, PASS at 50+, else FAIL\n    }\n}"
+  },
+  {
+   "id": "java.input-validation.explain-7",
+   "format": "explain",
+   "level": 4,
+   "prompt": "Explain why validating the same age in five different methods is a design problem.",
+   "hint": "What happens when the rule changes next month?",
+   "explanation": "Duplicate checks scatter the contract; boundary validation keeps one trustworthy entry point.",
+   "modelAnswer": "When every method re-checks the same rule, the rule lives in five places — and the moment the rule changes (18 becomes 21), you must find and fix all five, hoping none is missed. It also hides the real contract: callers cannot tell which methods tolerate bad data and which assume good data. The fix is to validate once where the data enters, then let the rest of the program trust its own inputs, with a single source of truth for the rule itself."
+  },
+  {
+   "id": "java.input-validation.multiselect-8",
+   "format": "multiselect",
+   "level": 2,
+   "prompt": "Which of these deserve validation before use?",
+   "hint": "One of the four can never be wrong at runtime.",
+   "explanation": "Anything from outside the program is a claim: parses, ranges and formats all need checking. Compile-time constants do not.",
+   "hint3": "Validation protects against values that vary — which sources can vary?",
+   "options": [
+    "Text converted to numbers with parseInt",
+    "Values read from files or the network",
+    "Numbers the user typed into a form",
+    "Constants you wrote yourself in the source"
+   ],
+   "answers": [
+    0,
+    1,
+    2
+   ]
+  }
+ ]
+}

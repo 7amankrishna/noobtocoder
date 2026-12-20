@@ -1,0 +1,165 @@
+{
+ "id": "strings-and-text",
+ "exercises": [
+  {
+   "id": "python.strings-and-text.quiz-1",
+   "format": "quiz",
+   "level": 1,
+   "prompt": "What does s[0] give you for s = \"CodeLook\"?",
+   "hint": "Counting of positions starts at zero.",
+   "explanation": "Python counts positions from 0, so s[0] reads the first character, \"C\".",
+   "options": [
+    "The character \"C\"",
+    "The whole string \"CodeLook\"",
+    "An error — strings have no index 0",
+    "The last character"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "python.strings-and-text.truefalse-2",
+   "format": "truefalse",
+   "level": 1,
+   "prompt": "Judge the claim.",
+   "hint": "Look at what print shows for s after the method call.",
+   "explanation": "upper() returns a new string — t holds \"AD\" while s is still \"ad\". Strings are immutable.",
+   "code": "s = \"ad\"\nt = s.upper()\nprint(s, t)",
+   "answer": false
+  },
+  {
+   "id": "python.strings-and-text.predict-3",
+   "format": "predict",
+   "level": 2,
+   "prompt": "What does this program print?",
+   "hint": "word[1] is the second character; word[-1] counts from the end.",
+   "explanation": "Index 1 is \"o\", index -1 is the last character \"p\", and the word has 4 characters.",
+   "hint2": "Worked example with different values: for \"hi\", word[1] is \"i\", word[-1] is \"i\", len is 2.",
+   "answer": "o p 4",
+   "code": "word = \"loop\"\nprint(word[1], word[-1], len(word))"
+  },
+  {
+   "id": "python.strings-and-text.fill-4",
+   "format": "fill",
+   "level": 2,
+   "prompt": "Complete the program so it prints Ada from the lowercase name.",
+   "hint": "You need a method that returns a new string with the first letter uppercase.",
+   "explanation": "capitalize() returns a new string with only the first character uppercase: \"Ada\".",
+   "code": "name = \"ada\"\nprint(name{{0}})",
+   "blanks": [
+    {
+     "choices": [
+      ".capitalize()",
+      ".split()",
+      "[0]",
+      ".append()"
+     ],
+     "answer": ".capitalize()"
+    }
+   ]
+  },
+  {
+   "id": "python.strings-and-text.step-5",
+   "format": "step",
+   "level": 2,
+   "prompt": "The loop below walks over the characters of a string. What happens next?",
+   "hint": "A for loop over a string visits every character, one per pass.",
+   "explanation": "Three characters mean three passes: after \"c\", total is 3, and that is what prints.",
+   "code": "total = 0\nfor ch in \"abc\":\n    total += 1\nprint(total)",
+   "state": "the loop has already visited \"a\" and \"b\"; total is 2",
+   "options": [
+    "total becomes 3 for \"c\", then prints 3",
+    "total stays 2 and prints 2",
+    "the loop stops — strings cannot be looped",
+    "an error: ch is not a number"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "python.strings-and-text.multiselect-6",
+   "format": "multiselect",
+   "level": 2,
+   "prompt": "Which of these are string methods?",
+   "hint": "Two of the five belong to lists, one to a C++ vector.",
+   "explanation": "upper(), split() and strip() are string methods. append() belongs to lists and push_back() to C++ vectors.",
+   "hint3": "upper, split and strip all start with a string and return text-shaped results.",
+   "options": [
+    "upper()",
+    "split()",
+    "push_back()",
+    "strip()",
+    "append()"
+   ],
+   "answers": [
+    0,
+    1,
+    3
+   ]
+  },
+  {
+   "id": "python.strings-and-text.code-7",
+   "format": "code",
+   "level": 3,
+   "prompt": "Read one word and print how many characters it has.",
+   "hint": "Strip the trailing newline, then ask for the length.",
+   "explanation": "input() includes the newline, strip() removes it, and len() counts the remaining characters.",
+   "hint2": "Worked example with different values: input \"abc\" prints 3.",
+   "starter": "word = input().strip()\n",
+   "cases": [
+    {
+     "input": "hello",
+     "output": "5"
+    },
+    {
+     "input": "CodeLook",
+     "output": "8"
+    }
+   ],
+   "stdin": true,
+   "solution": "word = input().strip()\nprint(len(word))"
+  },
+  {
+   "id": "python.strings-and-text.match-8",
+   "format": "match",
+   "level": 2,
+   "prompt": "Match each string method to the job it does.",
+   "hint": "Think about what shape the data has before and after each call.",
+   "explanation": "strip cleans the edges, split explodes text into a list, and join glues a list back into text.",
+   "pairs": [
+    {
+     "left": "strip()",
+     "right": "Removes spaces at both ends"
+    },
+    {
+     "left": "split()",
+     "right": "Breaks text into a list of pieces"
+    },
+    {
+     "left": "join()",
+     "right": "Combines a list into one string"
+    }
+   ]
+  },
+  {
+   "id": "python.strings-and-text.fix-9",
+   "format": "fix",
+   "level": 3,
+   "prompt": "This program should print the length of the word, but it prints the word itself. Repair it.",
+   "hint": "The prompt asks how many characters, not what they are.",
+   "explanation": "print(word) echoes the text; print(len(word)) prints the count of characters.",
+   "hint2": "Worked example with different values: input \"abc\" should print 3.",
+   "broken": "word = input().strip()\nprint(word)\n",
+   "cases": [
+    {
+     "input": "hello",
+     "output": "5"
+    },
+    {
+     "input": "Ada",
+     "output": "3"
+    }
+   ],
+   "stdin": true,
+   "solution": "word = input().strip()\nprint(len(word))"
+  }
+ ]
+}

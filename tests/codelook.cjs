@@ -29,11 +29,15 @@ const LANGS = ['c', 'cpp', 'java', 'python']
 const LEVELS = new Set([1, 2, 3, 4, 5])
 const FORMATS = new Set([
   'quiz', 'predict', 'arrange', 'debug', 'trace', 'code',
-  'fill', 'match', 'pseudocode', 'recursion', 'compare', 'explain'
+  'fill', 'match', 'pseudocode', 'recursion', 'compare', 'explain',
+  'multiselect', 'truefalse', 'step', 'complexity', 'fix', 'arraylab', 'memlab'
 ])
 const STAGE_IDS = new Set(['foundation', 'logical', 'solving', 'core', 'advanced', 'independent'])
 
 const byExerciseId = new Map()
+const arrayLabs = []
+const memLabs = []
+const topicIdsByLang = new Map()
 
 function checkExerciseShape(ex, where) {
   ok(typeof ex.id === 'string' && ex.id.length > 3, `${where}: missing id`)
@@ -42,6 +46,7 @@ function checkExerciseShape(ex, where) {
   ok(typeof ex.prompt === 'string' && ex.prompt.length > 5, `${where}: thin prompt`)
   ok(typeof ex.hint === 'string' && ex.hint.length > 5, `${where}: thin hint`)
   ok(typeof ex.explanation === 'string' && ex.explanation.length > 5, `${where}: thin explanation`)
+  if (ex.hint3 !== undefined) ok(typeof ex.hint3 === 'string' && ex.hint3.length > 10, `${where}: thin hint3`)
   if (byExerciseId.has(ex.id)) failures.push(`${where}: duplicate id ${ex.id}`)
   byExerciseId.set(ex.id, ex)
   switch (ex.format) {
@@ -99,6 +104,54 @@ function checkExerciseShape(ex, where) {
     case 'explain':
       ok(typeof ex.modelAnswer === 'string' && ex.modelAnswer.length > 20, `${where}: modelAnswer`)
       break
+    case 'multiselect':
+      ok(Array.isArray(ex.options) && ex.options.length >= 2, `${where}: options`)
+      ok(Array.isArray(ex.answers) && ex.answers.length >= 2, `${where}: multiselect needs >= 2 correct answers`)
+      ok(new Set(ex.answers).size === ex.answers.length, `${where}: duplicate correct answers`)
+      ok(ex.answers.every(i => Number.isInteger(i) && i >= 0 && i < ex.options.length), `${where}: answer indices`)
+      break
+    case 'truefalse':
+      ok(typeof ex.answer === 'boolean', `${where}: truefalse answer must be boolean`)
+      if (ex.code !== undefined) ok(typeof ex.code === 'string' && ex.code.length > 3, `${where}: code`)
+      break
+    case 'step':
+      ok(typeof ex.code === 'string' && ex.code.length > 3, `${where}: code`)
+      ok(Array.isArray(ex.options) && ex.options.length >= 2, `${where}: options`)
+      ok(Number.isInteger(ex.answer) && ex.answer >= 0 && ex.answer < ex.options.length, `${where}: answer index`)
+      if (ex.state !== undefined) ok(typeof ex.state === 'string' && ex.state.length > 3, `${where}: state`)
+      break
+    case 'complexity':
+      ok(typeof ex.code === 'string' && ex.code.length > 3, `${where}: code`)
+      ok(Array.isArray(ex.options) && ex.options.length >= 2, `${where}: options`)
+      ok(Number.isInteger(ex.answer) && ex.answer >= 0 && ex.answer < ex.options.length, `${where}: answer index`)
+      ok(ex.measure === undefined || ex.measure === 'time' || ex.measure === 'space', `${where}: measure`)
+      break
+    case 'fix':
+      ok(typeof ex.broken === 'string' && ex.broken.length > 3, `${where}: broken source`)
+      ok(typeof ex.solution === 'string' && ex.solution.length > 3, `${where}: solution`)
+      ok(ex.broken !== ex.solution, `${where}: broken equals solution`)
+      ok(Array.isArray(ex.cases) && ex.cases.length >= 1, `${where}: cases`)
+      for (const c of ex.cases) {
+        ok(typeof c.output === 'string', `${where}: case output`)
+        ok(typeof c.input === 'string', `${where}: case input`)
+      }
+      break
+    case 'arraylab':
+      ok(Array.isArray(ex.start) && ex.start.length >= 1, `${where}: start array`)
+      ok(Array.isArray(ex.ops) && ex.ops.length >= 1, `${where}: ops`)
+      for (const o of ex.ops) {
+        ok(['insert', 'update', 'remove'].includes(o.op), `${where}: op kind`)
+        ok(Number.isInteger(o.index) && o.index >= 0, `${where}: op index`)
+        if (o.op !== 'remove') ok(typeof o.value === 'string' && o.value.length > 0, `${where}: op value`)
+      }
+      arrayLabs.push(ex)
+      break
+    case 'memlab':
+      ok(Array.isArray(ex.ops) && ex.ops.length >= 1, `${where}: ops`)
+      ok(Array.isArray(ex.asks) && ex.asks.length >= 1, `${where}: asks`)
+      for (const a of ex.asks) ok(typeof a.answer === 'string' && a.answer.length > 0, `${where}: ask answer`)
+      memLabs.push(ex)
+      break
     default:
       failures.push(`${where}: unhandled format ${ex.format}`)
   }
@@ -110,6 +163,8 @@ for (const lang of LANGS) {
   const manifest = JSON.parse(fs.readFileSync(path.join(dir, 'manifest.json'), 'utf8'))
   ok(manifest.language === lang, `${lang}: manifest language`)
   ok(Array.isArray(manifest.stages) && manifest.stages.length === 6, `${lang}: 6 stages`)
+  const topicIds = new Set(manifest.topics.map(t => t.id))
+  topicIdsByLang.set(lang, topicIds)
   for (const s of manifest.stages) ok(STAGE_IDS.has(s.id), `${lang}: bad stage ${s.id}`)
   ok(Array.isArray(manifest.topics) && manifest.topics.length === manifest.stages.flatMap(s => s.topics).length, `${lang}: topic counts agree`)
   let exerciseTotal = 0
@@ -122,6 +177,24 @@ for (const lang of LANGS) {
     const body = JSON.parse(fs.readFileSync(exPath, 'utf8'))
     ok(lesson.lesson && lesson.lesson.title && lesson.lesson.summary, `${lang}/${t.id}: lesson fields`)
     ok(Array.isArray(lesson.lesson.paragraphs) && lesson.lesson.paragraphs.length >= 2, `${lang}/${t.id}: lesson paragraphs`)
+    const meta = lesson.meta
+    ok(
+      meta && Array.isArray(meta.prereqs) && Array.isArray(meta.objectives) &&
+      Array.isArray(meta.concepts) && Number.isInteger(meta.version) && meta.version >= 1,
+      `${lang}/${t.id}: lesson meta (prereqs/objectives/concepts/version)`
+    )
+    if (meta) {
+      ok(
+        meta.prereqs.every(p => topicIds.has(p) && p !== t.id),
+        `${lang}/${t.id}: prereqs must reference other topics of the same language`
+      )
+      ok(meta.prereqs.length <= 3, `${lang}/${t.id}: at most three prerequisites`)
+      ok(
+        meta.objectives.length >= 1 && meta.objectives.every(o => typeof o === 'string' && o.length > 5),
+        `${lang}/${t.id}: objectives must be measurable statements`
+      )
+      ok(meta.concepts.every(c => typeof c === 'string' && c.length > 1), `${lang}/${t.id}: concept ids`)
+    }
     ok(Array.isArray(body.exercises) && body.exercises.length === t.exerciseCount, `${lang}/${t.id}: exercise count`)
     exerciseTotal += body.exercises.length
     for (const ex of body.exercises) checkExerciseShape(ex, `${lang}/${t.id}/${ex.id}`)
@@ -146,7 +219,7 @@ function exec(language, source, input) {
 for (const ex of byExerciseId.values()) {
   const lang = ex.id.split('.')[0]
   const engineLang = lang === 'python' ? 'python' : lang
-  if (ex.format === 'code') {
+  if (ex.format === 'code' || ex.format === 'fix') {
     const trim = x => String(x || '').replace(/\n+$/, '')
     for (const c of ex.cases) {
       const r = exec(engineLang, ex.solution, c.input)
@@ -157,6 +230,15 @@ for (const ex of byExerciseId.values()) {
     }
     // Also verify the starter compiles conceptually (non-empty) and differs from solution
     if (ex.starter !== undefined) ok(ex.starter !== ex.solution, `${ex.id}: starter equals solution`)
+    if (ex.format === 'fix') {
+      // The broken program must actually misbehave on at least one case,
+      // otherwise there is nothing to repair.
+      const behaves = ex.cases.every(c => {
+        const r = exec(engineLang, ex.broken, c.input)
+        return !r.error && String(r.output || '').replace(/\n+$/, '') === String(c.output).replace(/\n+$/, '')
+      })
+      ok(!behaves, `${ex.id}: broken program passes every case — nothing to fix`)
+    }
   }
   if ((ex.format === 'predict' || ex.format === 'recursion') && ex.code && !/input\s*\(/.test(ex.code) && !/scanf|Scanner|cin/.test(ex.code)) {
     const r = exec(engineLang, ex.code, '')
@@ -381,6 +463,98 @@ ok(new Set(s1).size === 5, 'shuffle keeps all items')
   let ms2 = review.recordMistake([], e, 0)
   ms2 = review.reviseMistake(ms2, 'ex1', false, 2 * 86400000)
   ok(ms2[0].interval === 1 && !ms2[0].fixed, 'wrong revision resets the interval')
+}
+
+// --- new formats (multiselect, truefalse, step, complexity, arraylab, memlab) ---
+{
+  const multi = { id: 't.ms', format: 'multiselect', level: 2, prompt: 'p', hint: 'h', explanation: 'e', options: ['a', 'b', 'c'], answers: [0, 2] }
+  ok(grading.checkExercise(multi, { kind: 'multi', indices: [0, 2] }).ok, 'multiselect exact set correct')
+  ok(!grading.checkExercise(multi, { kind: 'multi', indices: [0] }).ok, 'multiselect missing option rejected')
+  ok(!grading.checkExercise(multi, { kind: 'multi', indices: [0, 1, 2] }).ok, 'multiselect extra option rejected')
+  ok(!grading.checkExercise(multi, { kind: 'multi', indices: [] }).ok, 'multiselect empty rejected')
+
+  const tf = { id: 't.tf', format: 'truefalse', level: 1, prompt: 'p', hint: 'h', explanation: 'e', answer: true }
+  ok(grading.checkExercise(tf, { kind: 'tf', value: true }).ok, 'truefalse correct')
+  ok(!grading.checkExercise(tf, { kind: 'tf', value: false }).ok, 'truefalse wrong')
+
+  const stepEx = { id: 't.st', format: 'step', level: 3, prompt: 'p', hint: 'h', explanation: 'e', code: 'x', options: ['a', 'b'], answer: 1 }
+  ok(grading.checkExercise(stepEx, { kind: 'choice', index: 1 }).ok, 'step correct')
+  ok(!grading.checkExercise(stepEx, { kind: 'choice', index: 0 }).ok, 'step wrong')
+  ok(!grading.checkExercise(stepEx, { kind: 'choice', index: 9 }).ok, 'step out-of-range rejected')
+
+  const cplx = { id: 't.cx', format: 'complexity', level: 4, prompt: 'p', hint: 'h', explanation: 'e', code: 'x', options: ['O(1)', 'O(n)'], answer: 1 }
+  ok(grading.checkExercise(cplx, { kind: 'choice', index: 1 }).ok, 'complexity correct')
+  ok(!grading.checkExercise(cplx, { kind: 'choice', index: 0 }).ok, 'complexity wrong')
+
+  const lab = {
+    id: 't.al', format: 'arraylab', level: 3, prompt: 'p', hint: 'h', explanation: 'e',
+    start: ['1', '2'],
+    ops: [{ op: 'insert', index: 1, value: '9' }, { op: 'remove', index: 0 }]
+  }
+  const target = grading.simulateArray(lab.start, lab.ops)
+  ok(JSON.stringify(target) === '["9","2"]', `simulateArray order (got ${JSON.stringify(target)})`)
+  ok(grading.checkExercise(lab, { kind: 'array', values: target }).ok, 'arraylab target state correct')
+  ok(!grading.checkExercise(lab, { kind: 'array', values: ['1', '2'] }).ok, 'arraylab untouched rejected')
+  ok(!grading.checkExercise(lab, { kind: 'array', values: ['9'] }).ok, 'arraylab wrong length rejected')
+  ok(grading.describeArrayOp(lab.ops[0]) === 'Insert 9 at index 1', 'describeArrayOp renders the checklist')
+
+  const frames = grading.simulateMemory([
+    { op: 'stack', name: 'n', value: '4' },
+    { op: 'alloc', ptr: 'p', bytes: 4 },
+    { op: 'store', ptr: 'p', value: '7' },
+    { op: 'copy', from: 'p', to: 'q' },
+    { op: 'free', ptr: 'p' }
+  ])
+  ok(frames.length === 5, 'simulateMemory emits one frame per op')
+  ok(frames[0].stack.n === '4', 'stack local recorded')
+  ok(frames[1].heap.length === 1 && frames[1].pointers.p === frames[1].heap[0].addr, 'alloc creates block + pointer')
+  ok(frames[2].heap[0].value === '7', 'store writes through the pointer')
+  ok(frames[3].pointers.q === frames[3].pointers.p, 'copy aliases the same address')
+  ok(frames[4].heap[0].freed && frames[4].pointers.q === frames[3].pointers.p, 'free marks block, alias dangles')
+  const dup = grading.simulateMemory([{ op: 'alloc', ptr: 'p', bytes: 4 }, { op: 'alloc', ptr: 'q', bytes: 4 }])
+  ok(dup[1].heap[0].addr !== dup[1].heap[1].addr, 'each alloc gets its own address')
+
+  // Authored array labs: every op index must be valid against the evolving array.
+  for (const ex of arrayLabs) {
+    const arr = ex.start.slice()
+    let valid = true
+    for (const o of ex.ops) {
+      if (o.op === 'insert') {
+        if (o.index > arr.length) valid = false
+        else arr.splice(o.index, 0, o.value)
+      } else if (o.op === 'update') {
+        if (o.index >= arr.length) valid = false
+        else arr[o.index] = o.value
+      } else {
+        if (o.index >= arr.length) valid = false
+        else arr.splice(o.index, 1)
+      }
+    }
+    ok(valid, `${ex.id}: arraylab op index out of range for the evolving array`)
+    ok(grading.simulateArray(ex.start, ex.ops).length >= 0, `${ex.id}: arraylab simulation runs`)
+  }
+
+  // Authored memory labs: pointer ops must be well-ordered (use after alloc)
+  // and quoted addresses must exist in the simulated heap.
+  for (const ex of memLabs) {
+    const frames2 = grading.simulateMemory(ex.ops)
+    ok(frames2.length === ex.ops.length, `${ex.id}: one frame per op`)
+    const live = new Set()
+    let ordered = true
+    for (const o of ex.ops) {
+      if (o.op === 'alloc') live.add(o.ptr)
+      else if (o.op === 'copy') {
+        if (!live.has(o.from)) ordered = false
+        live.add(o.to)
+      } else if (o.op === 'store' || o.op === 'free') {
+        if (!live.has(o.ptr)) ordered = false
+      }
+    }
+    ok(ordered, `${ex.id}: pointer used before it was created`)
+    const addrs = new Set(frames2.flatMap(f => f.heap.map(b => b.addr)))
+    const quoted = ex.asks.flatMap(a => (a.answer.match(/0x[0-9a-f]+/g) || []))
+    ok(quoted.every(q => addrs.has(q)), `${ex.id}: ask answers quote addresses the simulation never produces`)
+  }
 }
 
 /* ---------------- report ---------------- */

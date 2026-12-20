@@ -1,0 +1,38 @@
+{
+ "id": "methods-and-recursion",
+ "language": "java",
+ "title": "Methods and recursion",
+ "stage": "solving",
+ "lesson": {
+  "title": "Name the steps, reuse the reasoning",
+  "summary": "Methods package a step behind a name; recursion applies the same name to a smaller problem.",
+  "paragraphs": [
+   "A method has a signature (return type, name, parameters) and a body. Parameters are local: the caller passes values, the method works with its own copies, and return hands the answer back. Overloading lets one name serve several shapes — as long as each version does the same job.",
+   "Recursion replaces a loop with self-reference: sum(n) = n + sum(n - 1), with a base case that answers directly. Each call gets its own frame; the deep frame returns first and every waiting frame finishes the arithmetic on the way back.",
+   "Choose recursion when the problem is naturally self-similar (trees, nested structures, divide and choose); choose a loop when the state is a simple counter. Either way, name your steps — a method with one clear job is a sentence in the story of your program."
+  ],
+  "narration": "The method sum takes a number and adds it to the sum of everything smaller. Zero answers zero immediately. Each waiting frame then adds its own number as the answers come back up, and the outermost frame prints the final total.",
+  "example": {
+   "code": "public class Main {\n    static int sum(int n) {\n        if (n <= 0) return 0;\n        return n + sum(n - 1);\n    }\n    public static void main(String[] args) {\n        System.out.println(sum(4));\n    }\n}",
+   "output": "10",
+   "narration": "Sum of four calls sum of three, down to sum of zero, which answers zero. Then each frame adds its own n: one, three, six, ten — and ten is printed."
+  },
+  "takeaways": [
+   "Parameters are local copies owned by the method.",
+   "Base case first, recursive step second.",
+   "Overloads share a name — keep them sharing a meaning."
+  ]
+ },
+ "meta": {
+  "prereqs": [
+   "arrays-and-strings"
+  ],
+  "objectives": [
+   "Parameters are local copies owned by the method.",
+   "Base case first, recursive step second.",
+   "Overloads share a name — keep them sharing a meaning."
+  ],
+  "concepts": [],
+  "version": 1
+ }
+}

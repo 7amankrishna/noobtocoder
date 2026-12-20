@@ -1,0 +1,158 @@
+{
+ "id": "sorting-and-searching",
+ "exercises": [
+  {
+   "id": "c.sorting-and-searching.trace-1",
+   "format": "trace",
+   "level": 3,
+   "prompt": "Follow the first pass of this neighbouring-swap loop over {5, 2, 8}.",
+   "hint": "Each comparison looks at neighbours a[i] and a[i+1].",
+   "explanation": "The first comparison swaps 5 and 2; the second leaves 5 and 8 alone — one swap, final order 2 5 8.",
+   "code": "int a[] = {5, 2, 8};\nfor (int i = 0; i < 2; i++) {\n    if (a[i] > a[i + 1]) {\n        int t = a[i];\n        a[i] = a[i + 1];\n        a[i + 1] = t;\n    }\n}",
+   "table": [
+    {
+     "line": 3,
+     "vars": {
+      "i": "0",
+      "a": "5 2 8"
+     },
+     "note": "5 > 2 — swap them"
+    },
+    {
+     "line": 3,
+     "vars": {
+      "i": "1",
+      "a": "2 5 8"
+     },
+     "note": "5 > 8 is false — no swap"
+    }
+   ],
+   "asks": [
+    {
+     "question": "What is a[0] after the first swap?",
+     "answer": "2"
+    },
+    {
+     "question": "How many swaps does this pass make?",
+     "answer": "1"
+    }
+   ]
+  },
+  {
+   "id": "c.sorting-and-searching.step-2",
+   "format": "step",
+   "level": 3,
+   "prompt": "Bubble sort is scanning {4, 1, 3}. Which comparison comes next?",
+   "hint": "After the first pair, the scan moves one position to the right.",
+   "explanation": "The inner index advances: 4 and 3 are compared, 4 is larger, so they swap — {1, 3, 4}.",
+   "code": "int a[] = {4, 1, 3};\n// i = 0: compared a[0] and a[1], swapped → {1, 4, 3}\n// next: compare a[1] and a[2]",
+   "state": "the array is {1, 4, 3} after one swap",
+   "options": [
+    "Compare 4 and 3 — they are out of order, so swap to {1, 3, 4}",
+    "Compare 1 and 4 — already in order, no swap",
+    "Start the pass again from a[0]",
+    "The pass is finished; {1, 4, 3} is sorted"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "c.sorting-and-searching.complexity-3",
+   "format": "complexity",
+   "level": 4,
+   "prompt": "What is the worst-case time cost of this binary search?",
+   "hint": "Count how much of the range survives each probe.",
+   "explanation": "Each comparison discards half the remaining range, so the number of probes grows with log₂ n.",
+   "code": "int lo = 0, hi = n - 1;\nwhile (lo <= hi) {\n    int mid = (lo + hi) / 2;\n    if (a[mid] == target) return mid;\n    if (a[mid] < target) lo = mid + 1;\n    else hi = mid - 1;\n}",
+   "options": [
+    "O(1)",
+    "O(n)",
+    "O(log n)",
+    "O(n²)"
+   ],
+   "answer": 2
+  },
+  {
+   "id": "c.sorting-and-searching.compare-4",
+   "format": "compare",
+   "level": 4,
+   "prompt": "You must find a value in a sorted array of 1,000,000 integers. Which approach and why?",
+   "hint": "log₂ of a million is about twenty.",
+   "explanation": "Binary search halves the range per step: roughly twenty probes. Linear search may scan a million.",
+   "a": {
+    "label": "Solution A",
+    "code": "for (int i = 0; i < n; i++)\n    if (a[i] == target) return i;"
+   },
+   "b": {
+    "label": "Solution B",
+    "code": "int lo = 0, hi = n - 1;\nwhile (lo <= hi) {\n    int mid = (lo + hi) / 2;\n    if (a[mid] == target) return mid;\n    if (a[mid] < target) lo = mid + 1; else hi = mid - 1;\n}"
+   },
+   "options": [
+    "B — the sorted array lets each probe discard half the range: about 20 comparisons instead of up to 1,000,000",
+    "A — loops are always simpler and therefore faster",
+    "They are the same: both must look at every element",
+    "A — binary search only works on unsorted data"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "c.sorting-and-searching.code-5",
+   "format": "code",
+   "level": 3,
+   "prompt": "Read n, then a target, then n numbers. Print FOUND if the target appears, otherwise NOT FOUND.",
+   "hint": "A flag remembers whether the value was seen during the scan.",
+   "explanation": "One pass reads every value; the moment a match appears the flag stays set, and the final if reports it.",
+   "hint2": "Worked example with different values: target 2 in 1 2 3 prints FOUND.",
+   "cases": [
+    {
+     "input": "4\n7\n1 7 3 7",
+     "output": "FOUND"
+    },
+    {
+     "input": "3\n5\n1 2 3",
+     "output": "NOT FOUND"
+    }
+   ],
+   "stdin": true,
+   "starter": "#include <stdio.h>\nint main(void) {\n    int n, target;\n    scanf(\"%d\", &n);\n    scanf(\"%d\", &target);\n    // read n numbers and print FOUND if target appears\n    return 0;\n}",
+   "solution": "#include <stdio.h>\nint main(void) {\n    int n, target;\n    scanf(\"%d\", &n);\n    scanf(\"%d\", &target);\n    int found = 0;\n    for (int i = 0; i < n; i++) {\n        int v;\n        scanf(\"%d\", &v);\n        if (v == target) found = 1;\n    }\n    if (found)\n        printf(\"FOUND\\n\");\n    else\n        printf(\"NOT FOUND\\n\");\n    return 0;\n}"
+  },
+  {
+   "id": "c.sorting-and-searching.arrange-6",
+   "format": "arrange",
+   "level": 3,
+   "prompt": "Arrange the lines of one bubble-sort pass into working order.",
+   "hint": "Outer loop, inner loop, test, then the three-step swap.",
+   "explanation": "Nesting order fixes the brace matching: the swap lives inside the comparison, inside both loops.",
+   "lines": [
+    "for (int i = 0; i < n - 1; i++) {",
+    "    for (int j = 0; j < n - 1 - i; j++) {",
+    "        if (a[j] > a[j + 1]) {",
+    "            int t = a[j];",
+    "            a[j] = a[j + 1];",
+    "            a[j + 1] = t;",
+    "        }",
+    "    }",
+    "}"
+   ]
+  },
+  {
+   "id": "c.sorting-and-searching.predict-7",
+   "format": "predict",
+   "level": 3,
+   "prompt": "What does this program print?",
+   "hint": "Track the value of idx after each match.",
+   "explanation": "The match at index 1 sets idx to 1; no later value equals 7, so 1 is printed.",
+   "answer": "1",
+   "code": "#include <stdio.h>\nint main(void) {\n    int a[] = {3, 7, 9};\n    int target = 7, idx = -1;\n    for (int i = 0; i < 3; i++) {\n        if (a[i] == target) idx = i;\n    }\n    printf(\"%d\\n\", idx);\n    return 0;\n}"
+  },
+  {
+   "id": "c.sorting-and-searching.explain-8",
+   "format": "explain",
+   "level": 4,
+   "prompt": "A teammate asks why binary search refuses to run on an unsorted array. Explain in your own words.",
+   "hint": "What assumption does the \"discard half\" step rely on?",
+   "explanation": "The halving step assumes order; without sorted data the invariant breaks and results become wrong, not just slower.",
+   "modelAnswer": "Binary search works by asking the middle element whether the target is to its left or right. That judgement is only valid when everything left is smaller and everything right is larger. On unsorted data the middle value tells you nothing about where the target can be, so half of the discarded range might still contain it — the search would return \"not found\" for a value that is really there."
+  }
+ ]
+}

@@ -1,0 +1,200 @@
+{
+ "id": "methods-and-recursion",
+ "exercises": [
+  {
+   "id": "java.methods-and-recursion.recursion-1",
+   "format": "recursion",
+   "level": 3,
+   "prompt": "Follow the calls and predict what this program prints.",
+   "hint": "Unwind from f(4) to f(0), then multiply back up.",
+   "explanation": "4 × 3 × 2 × 1 × f(0), with f(0) returning 1, gives 24.",
+   "hint2": "Worked example with different values: f(3) = 6.",
+   "code": "public class Main {\n    static int f(int n) {\n        if (n == 0) return 1;\n        return n * f(n - 1);\n    }\n    public static void main(String[] args) {\n        System.out.println(f(4));\n    }\n}",
+   "answer": "24",
+   "choices": [
+    "4",
+    "12",
+    "24",
+    "120"
+   ]
+  },
+  {
+   "id": "java.methods-and-recursion.predict-2",
+   "format": "predict",
+   "level": 3,
+   "prompt": "What does this program print?",
+   "hint": "Call first, then add — precedence is on your side.",
+   "explanation": "triple(4) returns 12, and 12 + 1 prints 13.",
+   "answer": "13",
+   "code": "public class Main {\n    static int triple(int x) {\n        return x * 3;\n    }\n    public static void main(String[] args) {\n        System.out.println(triple(4) + 1);\n    }\n}"
+  },
+  {
+   "id": "java.methods-and-recursion.trace-3",
+   "format": "trace",
+   "level": 3,
+   "prompt": "Trace the frames of sum(3) below.",
+   "hint": "The deepest frame returns first; additions happen on the way back.",
+   "explanation": "sum(0) returns 0, then each frame adds its own n: 1, 3, 6.",
+   "code": "static int sum(int n) {\n    if (n <= 0) return 0;\n    return n + sum(n - 1);\n}\n// sum(3) is called",
+   "table": [
+    {
+     "line": 3,
+     "vars": {
+      "frame": "sum(3)",
+      "waiting": "n = 3"
+     },
+     "note": "calls sum(2)"
+    },
+    {
+     "line": 3,
+     "vars": {
+      "frame": "sum(1)",
+      "waiting": "n = 1"
+     },
+     "note": "calls sum(0)"
+    },
+    {
+     "line": 3,
+     "vars": {
+      "frame": "sum(0)",
+      "result": "0"
+     },
+     "note": "base case answers"
+    },
+    {
+     "line": 3,
+     "vars": {
+      "frame": "unwind",
+      "result": "6"
+     },
+     "note": "1 + 2 + 3"
+    }
+   ],
+   "asks": [
+    {
+     "question": "Which frame answers first?",
+     "answer": "sum(0)"
+    },
+    {
+     "question": "What does sum(3) finally return?",
+     "answer": "6"
+    }
+   ]
+  },
+  {
+   "id": "java.methods-and-recursion.fill-4",
+   "format": "fill",
+   "level": 3,
+   "prompt": "Complete the method header so it defines a method named double that returns an int.",
+   "hint": "The header order is modifiers, return type, name, parameters.",
+   "explanation": "int is the return type — the method hands back an int, matching the return statement.",
+   "code": "public static {{0}} double(int n) {\n    return n * 2;\n}",
+   "blanks": [
+    {
+     "choices": [
+      "int",
+      "void",
+      "static"
+     ],
+     "answer": "int"
+    }
+   ]
+  },
+  {
+   "id": "java.methods-and-recursion.step-5",
+   "format": "step",
+   "level": 3,
+   "prompt": "f(4) has just been called and n is not yet 0. What happens next?",
+   "hint": "Each call waits for the next one to answer.",
+   "explanation": "The recursive call pushes another frame until n reaches 0 at the base case.",
+   "code": "static int f(int n) {\n    if (n == 0) return 1;\n    return n * f(n - 1);\n}",
+   "state": "a frame for f(4) exists with n = 4",
+   "options": [
+    "A new frame for f(3) is created on top of f(4)",
+    "f(4) returns 4 immediately",
+    "The base case runs and returns 1",
+    "main exits — no more frames are possible"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "java.methods-and-recursion.code-6",
+   "format": "code",
+   "level": 3,
+   "prompt": "Read n and print the sum of its digits (e.g. 1234 → 10).",
+   "hint": "% 10 grabs the last digit; / 10 drops it.",
+   "explanation": "Each pass adds the last digit and removes it; the loop ends when no digits remain.",
+   "hint2": "Worked example with different values: 909 prints 18.",
+   "cases": [
+    {
+     "input": "1234",
+     "output": "10"
+    },
+    {
+     "input": "7",
+     "output": "7"
+    }
+   ],
+   "stdin": true,
+   "solution": "import java.util.Scanner;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        int n = in.nextInt();\n        int sum = 0;\n        while (n > 0) {\n            sum += n % 10;\n            n /= 10;\n        }\n        System.out.println(sum);\n    }\n}",
+   "starter": "import java.util.Scanner;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        int n = in.nextInt();\n        int sum = 0;\n        // peel off the last digit each pass until none remain\n        System.out.println(sum);\n    }\n}"
+  },
+  {
+   "id": "java.methods-and-recursion.arrange-7",
+   "format": "arrange",
+   "level": 3,
+   "prompt": "Arrange these lines into a complete, compilable program.",
+   "hint": "Class opens first; main contains the call; the helper square closes the class.",
+   "explanation": "Braces must nest correctly: class → main (with the call) → square method → closing braces.",
+   "lines": [
+    "public class Main {",
+    "    public static void main(String[] args) {",
+    "        System.out.println(square(5));",
+    "    }",
+    "    static int square(int x) {",
+    "        return x * x;",
+    "    }",
+    "}"
+   ]
+  },
+  {
+   "id": "java.methods-and-recursion.compare-8",
+   "format": "compare",
+   "level": 4,
+   "prompt": "Compare the loop and the recursion that both sum 1..n.",
+   "hint": "Count additions, then count what each keeps alive while working.",
+   "explanation": "Same arithmetic work; recursion pays for it in pending stack frames.",
+   "a": {
+    "label": "Solution A",
+    "code": "int s = 0;\nfor (int i = 1; i <= n; i++) s += i;\nreturn s;"
+   },
+   "b": {
+    "label": "Solution B",
+    "code": "if (n <= 0) return 0;\nreturn n + sum(n - 1);"
+   },
+   "options": [
+    "Both do about n additions; B additionally keeps n frames on the call stack",
+    "A is O(n) and B is O(n²)",
+    "B uses less memory because it has no variables",
+    "They are identical down to the machine code"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "java.methods-and-recursion.complexity-9",
+   "format": "complexity",
+   "level": 4,
+   "prompt": "What is the worst-case time cost of this linear search?",
+   "hint": "The loop may visit every element when the target sits at the end or is absent.",
+   "explanation": "Each element is checked once — up to n checks, so the worst case is O(n).",
+   "code": "for (int i = 0; i < a.length; i++) {\n    if (a[i] == target) return i;\n}\nreturn -1;",
+   "options": [
+    "O(1)",
+    "O(n)",
+    "O(log n)",
+    "O(n²)"
+   ],
+   "answer": 1
+  }
+ ]
+}

@@ -8,7 +8,8 @@
    "title": "Foundation",
    "blurb": "Variables, input, output and basic syntax",
    "topics": [
-    "variables-and-io"
+    "variables-and-io",
+    "characters-and-strings"
    ]
   },
   {
@@ -16,7 +17,8 @@
    "title": "Logical thinking",
    "blurb": "Conditions, operators and decision-making",
    "topics": [
-    "operators-and-decisions"
+    "operators-and-decisions",
+    "logic-and-switch"
    ]
   },
   {
@@ -24,7 +26,8 @@
    "title": "Problem solving",
    "blurb": "Loops, patterns, functions and algorithms",
    "topics": [
-    "loops-and-functions"
+    "loops-and-functions",
+    "sorting-and-searching"
    ]
   },
   {
@@ -40,7 +43,8 @@
    "title": "Advanced programming",
    "blurb": "Complex problems and real-world applications",
    "topics": [
-    "memory-and-structs"
+    "memory-and-structs",
+    "dynamic-memory"
    ]
   },
   {
@@ -115,6 +119,52 @@
    "minutes": 18,
    "exerciseCount": 3,
    "levels": [
+    5
+   ]
+  },
+  {
+   "id": "characters-and-strings",
+   "title": "Characters and strings",
+   "stage": "foundation",
+   "minutes": 14,
+   "exerciseCount": 9,
+   "levels": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "id": "logic-and-switch",
+   "title": "Logic, switch and decisions",
+   "stage": "logical",
+   "minutes": 14,
+   "exerciseCount": 8,
+   "levels": [
+    2,
+    3
+   ]
+  },
+  {
+   "id": "sorting-and-searching",
+   "title": "Sorting and searching",
+   "stage": "solving",
+   "minutes": 16,
+   "exerciseCount": 8,
+   "levels": [
+    3,
+    4
+   ]
+  },
+  {
+   "id": "dynamic-memory",
+   "title": "Dynamic memory",
+   "stage": "advanced",
+   "minutes": 16,
+   "exerciseCount": 8,
+   "levels": [
+    3,
+    4,
     5
    ]
   }

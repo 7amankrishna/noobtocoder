@@ -22,5 +22,17 @@
    "Test edge cases on purpose: empty, one, zero, negative, huge.",
    "Debug by finding the first place reality diverges from your assumption."
   ]
+ },
+ "meta": {
+  "prereqs": [
+   "classes-and-objects"
+  ],
+  "objectives": [
+   "Plan inputs, outputs and steps before coding.",
+   "Test edge cases on purpose: empty, one, zero, negative, huge.",
+   "Debug by finding the first place reality diverges from your assumption."
+  ],
+  "concepts": [],
+  "version": 1
  }
 }

@@ -1,0 +1,38 @@
+{
+ "id": "scanner-and-formatting",
+ "language": "java",
+ "title": "Scanner and formatting",
+ "stage": "foundation",
+ "lesson": {
+  "title": "Reading input without surprises",
+  "summary": "Scanner answers different questions with different methods — and printf decides how results look.",
+  "paragraphs": [
+   "Scanner is a question-asker: nextInt() reads one whole number, next() reads one whitespace-separated token, and nextLine() reads everything up to the end of the line. Mixing them carelessly is the classic bug — nextInt() leaves the newline in the buffer, so a following nextLine() returns an empty string.",
+   "Formatting is presentation logic. printf(\"score: %d%%\", n) embeds a number and escapes the percent sign; concatenation (\"sum = \" + (a + b)) is fine for simple cases but clumsy for aligned columns or fixed decimals.",
+   "Decide the input shape first — one number, a word, a whole sentence — then pick the matching method. Decide the output shape second, then pick printf or println. Reading and formatting are two separate decisions."
+  ],
+  "narration": "The scanner reads a whole number with next int, then the rest of the line with next line. The format string prints the score with a percent sign, where the doubled percent is an escaped literal. Different questions need different reader methods, and formatting decides only how the answer looks.",
+  "example": {
+   "code": "import java.util.Scanner;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        int score = in.nextInt();\n        System.out.printf(\"score: %d%%\\n\", score);\n    }\n}",
+   "output": "score: 85%",
+   "narration": "Next int reads the number the user typed. The format string prints the label, the number in decimal, and a literal percent sign written as two percents, followed by a new line."
+  },
+  "takeaways": [
+   "nextInt reads a number; nextLine reads a whole line.",
+   "nextLine after nextInt often returns \"\" — the newline is still buffered.",
+   "printf controls layout; %% prints a literal percent."
+  ]
+ },
+ "meta": {
+  "prereqs": [
+   "jvm-and-io"
+  ],
+  "objectives": [
+   "nextInt reads a number; nextLine reads a whole line.",
+   "nextLine after nextInt often returns \"\" — the newline is still buffered.",
+   "printf controls layout; %% prints a literal percent."
+  ],
+  "concepts": [],
+  "version": 1
+ }
+}

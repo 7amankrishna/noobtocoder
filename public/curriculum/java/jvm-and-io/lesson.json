@@ -22,5 +22,15 @@
    "System.out.println prints a line; Scanner reads input.",
    "Types are declared and checked before running."
   ]
+ },
+ "meta": {
+  "prereqs": [],
+  "objectives": [
+   "main is the entry point of every Java application.",
+   "System.out.println prints a line; Scanner reads input.",
+   "Types are declared and checked before running."
+  ],
+  "concepts": [],
+  "version": 1
  }
 }

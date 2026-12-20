@@ -1,0 +1,169 @@
+{
+ "id": "dynamic-memory",
+ "exercises": [
+  {
+   "id": "c.dynamic-memory.memlab-1",
+   "format": "memlab",
+   "level": 3,
+   "prompt": "Step through the allocation, the write, the alias and the free — then answer.",
+   "hint": "free returns the block to the heap but does not rewrite the copies of the pointer.",
+   "explanation": "q still holds 0x1000 — the block is freed, so q is dangling. Reading through it is undefined behaviour.",
+   "hint2": "Worked example: the first block is always allocated at the lowest address, 0x1000.",
+   "ops": [
+    {
+     "op": "alloc",
+     "ptr": "p",
+     "bytes": 4
+    },
+    {
+     "op": "store",
+     "ptr": "p",
+     "value": "7"
+    },
+    {
+     "op": "copy",
+     "from": "p",
+     "to": "q"
+    },
+    {
+     "op": "free",
+     "ptr": "p"
+    }
+   ],
+   "asks": [
+    {
+     "question": "What address does p hold right after malloc?",
+     "answer": "0x1000",
+     "choices": [
+      "0x1000",
+      "0x1010",
+      "NULL"
+     ]
+    },
+    {
+     "question": "After free(p), what does q still hold?",
+     "answer": "The address 0x1000 (dangling)",
+     "choices": [
+      "The address 0x1000 (dangling)",
+      "NULL",
+      "The value 7"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c.dynamic-memory.quiz-2",
+   "format": "quiz",
+   "level": 3,
+   "prompt": "What does malloc(n * sizeof(int)) return?",
+   "hint": "The heap does not know about types — only addresses.",
+   "explanation": "malloc hands out raw bytes and their address; you interpret it as int* yourself — and NULL means the request failed.",
+   "options": [
+    "The address of the block's first byte, or NULL on failure",
+    "A guaranteed array of n integers",
+    "The value n",
+    "A file handle"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "c.dynamic-memory.truefalse-3",
+   "format": "truefalse",
+   "level": 3,
+   "prompt": "Judge the claim: \"Memory from malloc should be freed exactly once before the program stops using it.\"",
+   "hint": "Think about what happens to the heap if nobody frees.",
+   "explanation": "Allocated blocks belong to the program until free returns them — freeing once avoids both leaks and double-frees.",
+   "answer": true
+  },
+  {
+   "id": "c.dynamic-memory.debug-4",
+   "format": "debug",
+   "level": 4,
+   "prompt": "This program reads the value back after freeing it. Find the bug.",
+   "hint": "What does free do to the block, and what does p still hold?",
+   "explanation": "After free the address is dangling — the second printf reads memory the program no longer owns.",
+   "hint2": "Worked example with different values: the same read-after-free fails for any value, not just 5.",
+   "code": "#include <stdio.h>\n#include <stdlib.h>\nint main(void) {\n    int *p = (int *)malloc(sizeof(int));\n    *p = 5;\n    printf(\"%d\\n\", *p);\n    free(p);\n    printf(\"%d\\n\", *p);\n    return 0;\n}",
+   "bugLine": 8,
+   "lineChoices": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "reasons": [
+    "Line 8 dereferences p after free — the block no longer belongs to the program",
+    "Line 4 should allocate two integers",
+    "Line 5 must assign through q instead of p",
+    "Line 6 prints before the value is written"
+   ],
+   "reasonAnswer": 0,
+   "fix": "Remove line 8, or copy the value into a local before free(p)."
+  },
+  {
+   "id": "c.dynamic-memory.fill-5",
+   "format": "fill",
+   "level": 3,
+   "prompt": "Complete the allocation so exactly n integers are requested.",
+   "hint": "The heap counts bytes, not integers.",
+   "explanation": "sizeof(int) is the byte size of one int — multiplying by n asks for exactly n of them.",
+   "code": "int *p = (int *)malloc(n * {{0}}(int));",
+   "blanks": [
+    {
+     "choices": [
+      "sizeof",
+      "size",
+      "length"
+     ],
+     "answer": "sizeof"
+    }
+   ]
+  },
+  {
+   "id": "c.dynamic-memory.predict-6",
+   "format": "predict",
+   "level": 3,
+   "prompt": "What does this program print?",
+   "hint": "p points at x — writing through p writes x.",
+   "explanation": "p holds x's address; *p = *p + 1 changes x itself to 6, so both print 6.",
+   "answer": "6 6",
+   "code": "#include <stdio.h>\nint main(void) {\n    int x = 5;\n    int *p = &x;\n    *p = *p + 1;\n    printf(\"%d %d\\n\", x, *p);\n    return 0;\n}"
+  },
+  {
+   "id": "c.dynamic-memory.code-7",
+   "format": "code",
+   "level": 4,
+   "prompt": "Read n, allocate n integers, read them, and print their sum.",
+   "hint": "Allocate the exact size, fill it in a loop, then free it.",
+   "explanation": "malloc reserves n integers, the loop fills and sums them, and free returns the block at the end.",
+   "hint2": "Worked example with different values: input \"2 4 6\" prints 10.",
+   "cases": [
+    {
+     "input": "3\n2 3 5",
+     "output": "10"
+    },
+    {
+     "input": "1\n7",
+     "output": "7"
+    }
+   ],
+   "stdin": true,
+   "starter": "#include <stdio.h>\n#include <stdlib.h>\nint main(void) {\n    int n;\n    scanf(\"%d\", &n);\n    // allocate n integers, read them, print the sum, free the block\n    return 0;\n}",
+   "solution": "#include <stdio.h>\n#include <stdlib.h>\nint main(void) {\n    int n;\n    scanf(\"%d\", &n);\n    int *a = (int *)malloc(n * sizeof(int));\n    int total = 0;\n    for (int i = 0; i < n; i++) {\n        scanf(\"%d\", &a[i]);\n        total += a[i];\n    }\n    printf(\"%d\\n\", total);\n    free(a);\n    return 0;\n}"
+  },
+  {
+   "id": "c.dynamic-memory.explain-8",
+   "format": "explain",
+   "level": 5,
+   "prompt": "Explain the difference between a memory leak and a dangling pointer, and why each is dangerous.",
+   "hint": "One is about losing memory; the other is about keeping a stale address.",
+   "explanation": "Both come from mismatched ownership: leaks lose the pointer before freeing, dangling pointers keep the pointer after freeing.",
+   "modelAnswer": "A leak happens when a block is allocated but the only pointer to it is lost or overwritten without free — the memory is never returned, so the program's footprint keeps growing. A dangling pointer happens when free runs but some pointer still holds the old address; using it reads or writes memory that may now belong to something else, silently corrupting data or crashing. Leaks waste resources over time; dangling pointers cause immediate, hard-to-debug wrong answers."
+  }
+ ]
+}

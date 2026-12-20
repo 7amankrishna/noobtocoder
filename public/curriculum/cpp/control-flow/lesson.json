@@ -22,5 +22,17 @@
    "switch fits many fixed cases on one value.",
    "State the rule in words, then translate each clause."
   ]
+ },
+ "meta": {
+  "prereqs": [
+   "strings-and-cin"
+  ],
+  "objectives": [
+   "&& needs both; || needs one; ! flips.",
+   "switch fits many fixed cases on one value.",
+   "State the rule in words, then translate each clause."
+  ],
+  "concepts": [],
+  "version": 1
  }
 }

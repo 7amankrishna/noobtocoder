@@ -8,7 +8,8 @@
    "title": "Foundation",
    "blurb": "Variables, input, output and basic syntax",
    "topics": [
-    "jvm-and-io"
+    "jvm-and-io",
+    "scanner-and-formatting"
    ]
   },
   {
@@ -16,7 +17,8 @@
    "title": "Logical thinking",
    "blurb": "Conditions, operators and decision-making",
    "topics": [
-    "conditions-and-loops"
+    "conditions-and-loops",
+    "input-validation"
    ]
   },
   {
@@ -24,7 +26,8 @@
    "title": "Problem solving",
    "blurb": "Loops, patterns, functions and algorithms",
    "topics": [
-    "arrays-and-strings"
+    "arrays-and-strings",
+    "methods-and-recursion"
    ]
   },
   {
@@ -32,7 +35,8 @@
    "title": "Core programming",
    "blurb": "Data structures, memory and language features",
    "topics": [
-    "methods-and-oop"
+    "methods-and-oop",
+    "inheritance-and-polymorphism"
    ]
   },
   {
@@ -80,7 +84,7 @@
    "title": "Arrays, strings and methods",
    "stage": "solving",
    "minutes": 16,
-   "exerciseCount": 4,
+   "exerciseCount": 5,
    "levels": [
     2,
     3
@@ -116,6 +120,52 @@
    "exerciseCount": 3,
    "levels": [
     5
+   ]
+  },
+  {
+   "id": "scanner-and-formatting",
+   "title": "Scanner and formatting",
+   "stage": "foundation",
+   "minutes": 14,
+   "exerciseCount": 10,
+   "levels": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "id": "input-validation",
+   "title": "Input validation",
+   "stage": "logical",
+   "minutes": 14,
+   "exerciseCount": 8,
+   "levels": [
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "id": "methods-and-recursion",
+   "title": "Methods and recursion",
+   "stage": "solving",
+   "minutes": 16,
+   "exerciseCount": 9,
+   "levels": [
+    3,
+    4
+   ]
+  },
+  {
+   "id": "inheritance-and-polymorphism",
+   "title": "Inheritance and polymorphism",
+   "stage": "core",
+   "minutes": 16,
+   "exerciseCount": 10,
+   "levels": [
+    3,
+    4
    ]
   }
  ]

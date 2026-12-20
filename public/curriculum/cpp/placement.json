@@ -136,6 +136,37 @@
    "explanation": "3 > 2 is true, so the result is 10.",
    "id": "cpp.placement.p10",
    "stage": "advanced"
+  },
+  {
+   "format": "truefalse",
+   "level": 2,
+   "prompt": "Judge the claim: \"In C++, a && b skips evaluating b when a is false.\"",
+   "answer": true,
+   "hint": "This is what short-circuit evaluation means.",
+   "explanation": "&& stops as soon as the result is decided — b never runs when a is false.",
+   "id": "cpp.placement.p11",
+   "stage": "logical"
+  },
+  {
+   "format": "multiselect",
+   "level": 2,
+   "prompt": "Which statements about std::vector are true?",
+   "options": [
+    "push_back adds an element to the end",
+    "v.size() reports how many elements it holds",
+    "Its capacity can never change",
+    "v[i] accesses the element at position i"
+   ],
+   "answers": [
+    0,
+    1,
+    3
+   ],
+   "hint": "One of the four contradicts what a vector is for.",
+   "hint3": "Vectors are exactly the container that manages its own growth.",
+   "explanation": "push_back, size and indexing are core vector operations; capacity absolutely can change as the vector grows.",
+   "id": "cpp.placement.p12",
+   "stage": "core"
   }
  ]
 }

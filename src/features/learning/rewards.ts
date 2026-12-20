@@ -26,6 +26,7 @@ export function baseXp(ex: Exercise): number {
     case 'debug':
       return XP.debug
     case 'code':
+    case 'fix':
       return XP.coding
     default:
       return XP.basic
@@ -43,7 +44,7 @@ export function awardForExercise(ex: Exercise, firstTryCorrect: boolean, pay: bo
   if (!pay) return { xp: 0, reasons: ['Practice — XP already earned for this exercise'], paid: false }
   const reasons: string[] = []
   let xp = baseXp(ex)
-  reasons.push(xp >= XP.advanced ? 'Advanced challenge' : ex.format === 'debug' ? 'Debugging challenge' : ex.format === 'code' ? 'Coding problem' : 'Exercise')
+  reasons.push(xp >= XP.advanced ? 'Advanced challenge' : ex.format === 'debug' ? 'Debugging challenge' : ex.format === 'code' || ex.format === 'fix' ? 'Coding problem' : 'Exercise')
   if (firstTryCorrect) {
     xp += XP.firstTryBonus
     reasons.push('First-try bonus')

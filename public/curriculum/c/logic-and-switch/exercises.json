@@ -1,0 +1,149 @@
+{
+ "id": "logic-and-switch",
+ "exercises": [
+  {
+   "id": "c.logic-and-switch.quiz-1",
+   "format": "quiz",
+   "level": 2,
+   "prompt": "In `a && b`, when is b evaluated?",
+   "hint": "The && operator stops as soon as the answer is decided.",
+   "explanation": "If a is false the whole expression is already false, so b is never evaluated — that is short-circuiting.",
+   "options": [
+    "Only when a is true",
+    "Only when a is false",
+    "Always — both sides always run",
+    "Only when b is true"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "c.logic-and-switch.truefalse-2",
+   "format": "truefalse",
+   "level": 2,
+   "prompt": "Judge the claim: this code prints \"two!\".",
+   "hint": "Watch what happens after case 2 runs — is there anything to stop it?",
+   "explanation": "Without break, execution falls through into default, so the output is \"two!\" — the claim is correct.",
+   "code": "int n = 2;\nswitch (n) {\n    case 1: printf(\"one\");\n    case 2: printf(\"two\");\n    default: printf(\"!\");\n}",
+   "answer": true
+  },
+  {
+   "id": "c.logic-and-switch.predict-3",
+   "format": "predict",
+   "level": 2,
+   "prompt": "What does this program print?",
+   "hint": "a is 0, which is false — what does && do with the right side?",
+   "explanation": "a is false, so && short-circuits: b / a never runs (no division by zero) and the result is 0.",
+   "hint2": "Worked example with different values: if a were 1, the right side would be evaluated.",
+   "answer": "0",
+   "code": "#include <stdio.h>\nint main(void) {\n    int a = 0;\n    int b = 5;\n    printf(\"%d\\n\", a && b / a > 0);\n    return 0;\n}"
+  },
+  {
+   "id": "c.logic-and-switch.step-4",
+   "format": "step",
+   "level": 3,
+   "prompt": "The condition below is about to be evaluated. What happens next?",
+   "hint": "Recall how && decides early.",
+   "explanation": "Once the left side is false, && already knows the answer — the right side is skipped entirely.",
+   "code": "int a = -1;\nint b = 4;\nif (a > 0 && b > 0) {\n    printf(\"both\");\n}",
+   "state": "a is -1; the && has just seen that a > 0 is false",
+   "options": [
+    "b > 0 is skipped and the if body does not run",
+    "b > 0 is evaluated and then the body runs",
+    "An error: both sides must be checked",
+    "The body runs because b is positive"
+   ],
+   "answer": 0
+  },
+  {
+   "id": "c.logic-and-switch.fill-5",
+   "format": "fill",
+   "level": 2,
+   "prompt": "Complete the case so execution does not fall through into the next one.",
+   "hint": "Falling through runs the next case too.",
+   "explanation": "break leaves the switch; without it, case 1 would run case 2's code as well.",
+   "code": "switch (n) {\n    case 1:\n        printf(\"one\\n\");\n        {{0}}\n    case 2:\n        printf(\"two\\n\");\n}",
+   "blanks": [
+    {
+     "choices": [
+      "break;",
+      "return 0;",
+      "continue;"
+     ],
+     "answer": "break;"
+    }
+   ]
+  },
+  {
+   "id": "c.logic-and-switch.debug-6",
+   "format": "debug",
+   "level": 3,
+   "prompt": "Running this with n = 1 prints \"one\" and \"two\". It should print only \"one\". Find the bug.",
+   "hint": "Trace what happens after the first printf finishes.",
+   "explanation": "switch runs the matching case and keeps going until break — a missing break merges the two cases.",
+   "hint2": "Worked example with different values: with n = 2 only \"two\" prints, because nothing follows case 2.",
+   "code": "#include <stdio.h>\nint main(void) {\n    int n = 1;\n    switch (n) {\n        case 1: printf(\"one\\n\");\n        case 2: printf(\"two\\n\");\n    }\n    return 0;\n}",
+   "bugLine": 5,
+   "lineChoices": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "reasons": [
+    "Line 5 has no break, so execution falls through into case 2",
+    "Line 4 should compare with == first",
+    "Line 6 is unreachable and should be deleted",
+    "Line 8 returns the wrong status"
+   ],
+   "reasonAnswer": 0,
+   "fix": "Add break; after the first printf."
+  },
+  {
+   "id": "c.logic-and-switch.code-7",
+   "format": "code",
+   "level": 3,
+   "prompt": "Read a number and print FIZZ when it divides by 3, otherwise NO.",
+   "hint": "The remainder operator % answers \"divides evenly?\"",
+   "explanation": "n % 3 == 0 is true exactly when 3 divides n — one condition, two outcomes.",
+   "hint2": "Worked example with different values: input 12 prints FIZZ.",
+   "cases": [
+    {
+     "input": "9",
+     "output": "FIZZ"
+    },
+    {
+     "input": "4",
+     "output": "NO"
+    }
+   ],
+   "stdin": true,
+   "starter": "#include <stdio.h>\nint main(void) {\n    int n;\n    scanf(\"%d\", &n);\n    // print FIZZ when n divides by 3, otherwise NO\n    return 0;\n}",
+   "solution": "#include <stdio.h>\nint main(void) {\n    int n;\n    scanf(\"%d\", &n);\n    if (n % 3 == 0)\n        printf(\"FIZZ\\n\");\n    else\n        printf(\"NO\\n\");\n    return 0;\n}"
+  },
+  {
+   "id": "c.logic-and-switch.multiselect-8",
+   "format": "multiselect",
+   "level": 2,
+   "prompt": "Which of these are C logical operators?",
+   "hint": "Two of the five change a value rather than judge one.",
+   "explanation": "&&, || and ! combine or flip conditions. ++ increments and + adds — they are arithmetic.",
+   "hint3": "Logical operators answer true/false questions about other expressions.",
+   "options": [
+    "&&",
+    "||",
+    "!",
+    "++",
+    "+"
+   ],
+   "answers": [
+    0,
+    1,
+    2
+   ]
+  }
+ ]
+}

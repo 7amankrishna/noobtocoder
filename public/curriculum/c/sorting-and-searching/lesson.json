@@ -1,0 +1,38 @@
+{
+ "id": "sorting-and-searching",
+ "language": "c",
+ "title": "Sorting and searching",
+ "stage": "solving",
+ "lesson": {
+  "title": "Order makes search cheap",
+  "summary": "Sorting once turns a scan into a binary search — and knowing the cost of each is the heart of algorithms.",
+  "paragraphs": [
+   "Bubble sort walks the array, comparing neighbours and swapping them when they are out of order; each full pass pushes the next largest value to the end. It is simple to reason about and costs about n × n comparisons — fine for teaching, slow for data.",
+   "Linear search answers \"is it here?\" by looking at every value: up to n steps, works on unsorted data, no preparation. Binary search halves the range on every probe: sorted input, about log₂ n steps — a million items need roughly twenty probes.",
+   "The trade-off is preparation versus speed. If you search once, sort first only if you will search again enough times to pay for the sort. Always count the steps before choosing."
+  ],
+  "narration": "The first pass compares neighbouring pairs and swaps them when they are out of order, so the largest value bubbles to the end. Binary search is different: it checks the middle value and discards half of the remaining range each time. Sorted data is what makes that halving legal.",
+  "example": {
+   "code": "#include <stdio.h>\nint main(void) {\n    int a[] = {3, 7, 9};\n    int target = 7, idx = -1;\n    for (int i = 0; i < 3; i++) {\n        if (a[i] == target) idx = i;\n    }\n    printf(\"%d\\n\", idx);\n    return 0;\n}",
+   "output": "1",
+   "narration": "The loop visits each value comparing it with the target. When it reaches seven at index one, idx records the position. The final print shows one — the index where the target was found."
+  },
+  "takeaways": [
+   "Each bubble pass locks one more value into its final place.",
+   "Binary search needs sorted data and costs O(log n).",
+   "Linear search is O(n) but works unsorted."
+  ]
+ },
+ "meta": {
+  "prereqs": [
+   "loops-and-functions"
+  ],
+  "objectives": [
+   "Each bubble pass locks one more value into its final place.",
+   "Binary search needs sorted data and costs O(log n).",
+   "Linear search is O(n) but works unsorted."
+  ],
+  "concepts": [],
+  "version": 1
+ }
+}

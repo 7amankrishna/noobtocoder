@@ -22,5 +22,17 @@
    "and needs both sides true; or needs at least one.",
    "Say the rule in words before writing the if."
   ]
+ },
+ "meta": {
+  "prereqs": [
+   "strings-and-text"
+  ],
+  "objectives": [
+   "A condition is a True/False question about values.",
+   "and needs both sides true; or needs at least one.",
+   "Say the rule in words before writing the if."
+  ],
+  "concepts": [],
+  "version": 1
  }
 }

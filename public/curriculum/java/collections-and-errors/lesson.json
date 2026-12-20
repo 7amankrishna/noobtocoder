@@ -22,5 +22,17 @@
    "Generics make the compiler enforce element types.",
    "try/catch makes failure explicit and recoverable."
   ]
+ },
+ "meta": {
+  "prereqs": [
+   "inheritance-and-polymorphism"
+  ],
+  "objectives": [
+   "ArrayList, HashMap, HashSet cover most storage.",
+   "Generics make the compiler enforce element types.",
+   "try/catch makes failure explicit and recoverable."
+  ],
+  "concepts": [],
+  "version": 1
  }
 }

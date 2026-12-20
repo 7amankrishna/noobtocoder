@@ -418,6 +418,502 @@ export function java() {
     explanation: 'Tests failing after a refactor signal either a real regression or over-specified tests; decide deliberately which it is.'
   })
 
+  /* ================================================================ */
+  /* Phase 2 expansion — four new topics across the learning path     */
+  /* ================================================================ */
+
+  topics.push(
+    topic('java', 'foundation', 'scanner-and-formatting', 'Scanner and formatting', 14, {
+      title: 'Reading input without surprises',
+      summary: 'Scanner answers different questions with different methods — and printf decides how results look.',
+      paragraphs: [
+        'Scanner is a question-asker: nextInt() reads one whole number, next() reads one whitespace-separated token, and nextLine() reads everything up to the end of the line. Mixing them carelessly is the classic bug — nextInt() leaves the newline in the buffer, so a following nextLine() returns an empty string.',
+        'Formatting is presentation logic. printf("score: %d%%", n) embeds a number and escapes the percent sign; concatenation ("sum = " + (a + b)) is fine for simple cases but clumsy for aligned columns or fixed decimals.',
+        'Decide the input shape first — one number, a word, a whole sentence — then pick the matching method. Decide the output shape second, then pick printf or println. Reading and formatting are two separate decisions.'
+      ],
+      narration:
+        'The scanner reads a whole number with next int, then the rest of the line with next line. The format string prints the score with a percent sign, where the doubled percent is an escaped literal. Different questions need different reader methods, and formatting decides only how the answer looks.',
+      example: {
+        code: 'import java.util.Scanner;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        int score = in.nextInt();\n        System.out.printf("score: %d%%\\n", score);\n    }\n}',
+        output: 'score: 85%',
+        narration:
+          'Next int reads the number the user typed. The format string prints the label, the number in decimal, and a literal percent sign written as two percents, followed by a new line.'
+      },
+      takeaways: [
+        'nextInt reads a number; nextLine reads a whole line.',
+        'nextLine after nextInt often returns "" — the newline is still buffered.',
+        'printf controls layout; %% prints a literal percent.'
+      ]
+    }),
+
+    topic('java', 'logical', 'input-validation', 'Input validation', 14, {
+      title: 'Trust nothing that comes from outside',
+      summary: 'Validate input at the boundary — before it reaches the logic that assumes it is sane.',
+      paragraphs: [
+        'Everything a user, file or network sends is a claim, not a fact. "abc" is not a number, -5 is not an age, 1000 is not a percentage. Parse with a guard: check the shape (does it parse?), then check the range, and only then let the value into your logic.',
+        'Exceptions are part of the contract: Integer.parseInt("abc") throws NumberFormatException. You can guard with try/catch or pre-check with a regex or character scan — either way, handle the failure where the program can still respond to the user.',
+        'Validate at the edge, once. Deep inside the code every value should already be trustworthy; if the same check appears in five places, it belongs in the one place where the data enters.'
+      ],
+      narration:
+        'Parsing happens before any comparison. If the text is not a number, the program says invalid input instead of crashing. Then the range check sends real numbers to the eligible or not branches. Two guards, each at the boundary, keep the inner logic simple.',
+      example: {
+        code: 'import java.util.Scanner;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        String text = in.nextLine();\n        try {\n            int age = Integer.parseInt(text);\n            System.out.println(age >= 18 ? "adult" : "minor");\n        } catch (NumberFormatException e) {\n            System.out.println("invalid input");\n        }\n    }\n}',
+        output: 'adult',
+        narration:
+          'The line is parsed inside a try block. If parsing succeeds, the ternary prints adult or minor based on the range. If the text is not a number, the catch block runs and reports invalid input instead of crashing.'
+      },
+      takeaways: [
+        'Check the shape (parses?) before the range.',
+        'Catch the specific exception you expect.',
+        'Validate once, at the boundary.'
+      ]
+    }),
+
+    topic('java', 'solving', 'methods-and-recursion', 'Methods and recursion', 16, {
+      title: 'Name the steps, reuse the reasoning',
+      summary: 'Methods package a step behind a name; recursion applies the same name to a smaller problem.',
+      paragraphs: [
+        'A method has a signature (return type, name, parameters) and a body. Parameters are local: the caller passes values, the method works with its own copies, and return hands the answer back. Overloading lets one name serve several shapes — as long as each version does the same job.',
+        'Recursion replaces a loop with self-reference: sum(n) = n + sum(n - 1), with a base case that answers directly. Each call gets its own frame; the deep frame returns first and every waiting frame finishes the arithmetic on the way back.',
+        'Choose recursion when the problem is naturally self-similar (trees, nested structures, divide and choose); choose a loop when the state is a simple counter. Either way, name your steps — a method with one clear job is a sentence in the story of your program.'
+      ],
+      narration:
+        'The method sum takes a number and adds it to the sum of everything smaller. Zero answers zero immediately. Each waiting frame then adds its own number as the answers come back up, and the outermost frame prints the final total.',
+      example: {
+        code: 'public class Main {\n    static int sum(int n) {\n        if (n <= 0) return 0;\n        return n + sum(n - 1);\n    }\n    public static void main(String[] args) {\n        System.out.println(sum(4));\n    }\n}',
+        output: '10',
+        narration:
+          'Sum of four calls sum of three, down to sum of zero, which answers zero. Then each frame adds its own n: one, three, six, ten — and ten is printed.'
+      },
+      takeaways: [
+        'Parameters are local copies owned by the method.',
+        'Base case first, recursive step second.',
+        'Overloads share a name — keep them sharing a meaning.'
+      ]
+    }),
+
+    topic('java', 'core', 'inheritance-and-polymorphism', 'Inheritance and polymorphism', 16, {
+      title: 'One interface, many shapes',
+      summary: 'extends shares structure; overriding changes behaviour; the reference type decides what you can call.',
+      paragraphs: [
+        'A subclass inherits the fields and methods of its superclass — "Dog is an Animal" — and can add fields of its own or override methods to change behaviour. super(...) calls the parent constructor; @Override documents that a method intentionally replaces one from above.',
+        'Polymorphism is the payoff: a variable typed Animal can hold a Dog, and a call to speak() runs the Dog version. The object\'s real type decides the behaviour; the reference type only decides which methods are visible to the compiler.',
+        'Inheritance models a true is-a relationship. When the relationship is weaker ("has-a"), compose instead: a Car has an Engine, it is not an Engine. Misusing extends couples classes that should stay independent.'
+      ],
+      narration:
+        'The variable x has type Animal but holds a Dog. Calling speak runs the Dog version, because the object decides the behaviour — that is polymorphism. The reference type only controls which methods the compiler lets you call.',
+      example: {
+        code: 'class Animal {\n    String speak() { return "..."; }\n}\nclass Dog extends Animal {\n    String speak() { return "woof"; }\n}\npublic class Main {\n    public static void main(String[] args) {\n        Animal x = new Dog();\n        System.out.println(x.speak());\n    }\n}',
+        output: 'woof',
+        narration:
+          'Dog overrides speak. Even though the variable is declared as Animal, the object inside is a Dog, so the overridden method runs and prints woof.'
+      },
+      takeaways: [
+        'extends means is-a; has-a means compose, not extend.',
+        'The object\'s type decides which override runs.',
+        '@Override protects you from silent signature mistakes.'
+      ]
+    })
+  )
+
+  /* ---------- scanner and formatting ---------- */
+  topics[6].ex.quiz({
+    level: 1,
+    prompt: 'Which Scanner method reads an entire line, spaces included?',
+    options: ['nextLine()', 'nextInt()', 'next()', 'read()'],
+    answer: 0,
+    hint: 'The name mentions the unit it reads.',
+    explanation: 'nextLine() consumes up to the newline; nextInt reads one number and next() one token.'
+  })
+  topics[6].ex.truefalse({
+    level: 2,
+    prompt: 'Judge the claim: after nextInt() reads a number, the newline stays in the buffer for the next read.',
+    code: 'Scanner in = new Scanner(System.in);\nint n = in.nextInt();\nString rest = in.nextLine();',
+    answer: true,
+    hint: 'What does nextInt leave behind at the end of the line?',
+    explanation: 'nextInt consumes the digits but not the trailing newline — the classic reason the next nextLine() comes back empty.'
+  })
+  topics[6].ex.predict({
+    level: 2,
+    prompt: 'What does this program print?',
+    answer: 'Code',
+    code: 'public class Main {\n    public static void main(String[] args) {\n        String s = "CodeLook";\n        System.out.println(s.substring(0, 4));\n    }\n}',
+    hint: 'substring takes characters from the start index up to (but not including) the end index.',
+    hint2: 'Worked example with different values: "abcdef".substring(1, 3) is "bc".',
+    explanation: 'Indices 0 to 3 spell C, o, d, e.'
+  })
+  topics[6].ex.predict({
+    level: 2,
+    prompt: 'What does this program print?',
+    answer: '50%',
+    code: 'public class Main {\n    public static void main(String[] args) {\n        int pct = 50;\n        System.out.println(pct + "%");\n    }\n}',
+    hint: 'A String and an int joined with + concatenate, they do not add.',
+    explanation: 'The int converts to text and the plus glues it to "%", printing 50%.'
+  })
+  topics[6].ex.fill({
+    level: 2,
+    prompt: 'Complete the read so n receives a whole number.',
+    code: 'Scanner in = new Scanner(System.in);\nint n = in.{{0}}();',
+    blanks: [{ choices: ['nextInt', 'nextLine', 'next'], answer: 'nextInt' }],
+    hint: 'The value is an int, so the reader should be too.',
+    explanation: 'nextInt() parses the next whitespace-separated token as an integer.'
+  })
+  topics[6].ex.step({
+    level: 3,
+    prompt: 'The input line is "5 9". The first read just finished. What happens next?',
+    code: 'Scanner in = new Scanner(System.in);\nint n = in.nextInt();\nint m = in.nextInt();\nSystem.out.println(n + m);',
+    state: 'nextInt() has read 5; the cursor sits after the space',
+    options: [
+      'The second nextInt() reads 9 and the program prints 14',
+      'The second nextInt() reads 5 again',
+      'An error — the line is fully consumed',
+      'println runs before m is read'
+    ],
+    answer: 0,
+    hint: 'Each read resumes from the current position in the input.',
+    explanation: 'Whitespace between tokens is skipped, so the second read picks up 9 and the sum is 14.'
+  })
+  topics[6].ex.match({
+    level: 2,
+    prompt: 'Match each reader to what it reads.',
+    pairs: [
+      { left: 'nextInt()', right: 'One whole number' },
+      { left: 'next()', right: 'One whitespace-separated token' },
+      { left: 'nextLine()', right: 'The entire line including spaces' }
+    ],
+    hint: 'Think in units: number, token, line.',
+    explanation: 'Each method draws the boundary differently — number, word, or full line.'
+  })
+  topics[6].ex.code({
+    level: 3,
+    prompt: 'Read two integers from one line and print them as "sum = X".',
+    cases: [
+      { input: '3 4', output: 'sum = 7' },
+      { input: '-5 5', output: 'sum = 0' }
+    ],
+    stdin: true,
+    solution: 'import java.util.Scanner;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        int a = in.nextInt();\n        int b = in.nextInt();\n        System.out.println("sum = " + (a + b));\n    }\n}',
+    starter: 'import java.util.Scanner;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        int a = in.nextInt();\n        int b = in.nextInt();\n        // print "sum = X" where X is a + b\n    }\n}',
+    hint: 'Add inside parentheses so the sum is computed before concatenation.',
+    hint2: 'Worked example with different values: 1 and 2 print "sum = 3".',
+    explanation: 'Two nextInt calls collect the values; the concatenation joins the label with their sum.'
+  })
+  topics[6].ex.multiselect({
+    level: 2,
+    prompt: 'Which of these are Scanner instance methods?',
+    options: ['nextInt()', 'nextLine()', 'next()', 'parseInt()'],
+    answers: [0, 1, 2],
+    hint: 'One of the four belongs to Integer, not to a Scanner object.',
+    hint3: 'Scanner answers questions about the input stream — the odd one out converts strings.',
+    explanation: 'nextInt, nextLine and next read from the stream; parseInt is a static method on Integer.'
+  })
+
+  /* ---------- input validation ---------- */
+  topics[7].ex.quiz({
+    level: 2,
+    prompt: 'Where should input from the user be validated?',
+    options: [
+      'As early as possible, before the value reaches the logic',
+      'Only in the final output stage',
+      'Nowhere — the compiler checks it',
+      'Inside every method that uses the value'
+    ],
+    answer: 0,
+    hint: 'One check at the door beats five checks in the hallway.',
+    explanation: 'Validating at the boundary keeps the inner logic simple and the checks in one place.'
+  })
+  topics[7].ex.truefalse({
+    level: 2,
+    prompt: 'Judge the claim: Integer.parseInt("abc") throws NumberFormatException.',
+    code: 'try {\n    int n = Integer.parseInt("abc");\n} catch (NumberFormatException e) {\n    System.out.println("invalid");\n}',
+    answer: true,
+    hint: 'What kind of value is "abc" when a number is demanded?',
+    explanation: 'The text cannot be parsed as an integer, so the conversion throws NumberFormatException — which this catch handles.'
+  })
+  topics[7].ex.debug({
+    level: 3,
+    prompt: 'A 18-year-old is rejected as under age. Find the bug.',
+    code: 'import java.util.Scanner;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        int age = in.nextInt();\n        if (age > 18) {\n            System.out.println("ELIGIBLE");\n        } else {\n            System.out.println("NOT ELIGIBLE");\n        }\n    }\n}',
+    bugLine: 6,
+    lineChoices: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+    reasons: [
+      'Line 6 uses > instead of >=, so exactly 18 falls into the else branch',
+      'Line 5 should read a String instead of an int',
+      'Line 7 prints the wrong label',
+      'Line 10 closes the class too early'
+    ],
+    reasonAnswer: 0,
+    fix: 'if (age >= 18)',
+    hint: 'The rule is "18 or more" — check whether the boundary value itself passes.',
+    hint2: 'Worked example with different values: age 17 correctly fails; age 18 should not.',
+    explanation: 'Off-by-one at the boundary: >= includes 18, > excludes it.'
+  })
+  topics[7].ex.fill({
+    level: 3,
+    prompt: 'Complete the condition so adults (18 and over) pass the check.',
+    code: 'int age = in.nextInt();\nif (age {{0}} 18) {\n    System.out.println("ELIGIBLE");\n}',
+    blanks: [{ choices: ['>=', '>', '=='], answer: '>=' }],
+    hint: 'The boundary value itself must be included.',
+    explanation: '>= reads "greater than or equal to" and admits exactly-18 users.'
+  })
+  topics[7].ex.step({
+    level: 3,
+    prompt: 'The user typed -5 for a score. What should the guarded program do next?',
+    code: 'int score = in.nextInt();\nif (score < 0 || score > 100) {\n    // ???\n}\n// use score',
+    state: 'the range check has just evaluated to true',
+    options: [
+      'Reject the value — report the error instead of using score',
+      'Continue and use -5 in the logic',
+      'Silently change the score to 0 without telling the user',
+      'Throw away the whole program'
+    ],
+    answer: 0,
+    hint: 'Validation means the bad value never reaches the logic.',
+    explanation: 'A failed check must divert the flow — report or re-prompt — so the logic only ever sees valid data.'
+  })
+  topics[7].ex.code({
+    level: 3,
+    prompt: 'Read a score and print PASS (50–100), FAIL (0–49), or INVALID when outside 0–100.',
+    cases: [
+      { input: '75', output: 'PASS' },
+      { input: '30', output: 'FAIL' },
+      { input: '150', output: 'INVALID' }
+    ],
+    stdin: true,
+    solution: 'import java.util.Scanner;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        int score = in.nextInt();\n        if (score < 0 || score > 100) {\n            System.out.println("INVALID");\n        } else if (score >= 50) {\n            System.out.println("PASS");\n        } else {\n            System.out.println("FAIL");\n        }\n    }\n}',
+    starter: 'import java.util.Scanner;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        int score = in.nextInt();\n        // INVALID outside 0..100, PASS at 50+, else FAIL\n    }\n}',
+    hint: 'Check the range first, then the pass mark.',
+    hint2: 'Worked example with different values: 101 prints INVALID, 50 prints PASS.',
+    explanation: 'The first branch traps out-of-range values; the remaining two split at the pass mark.'
+  })
+  topics[7].ex.explain({
+    level: 4,
+    prompt: 'Explain why validating the same age in five different methods is a design problem.',
+    modelAnswer:
+      'When every method re-checks the same rule, the rule lives in five places — and the moment the rule changes (18 becomes 21), you must find and fix all five, hoping none is missed. It also hides the real contract: callers cannot tell which methods tolerate bad data and which assume good data. The fix is to validate once where the data enters, then let the rest of the program trust its own inputs, with a single source of truth for the rule itself.',
+    hint: 'What happens when the rule changes next month?',
+    explanation: 'Duplicate checks scatter the contract; boundary validation keeps one trustworthy entry point.'
+  })
+  topics[7].ex.multiselect({
+    level: 2,
+    prompt: 'Which of these deserve validation before use?',
+    options: [
+      'Text converted to numbers with parseInt',
+      'Values read from files or the network',
+      'Numbers the user typed into a form',
+      'Constants you wrote yourself in the source'
+    ],
+    answers: [0, 1, 2],
+    hint: 'One of the four can never be wrong at runtime.',
+    hint3: 'Validation protects against values that vary — which sources can vary?',
+    explanation: 'Anything from outside the program is a claim: parses, ranges and formats all need checking. Compile-time constants do not.'
+  })
+
+  /* ---------- methods and recursion ---------- */
+  topics[8].ex.recursion({
+    level: 3,
+    prompt: 'Follow the calls and predict what this program prints.',
+    code: 'public class Main {\n    static int f(int n) {\n        if (n == 0) return 1;\n        return n * f(n - 1);\n    }\n    public static void main(String[] args) {\n        System.out.println(f(4));\n    }\n}',
+    answer: '24',
+    choices: ['4', '12', '24', '120'],
+    hint: 'Unwind from f(4) to f(0), then multiply back up.',
+    hint2: 'Worked example with different values: f(3) = 6.',
+    explanation: '4 × 3 × 2 × 1 × f(0), with f(0) returning 1, gives 24.'
+  })
+  topics[8].ex.predict({
+    level: 3,
+    prompt: 'What does this program print?',
+    answer: '13',
+    code: 'public class Main {\n    static int triple(int x) {\n        return x * 3;\n    }\n    public static void main(String[] args) {\n        System.out.println(triple(4) + 1);\n    }\n}',
+    hint: 'Call first, then add — precedence is on your side.',
+    explanation: 'triple(4) returns 12, and 12 + 1 prints 13.'
+  })
+  topics[8].ex.trace({
+    level: 3,
+    prompt: 'Trace the frames of sum(3) below.',
+    code: 'static int sum(int n) {\n    if (n <= 0) return 0;\n    return n + sum(n - 1);\n}\n// sum(3) is called',
+    table: [
+      { line: 3, vars: { frame: 'sum(3)', waiting: 'n = 3' }, note: 'calls sum(2)' },
+      { line: 3, vars: { frame: 'sum(1)', waiting: 'n = 1' }, note: 'calls sum(0)' },
+      { line: 3, vars: { frame: 'sum(0)', result: '0' }, note: 'base case answers' },
+      { line: 3, vars: { frame: 'unwind', result: '6' }, note: '1 + 2 + 3' }
+    ],
+    asks: [
+      { question: 'Which frame answers first?', answer: 'sum(0)' },
+      { question: 'What does sum(3) finally return?', answer: '6' }
+    ],
+    hint: 'The deepest frame returns first; additions happen on the way back.',
+    explanation: 'sum(0) returns 0, then each frame adds its own n: 1, 3, 6.'
+  })
+  topics[8].ex.fill({
+    level: 3,
+    prompt: 'Complete the method header so it defines a method named double that returns an int.',
+    code: 'public static {{0}} double(int n) {\n    return n * 2;\n}',
+    blanks: [{ choices: ['int', 'void', 'static'], answer: 'int' }],
+    hint: 'The header order is modifiers, return type, name, parameters.',
+    explanation: 'int is the return type — the method hands back an int, matching the return statement.'
+  })
+  topics[8].ex.step({
+    level: 3,
+    prompt: 'f(4) has just been called and n is not yet 0. What happens next?',
+    code: 'static int f(int n) {\n    if (n == 0) return 1;\n    return n * f(n - 1);\n}',
+    state: 'a frame for f(4) exists with n = 4',
+    options: [
+      'A new frame for f(3) is created on top of f(4)',
+      'f(4) returns 4 immediately',
+      'The base case runs and returns 1',
+      'main exits — no more frames are possible'
+    ],
+    answer: 0,
+    hint: 'Each call waits for the next one to answer.',
+    explanation: 'The recursive call pushes another frame until n reaches 0 at the base case.'
+  })
+  topics[8].ex.code({
+    level: 3,
+    prompt: 'Read n and print the sum of its digits (e.g. 1234 → 10).',
+    cases: [
+      { input: '1234', output: '10' },
+      { input: '7', output: '7' }
+    ],
+    stdin: true,
+    solution: 'import java.util.Scanner;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        int n = in.nextInt();\n        int sum = 0;\n        while (n > 0) {\n            sum += n % 10;\n            n /= 10;\n        }\n        System.out.println(sum);\n    }\n}',
+    starter: 'import java.util.Scanner;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        int n = in.nextInt();\n        int sum = 0;\n        // peel off the last digit each pass until none remain\n        System.out.println(sum);\n    }\n}',
+    hint: '% 10 grabs the last digit; / 10 drops it.',
+    hint2: 'Worked example with different values: 909 prints 18.',
+    explanation: 'Each pass adds the last digit and removes it; the loop ends when no digits remain.'
+  })
+  topics[8].ex.arrange({
+    level: 3,
+    prompt: 'Arrange these lines into a complete, compilable program.',
+    lines: [
+      'public class Main {',
+      '    public static void main(String[] args) {',
+      '        System.out.println(square(5));',
+      '    }',
+      '    static int square(int x) {',
+      '        return x * x;',
+      '    }',
+      '}'
+    ],
+    hint: 'Class opens first; main contains the call; the helper square closes the class.',
+    explanation: 'Braces must nest correctly: class → main (with the call) → square method → closing braces.'
+  })
+  topics[8].ex.compare({
+    level: 4,
+    prompt: 'Compare the loop and the recursion that both sum 1..n.',
+    a: { label: 'Solution A', code: 'int s = 0;\nfor (int i = 1; i <= n; i++) s += i;\nreturn s;' },
+    b: { label: 'Solution B', code: 'if (n <= 0) return 0;\nreturn n + sum(n - 1);' },
+    options: [
+      'Both do about n additions; B additionally keeps n frames on the call stack',
+      'A is O(n) and B is O(n²)',
+      'B uses less memory because it has no variables',
+      'They are identical down to the machine code'
+    ],
+    answer: 0,
+    hint: 'Count additions, then count what each keeps alive while working.',
+    explanation: 'Same arithmetic work; recursion pays for it in pending stack frames.'
+  })
+
+  /* ---------- inheritance and polymorphism ---------- */
+  topics[9].ex.quiz({
+    level: 3,
+    prompt: 'What does `class Dog extends Animal` establish?',
+    options: [
+      'Dog is an Animal: it inherits Animal\'s fields and methods',
+      'Animal is a Dog: Animal inherits from Dog',
+      'Dog and Animal are unrelated classes with similar names',
+      'Dog copies Animal\'s source code at compile time'
+    ],
+    answer: 0,
+    hint: 'Read it as an English sentence.',
+    explanation: 'extends builds an is-a relationship: a Dog object is an Animal wherever an Animal is expected.'
+  })
+  topics[9].ex.predict({
+    level: 3,
+    prompt: 'What does this program print?',
+    answer: 'woof',
+    code: 'class Animal {\n    String speak() { return "..."; }\n}\nclass Dog extends Animal {\n    String speak() { return "woof"; }\n}\npublic class Main {\n    public static void main(String[] args) {\n        Animal x = new Dog();\n        System.out.println(x.speak());\n    }\n}',
+    hint: 'The reference type picks the visible methods; the object picks the behaviour.',
+    hint2: 'Worked example with different values: new Animal() would print "...".',
+    explanation: 'x is declared Animal but holds a Dog, so the overridden speak() runs — polymorphism in one line.'
+  })
+  topics[9].ex.truefalse({
+    level: 3,
+    prompt: 'Judge the claim: a subclass inherits the public methods of its superclass unless it overrides them.',
+    code: 'class Animal {\n    public String speak() { return "..."; }\n}\nclass Dog extends Animal {\n    public String speak() { return "woof"; }\n}',
+    answer: true,
+    hint: 'What does a Dog object have unless it redefines something?',
+    explanation: 'Inheritance brings the parent\'s methods along; an override replaces one, the rest remain available.'
+  })
+  topics[9].ex.match({
+    level: 3,
+    prompt: 'Match each keyword to its job.',
+    pairs: [
+      { left: 'extends', right: 'Creates an is-a relationship with a superclass' },
+      { left: '@Override', right: 'Documents that a method intentionally replaces a parent method' },
+      { left: 'super', right: 'Calls the parent constructor or parent method' }
+    ],
+    hint: 'One builds the relationship, one documents a replacement, one reaches upward.',
+    explanation: 'extends inherits, @Override documents, super delegates to the parent.'
+  })
+  topics[9].ex.fill({
+    level: 3,
+    prompt: 'Complete the declaration so Dog inherits from Animal.',
+    code: 'class Animal { }\nclass Dog extends {{0}} { }',
+    blanks: [{ choices: ['Animal', 'Dog', 'String'], answer: 'Animal' }],
+    hint: 'The parent class comes after extends.',
+    explanation: 'extends names the superclass — Animal is the one being inherited.'
+  })
+  topics[9].ex.debug({
+    level: 4,
+    prompt: 'Creating a Dog prints "..." instead of "woof". Find the bug.',
+    code: 'class Animal {\n    String speak() { return "..."; }\n}\nclass Dog extends Animal {\n    String Speaks() { return "woof"; }\n}\npublic class Main {\n    public static void main(String[] args) {\n        Dog d = new Dog();\n        System.out.println(d.speak());\n    }\n}',
+    bugLine: 5,
+    lineChoices: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+    reasons: [
+      'Line 5 is named Speaks, not speak — so it is a new method, not an override',
+      'Line 2 should be private',
+      'Line 10 creates the wrong class',
+      'Line 11 should print Speaks()'
+    ],
+    reasonAnswer: 0,
+    fix: 'Rename Speaks to speak.',
+    hint: 'An override must match the parent\'s name and signature exactly.',
+    hint2: 'Worked example: with speak() spelled correctly, the Dog version runs.',
+    explanation: 'Java only overrides on an exact signature match — a differently named method simply adds a new one.'
+  })
+  topics[9].ex.code({
+    level: 4,
+    prompt: 'Define a Counter class with a tick() method, then read n, tick n times, and print the count.',
+    cases: [
+      { input: '3', output: '3' },
+      { input: '0', output: '0' }
+    ],
+    stdin: true,
+    solution: 'import java.util.Scanner;\nclass Counter {\n    int n = 0;\n    void tick() {\n        n++;\n    }\n}\npublic class Main {\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        int times = in.nextInt();\n        Counter c = new Counter();\n        for (int i = 0; i < times; i++) {\n            c.tick();\n        }\n        System.out.println(c.n);\n    }\n}',
+    starter: 'import java.util.Scanner;\nclass Counter {\n    // a field n and a method tick() that increments it\n}\npublic class Main {\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        int times = in.nextInt();\n        Counter c = new Counter();\n        // tick n times, then print c.n\n    }\n}',
+    hint: 'The object keeps its own state — tick updates that state, main only calls it.',
+    hint2: 'Worked example with different values: input 1 prints 1.',
+    explanation: 'Each tick() call increments the object\'s own field; after n calls the field holds n.'
+  })
+  topics[9].ex.multiselect({
+    level: 3,
+    prompt: 'Which of these are object-oriented programming principles?',
+    options: ['Encapsulation', 'Inheritance', 'Polymorphism', 'Compilation'],
+    answers: [0, 1, 2],
+    hint: 'One of the four is something a compiler does, not a design idea.',
+    hint3: 'Think about bundling data with behaviour, is-a relationships, and many shapes behind one interface.',
+    explanation: 'Encapsulation, inheritance and polymorphism are OOP pillars; compilation is just how Java runs.'
+  })
+  topics[9].ex.explain({
+    level: 4,
+    prompt: 'When would you model a Car with an Engine field instead of extending Engine? Explain the rule of thumb.',
+    modelAnswer:
+      'extends should model a true is-a relationship: a Car is not an Engine, so inheriting from it would be nonsense — you could not drive() an Engine or honk() a Car through that hierarchy. Composition ("Car has an Engine") keeps the two concepts independent: the engine can be swapped, tested and replaced without touching Car\'s type. The rule of thumb: if you can honestly say "every X is a Y" forever, extend; otherwise, hold it as a field.',
+    hint: 'Ask "is a car an engine?" out loud.',
+    explanation: 'Inheritance couples types along a real is-a axis; composition assembles behaviour from parts that stay interchangeable.'
+  })
+
   const placement = [
     placementOf({ format: 'quiz', level: 2, prompt: 'What does System.out.println(x) do?', options: ['Prints x and moves to a new line', 'Reads x from input', 'Deletes x', 'Compiles x'], answer: 0, hint: 'The name says print line.', explanation: 'println prints its argument and ends the line.' }, 'foundation', 'java.placement.p1'),
     placementOf({ format: 'predict', answer: '8', level: 2, prompt: 'What does this program print?', code: 'public class Main {\n    public static void main(String[] args) {\n        int x = 2;\n        System.out.println(x + x * 3);\n    }\n}', hint: 'Multiplication binds tighter than addition.', explanation: 'x + x * 3 = 2 + 6 = 8.' }, 'foundation', 'java.placement.p2'),
@@ -430,6 +926,95 @@ export function java() {
     placementOf({ format: 'quiz', level: 3, prompt: 'Which collection answers key → value lookups?', options: ['HashMap', 'ArrayList', 'StringBuilder', 'Stack trace'], answer: 0, hint: 'The name says map.', explanation: 'HashMap stores values behind keys.' }, 'advanced', 'java.placement.p9'),
     placementOf({ format: 'predict', answer: '10', level: 3, prompt: 'What does this program print?', code: 'public class Main {\n    public static void main(String[] args) {\n        int n = 3;\n        System.out.println(n > 2 ? 10 : 20);\n    }\n}', hint: 'The ternary takes the first value when the condition is true.', explanation: '3 > 2 is true, so the result is 10.' }, 'advanced', 'java.placement.p10')
   ]
+
+
+  topics[6].ex.fix({
+    level: 3,
+    prompt: 'This program prints "sum = 34" for 3 and 4. Repair it so the numbers are added first.',
+    cases: [
+      { input: '3 4', output: 'sum = 7' },
+      { input: '-5 5', output: 'sum = 0' }
+    ],
+    stdin: true,
+    solution: 'import java.util.Scanner;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        int a = in.nextInt();\n        int b = in.nextInt();\n        System.out.println("sum = " + (a + b));\n    }\n}',
+    broken: 'import java.util.Scanner;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        int a = in.nextInt();\n        int b = in.nextInt();\n        System.out.println("sum = " + a + b);\n    }\n}',
+    hint: 'Left to right: what does "sum = " + a become before b joins?',
+    hint2: 'Worked example with different values: 1 and 2 must print "sum = 3", not "sum = 12".',
+    explanation: '+ associates left to right, so the label joins a first and b is appended as text — parentheses force the addition first.'
+  })
+  topics[2].ex.arraylab({
+    level: 3,
+    prompt: 'Work the array: set index 1 to 5, remove index 0, then insert 9 at index 0.',
+    start: ['7', '3', '1'],
+    ops: [
+      { op: 'update', index: 1, value: '5' },
+      { op: 'remove', index: 0 },
+      { op: 'insert', index: 0, value: '9' }
+    ],
+    hint: 'The remove shifts every later element one position left.',
+    hint2: 'Worked example with different values: after the update the array is 7, 5, 1.',
+    explanation: 'Update gives 7,5,1; removing index 0 leaves 5,1; inserting 9 at the front gives 9,5,1.'
+  })
+  topics[8].ex.complexity({
+    level: 4,
+    prompt: 'What is the worst-case time cost of this linear search?',
+    code: 'for (int i = 0; i < a.length; i++) {\n    if (a[i] == target) return i;\n}\nreturn -1;',
+    options: ['O(1)', 'O(n)', 'O(log n)', 'O(n²)'],
+    answer: 1,
+    hint: 'The loop may visit every element when the target sits at the end or is absent.',
+    explanation: 'Each element is checked once — up to n checks, so the worst case is O(n).'
+  })
+  topics[9].ex.memlab({
+    level: 3,
+    prompt: 'Step through the allocations and the shared reference — then answer.',
+    ops: [
+      { op: 'alloc', ptr: 'a', bytes: 8 },
+      { op: 'store', ptr: 'a', value: 'woof' },
+      { op: 'copy', from: 'a', to: 'b' }
+    ],
+    asks: [
+      {
+        question: 'What address do a and b share after b = a?',
+        answer: '0x1000',
+        choices: ['0x1000', '0x1010', 'NULL']
+      },
+      {
+        question: 'How many objects exist after the copy?',
+        answer: '1',
+        choices: ['1', '2', '0']
+      }
+    ],
+    hint: 'In Java a variable holds a reference — copying it copies the address.',
+    hint2: 'Worked example: a second new would get the next address, 0x1010.',
+    explanation: 'Both names hold 0x1000: one object, two references — exactly the aliasing behaviour of Dog d2 = d1.'
+  })
+
+  placement.push(
+    placementOf({
+      format: 'truefalse',
+      level: 1,
+      prompt: 'Judge the claim: "nextLine() reads the whole line, including spaces between words."',
+      answer: true,
+      hint: 'Compare it with next(), which stops at the first space.',
+      explanation: 'nextLine consumes up to the newline — spaces and all; next and nextInt stop earlier.'
+    }, 'foundation', 'java.placement.p11'),
+    placementOf({
+      format: 'multiselect',
+      level: 3,
+      prompt: 'Which statements about Java methods are true?',
+      options: [
+        'Parameters are local to the method',
+        'A method must be declared with a return type',
+        'Methods may be called before they appear in the file',
+        'Methods can only ever return int'
+      ],
+      answers: [0, 1, 2],
+      hint: 'One of the four contradicts everything you have seen.',
+      hint3: 'Think about scope, the header syntax, and where Java looks up methods.',
+      explanation: 'Parameters are locals, every header names a return type (void included), and class members may be used in any order — but returning values is not limited to int.'
+    }, 'solving', 'java.placement.p12')
+  )
+
 
   return { lang: 'java', title: 'Java', tagline: 'Application development', topics, placement }
 }

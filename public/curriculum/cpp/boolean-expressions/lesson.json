@@ -1,0 +1,38 @@
+{
+ "id": "boolean-expressions",
+ "language": "cpp",
+ "title": "Boolean expressions",
+ "stage": "logical",
+ "lesson": {
+  "title": "Conditions are values too",
+  "summary": "Short-circuit operators, the ternary operator and honest precedence make conditions compact and safe.",
+  "paragraphs": [
+   "&& and || evaluate left to right and stop once the answer is decided: with a == 0, the right side of a && (5 / a > 0) never runs. Use that guard instead of wrapping every risky expression in an extra if.",
+   "The ternary cond ? x : y is an expression that yields one of two values — perfect inside an assignment or a stream, awkward when both branches do real work. Precedence matters: && binds tighter than ||, so a || b && c means a || (b && c).",
+   "Assignment inside a condition (if (x = 5)) compiles with a warning and always runs — the classic bug. Compare with ==, and let the compiler warnings be part of your reading routine."
+  ],
+  "narration": "The condition uses short-circuit evaluation: when the left side is false, the right side never executes, so there is no division by zero. The ternary operator picks one of two values based on a condition, and can be used anywhere a value is expected.",
+  "example": {
+   "code": "#include <iostream>\nusing namespace std;\nint main() {\n    int n = -3;\n    cout << (n >= 0 ? \"nonneg\" : \"neg\") << endl;\n    return 0;\n}",
+   "output": "neg",
+   "narration": "The condition asks whether n is non-negative. It is not, so the ternary yields the second text, neg, which is printed. The whole question and answer live in one expression."
+  },
+  "takeaways": [
+   "&& and || stop early — the right side may never run.",
+   "?: yields a value; keep it short.",
+   "= inside if is assignment, not comparison."
+  ]
+ },
+ "meta": {
+  "prereqs": [
+   "control-flow"
+  ],
+  "objectives": [
+   "&& and || stop early — the right side may never run.",
+   "?: yields a value; keep it short.",
+   "= inside if is assignment, not comparison."
+  ],
+  "concepts": [],
+  "version": 1
+ }
+}

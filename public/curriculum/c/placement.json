@@ -136,6 +136,37 @@
    "explanation": "3 > 2 is true, so the result is 10.",
    "id": "c.placement.p10",
    "stage": "advanced"
+  },
+  {
+   "format": "truefalse",
+   "level": 1,
+   "prompt": "Judge the claim: \"A C string is an array of characters that ends with a zero byte.\"",
+   "answer": true,
+   "hint": "That terminator is how strlen knows where to stop.",
+   "explanation": "The zero terminator marks the end; without it, printf %s and strlen would run past the real text.",
+   "id": "c.placement.p11",
+   "stage": "foundation"
+  },
+  {
+   "format": "multiselect",
+   "level": 3,
+   "prompt": "Which statements about pointers are true?",
+   "options": [
+    "A pointer variable stores an address",
+    "free(p) may be called twice safely on the same pointer",
+    "NULL represents the absence of a valid address",
+    "A dangling pointer still holds an old address"
+   ],
+   "answers": [
+    0,
+    2,
+    3
+   ],
+   "hint": "One of the four would corrupt the allocator.",
+   "hint3": "Think about what free does, and what remains in the pointer afterwards.",
+   "explanation": "Pointers hold addresses; NULL is the empty address; after free the pointer keeps the old (now dangling) address. Double-freeing is undefined behaviour.",
+   "id": "c.placement.p12",
+   "stage": "advanced"
   }
  ]
 }

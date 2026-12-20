@@ -101,6 +101,22 @@
     "About log n"
    ],
    "answer": 0
+  },
+  {
+   "id": "python.efficiency-and-automation.complexity-7",
+   "format": "complexity",
+   "level": 4,
+   "prompt": "What is the time cost of this double loop as n grows?",
+   "hint": "How many times does the inner line run in total?",
+   "explanation": "n outer passes each run n inner steps — about n × n additions, which is O(n²).",
+   "code": "total = 0\nfor i in range(n):\n    for j in range(n):\n        total += 1",
+   "options": [
+    "O(1)",
+    "O(n)",
+    "O(n²)",
+    "O(log n)"
+   ],
+   "answer": 2
   }
  ]
 }

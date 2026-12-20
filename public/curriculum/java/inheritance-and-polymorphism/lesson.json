@@ -1,0 +1,38 @@
+{
+ "id": "inheritance-and-polymorphism",
+ "language": "java",
+ "title": "Inheritance and polymorphism",
+ "stage": "core",
+ "lesson": {
+  "title": "One interface, many shapes",
+  "summary": "extends shares structure; overriding changes behaviour; the reference type decides what you can call.",
+  "paragraphs": [
+   "A subclass inherits the fields and methods of its superclass — \"Dog is an Animal\" — and can add fields of its own or override methods to change behaviour. super(...) calls the parent constructor; @Override documents that a method intentionally replaces one from above.",
+   "Polymorphism is the payoff: a variable typed Animal can hold a Dog, and a call to speak() runs the Dog version. The object's real type decides the behaviour; the reference type only decides which methods are visible to the compiler.",
+   "Inheritance models a true is-a relationship. When the relationship is weaker (\"has-a\"), compose instead: a Car has an Engine, it is not an Engine. Misusing extends couples classes that should stay independent."
+  ],
+  "narration": "The variable x has type Animal but holds a Dog. Calling speak runs the Dog version, because the object decides the behaviour — that is polymorphism. The reference type only controls which methods the compiler lets you call.",
+  "example": {
+   "code": "class Animal {\n    String speak() { return \"...\"; }\n}\nclass Dog extends Animal {\n    String speak() { return \"woof\"; }\n}\npublic class Main {\n    public static void main(String[] args) {\n        Animal x = new Dog();\n        System.out.println(x.speak());\n    }\n}",
+   "output": "woof",
+   "narration": "Dog overrides speak. Even though the variable is declared as Animal, the object inside is a Dog, so the overridden method runs and prints woof."
+  },
+  "takeaways": [
+   "extends means is-a; has-a means compose, not extend.",
+   "The object's type decides which override runs.",
+   "@Override protects you from silent signature mistakes."
+  ]
+ },
+ "meta": {
+  "prereqs": [
+   "methods-and-oop"
+  ],
+  "objectives": [
+   "extends means is-a; has-a means compose, not extend.",
+   "The object's type decides which override runs.",
+   "@Override protects you from silent signature mistakes."
+  ],
+  "concepts": [],
+  "version": 1
+ }
+}

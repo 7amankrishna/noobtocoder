@@ -1,0 +1,38 @@
+{
+ "id": "strings-and-cin",
+ "language": "cpp",
+ "title": "Strings and cin",
+ "stage": "foundation",
+ "lesson": {
+  "title": "Reading text the right way",
+  "summary": "std::string is a first-class type — but cin >> and getline answer different questions about input.",
+  "paragraphs": [
+   "cin >> name reads one whitespace-separated token: it stops at the first space, so \"Ada Lovelace\" becomes just \"Ada\". getline(cin, name) reads the whole line, spaces included, up to the newline. Choosing wrong is the classic source of mysteriously empty reads.",
+   "A std::string knows its own contents: + concatenates, substr takes a slice, == compares whole texts. Unlike C arrays, strings grow and shrink as you assign them — you never manage their bytes.",
+   "Read the input requirements first: a word? cin >>. A sentence or a line? getline. Then the rest of the program can treat text as a value instead of a buffer."
+  ],
+  "narration": "The extraction operator reads one word and stops at the space, so only Ada makes it into the name. getline reads everything up to the end of the line, including spaces. Strings themselves are values: concatenation with plus joins them, and substr extracts a piece without touching the original.",
+  "example": {
+   "code": "#include <iostream>\n#include <string>\nusing namespace std;\nint main() {\n    string first, last;\n    cin >> first >> last;\n    cout << first << \" + \" << last << endl;\n    return 0;\n}",
+   "output": "Grace + Hopper",
+   "narration": "Two extractions read two whitespace-separated words from the same line. The plus sign builds a new string that joins them with a plus in between, which is what gets printed."
+  },
+  "takeaways": [
+   "cin >> stops at whitespace; getline reads the whole line.",
+   "std::string supports +, substr and == directly.",
+   "Pick the reader based on the input shape, not habit."
+  ]
+ },
+ "meta": {
+  "prereqs": [
+   "io-and-types"
+  ],
+  "objectives": [
+   "cin >> stops at whitespace; getline reads the whole line.",
+   "std::string supports +, substr and == directly.",
+   "Pick the reader based on the input shape, not habit."
+  ],
+  "concepts": [],
+  "version": 1
+ }
+}

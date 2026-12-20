@@ -22,5 +22,17 @@
    "Interfaces define contracts, not implementations.",
    "Prefer composition over deep inheritance."
   ]
+ },
+ "meta": {
+  "prereqs": [
+   "methods-and-recursion"
+  ],
+  "objectives": [
+   "Private fields + public methods protect invariants.",
+   "Interfaces define contracts, not implementations.",
+   "Prefer composition over deep inheritance."
+  ],
+  "concepts": [],
+  "version": 1
  }
 }
