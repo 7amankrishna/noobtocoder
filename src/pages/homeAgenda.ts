@@ -7,6 +7,7 @@ export type AgendaItem = {
   due?: number
   status: 'pending' | 'review' | 'feedback'
   reviewCount?: number
+  revisionRequested?: boolean
   score?: number
   comment?: string
 }
@@ -72,7 +73,7 @@ export async function loadClassAgenda(reader: ClassroomReader, user: string, roo
           if (!answer) return { ...common, status: 'pending' }
           const grade = review && body(review)
           if (grade && grade.revision === answer.version) {
-            return { ...common, status: 'feedback', score: Number.isFinite(grade.score) ? grade.score : undefined, comment: typeof grade.comment === 'string' ? grade.comment : undefined }
+            return { ...common, status: 'feedback', revisionRequested: grade.status === 'revision', score: grade.status !== 'revision' && Number.isFinite(grade.score) ? grade.score : undefined, comment: typeof grade.comment === 'string' ? grade.comment : undefined }
           }
           // Already submitted; nothing is required until the teacher responds.
           return null

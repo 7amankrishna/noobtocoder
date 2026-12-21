@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Check, ChevronRight, Cloud, Code2, Gauge, LogIn, LogOut, Monitor, RefreshCw, RotateCcw, UserRound, Upload } from 'lucide-react'
 import { labels, languages, learning, type Lang } from '../model'
+import { homeForRole } from '../features/teacher/routes'
 import { navigateTo, type SettingsPanel } from '../router'
 import { useSyncStatus } from '../session'
 import { Button } from '../components/ui/Primitives'
@@ -77,7 +78,7 @@ export function SettingsPage({ panel, preferences: p, onChangePreferences: chang
   return (
     <div className="cl-page cl-settings-page pref-page">
       <header className="pref-page-header">
-        <div><h1>Settings</h1><p>Make CodeLens work the way you learn.</p></div>
+        <div><h1>Settings</h1><p>{teacher ? 'Manage your teaching workspace.' : 'Make CodeLens work the way you learn.'}</p></div>
       </header>
       <div className="pref-layout">
         <nav className="pref-nav" aria-label="Settings categories">
@@ -176,12 +177,12 @@ export function SettingsPage({ panel, preferences: p, onChangePreferences: chang
               </div>}
               <button className="pref-link-row" type="button" onClick={() => navigateTo('/work')}><Cloud size={19}/><span><strong>Saved programs & backups</strong><small>Manage your programs in My Work.</small></span><ChevronRight size={16}/></button>
             </Section>
-            <Section title="Achievement showcase"><BadgeShowcase language={language} /></Section>
-            <Section title="Learning profile">
+            {!teacher && <Section title="Achievement showcase"><BadgeShowcase language={language} /></Section>}
+            <Section title={teacher?"Teaching profile":"Learning profile"}>
               <div className="pref-profile-group">
                 <span className="pref-row-label"><strong>Workspace role</strong><small>Personalize the workspace for studying or teaching.</small></span>
                 <div className="cl-segmented" role="group" aria-label="Workspace role">
-                  {(['Student', 'Teacher'] as const).map((role,i) => <button key={role} type="button" aria-pressed={teacher === Boolean(i)} onClick={() => {setTeacher(Boolean(i)); learning.write('role',role.toLowerCase()); setStatusMsg('Workspace role updated.')}}>{role}</button>)}
+                  {(['Student', 'Teacher'] as const).map((role,i) => <button key={role} type="button" aria-pressed={teacher === Boolean(i)} onClick={() => {setTeacher(Boolean(i)); learning.write('role',role.toLowerCase()); setStatusMsg('Workspace role updated.'); navigateTo(homeForRole(role.toLowerCase()),true)}}>{role}</button>)}
                 </div>
               </div>
               <div className="pref-profile-group">

@@ -20,7 +20,7 @@ import {
   type LucideIcon
 } from 'lucide-react'
 
-export type PrimarySection = 'home' | 'learn' | 'code' | 'lab' | 'practice' | 'work' | 'classroom' | 'settings' | 'more' | 'welcome'
+export type PrimarySection = 'home' | 'learn' | 'code' | 'lab' | 'practice' | 'work' | 'classroom' | 'settings' | 'more' | 'welcome' | 'teacher'
 export type LabTool = 'syntax' | 'functions' | 'loops' | 'data-structures' | 'algorithms' | 'compare'
 
 export interface NavItem {

@@ -7,6 +7,7 @@ export const enabled=!!(import.meta.env.DEV&&import.meta.env.VITE_FIREBASE_EMULA
 type Progress=ReturnType<typeof window.catalog.fresh>
 type Firebase=typeof import('./firebase')
 let message='Guest',pending:Promise<void>|undefined,timer=0
+let newAccountRole: 'student' | 'teacher' | undefined
 let loadedUid:string|undefined,knownUid:string|undefined,watching=false,changingAuth=false
 const listeners=new Set<()=>void>()
 function status(value:string){
@@ -76,12 +77,14 @@ async function load(f:Firebase,includeGuest=false){
  status('Loading workspace…')
  const profile=await f.loadProfile(accountId)
  const base=window.catalog.validateState(profile??window.catalog.fresh())
+ if(!profile&&newAccountRole)base.preferences={...base.preferences,role:newAccountRole}
  const data=includeGuest?combine(base,window.catalog.validateState(learning.state)):base
  if(f.uid()!==accountId)throw Error('Your account changed. Reload before continuing.')
  if(!profile||includeGuest)await f.saveProfile(data,accountId)
  if(f.uid()!==accountId)throw Error('Your account changed. Reload before continuing.')
  learning.enter(email,data)
  loadedUid=accountId
+ newAccountRole=undefined
  status('Synced')
 }
 
@@ -106,7 +109,9 @@ export async function restore(){
  const f=await getClient()
  if(f.uid())await openWorkspace(f)
 }
-export async function authenticate(mode:'signup'|'login'|'google',email:string,password:string,includeGuest:boolean){
+export async function authenticate(mode:'signup'|'login'|'google',email:string,password:string,includeGuest:boolean,role?:'student'|'teacher'){
+ newAccountRole=role
+
  const f=await getClient()
  changingAuth=true
  try{
@@ -179,6 +184,7 @@ window.accountSync={
   }finally{knownUid=f.uid();changingAuth=false}
   clearTimeout(timer)
   loadedUid=undefined
+  newAccountRole=undefined
   learning.leave()
   status('Guest')
  }

@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, Check, Cloud, Eye, EyeOff, MailCheck } from 'luc
 import { authenticate, enabled, hasGuestWork, retryWorkspace, useSyncStatus, WorkspaceLoadError } from './session'
 import { learning } from './model'
 import { BrandMark } from './components/ui/Primitives'
+import { homeForRole } from './features/teacher/routes'
 import { navigateTo } from './router'
 
 const titles = {
@@ -69,6 +70,7 @@ export function AccountLink({ mobile = false }: { mobile?: boolean }) {
 export default function Auth({ mode }: { mode: Mode }) {
   const signup = mode === 'signup'
   const forgot = mode === 'forgot-password'
+  const [role, setRole] = useState<'student'|'teacher'>(() => learning.read('role') === 'teacher' ? 'teacher' : 'student')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [repeat, setRepeat] = useState('')
@@ -104,8 +106,8 @@ export default function Auth({ mode }: { mode: Mode }) {
         }
         confirm(true)
       } else {
-        await authenticate(google ? 'google' : signup ? 'signup' : 'login', email.trim(), password, carry)
-        location.replace('#/home')
+        await authenticate(google ? 'google' : signup ? 'signup' : 'login', email.trim(), password, carry, signup || google ? role : undefined)
+        location.replace('#' + homeForRole(learning.read('role')))
       }
     } catch (e) {
       if (e instanceof WorkspaceLoadError) {
@@ -125,7 +127,7 @@ export default function Auth({ mode }: { mode: Mode }) {
     fail('')
     try {
       await retryWorkspace(includeGuest)
-      location.replace('#/home')
+      location.replace('#' + homeForRole(learning.read('role')))
     } catch (e) {
       fail(humanError(e))
     } finally {
@@ -219,7 +221,7 @@ export default function Auth({ mode }: { mode: Mode }) {
                 {forgot
                   ? 'Enter your account email and we’ll send you a reset link.'
                   : signup
-                  ? 'Save lessons, practice results and projects across your devices.'
+                  ? role==='teacher' ? 'Manage classes, review code and track student progress.' : 'Save lessons, practice results and projects across your devices.'
                   : 'Log in to continue your lessons and open your saved projects.'}
               </p>
               {!enabled && (
@@ -234,6 +236,12 @@ export default function Auth({ mode }: { mode: Mode }) {
                 }}
               >
                 <fieldset disabled={busy || !enabled}>
+                  {signup && <div className="auth-role">
+                    <label>Choose your workspace</label>
+                    <div className="cl-segmented" role="group" aria-label="Workspace role">
+                      {(['student','teacher'] as const).map(item => <button key={item} type="button" aria-pressed={role===item} onClick={()=>setRole(item)}>{item==='student'?'Student':'Teacher'}</button>)}
+                    </div>
+                  </div>}
                   <label htmlFor="email">Email address</label>
                   <input
                     autoComplete="email"

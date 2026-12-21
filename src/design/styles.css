@@ -3702,3 +3702,7 @@ kbd {
   .cl-lesson-sandbox > .playback { order: 2; }
   .cl-ide-shell > .cl-lab-status-bar { order: 3; }
 }
+
+.auth-role { display: grid; gap: 8px; margin-bottom: 16px; }
+.auth-role .cl-segmented { display:flex; width:100%; }
+.auth-role .cl-segmented button { flex:1; min-height:44px; }

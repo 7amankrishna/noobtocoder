@@ -3,10 +3,12 @@ import { createRoot } from 'react-dom/client'
 import { languages, learning, type Lang, type Program } from './model'
 import { topics } from './course'
 import type { Engine } from './runtime'
-import { restore, usePendingSession, useWorkspaceIdentity } from './session'
+import { restore, usePendingSession, useWorkspaceIdentity, useSyncStatus } from './session'
 import { copyDraft, loadDraft, saveDraft, storageError } from './drafts'
 import { classTarget } from './Mobile'
 import { navigateTo, parseRoute, resumeLesson, type AppRoute } from './router'
+import { roleRedirect, homeForRole } from './features/teacher/routes'
+import { TeacherShell } from './features/teacher/TeacherShell'
 import { AppShell } from './components/shell/AppShell'
 import { HomePage } from './pages/HomePage'
 import { WelcomePage } from './pages/WelcomePage'
@@ -25,12 +27,18 @@ const PracticePage = lazy(() => import('./pages/PracticePage').then(m => ({ defa
 const WorkPage = lazy(() => import('./pages/WorkPage').then(m => ({ default: m.WorkPage })))
 const ClassroomPage = lazy(() => import('./pages/ClassroomPage').then(m => ({ default: m.ClassroomPage })))
 const SettingsPage = lazy(() => import('./pages/SettingsPage').then(m => ({ default: m.SettingsPage })))
+const TeacherWorkspace = lazy(() => import('./features/teacher/TeacherWorkspace').then(m => ({ default: m.TeacherWorkspace })))
 const MorePage = lazy(() => import('./pages/MorePage').then(m => ({ default: m.MorePage })))
 
 window.firebaseClient = () => import('./firebase')
 
 function App() {
   const [route, setRoute] = useState<AppRoute>(parseRoute)
+  useSyncStatus()
+  const teacher = learning.read('role') === 'teacher'
+  const redirect = roleRedirect(learning.read('role'), route.section, route.classId)
+  const Shell = teacher ? TeacherShell : AppShell
+  useEffect(() => { if (redirect) navigateTo(redirect, true) }, [redirect])
   const [lang, setLang] = useState<Lang>(route.language)
   // Teacher is the only enabled mode; a stored Server or legacy value falls back to Teacher.
   const [engine, setEngine] = useState<Engine>('teacher')
@@ -115,7 +123,8 @@ function App() {
       classroom: 'Classroom',
       settings: 'Settings',
       more: 'More',
-      welcome: 'Welcome'
+      welcome: 'Welcome',
+      teacher: 'Teacher workspace'
     }
     document.title = `CodeLens · ${titleMap[route.section]}`
   }, [theme, reduced, route])
@@ -219,6 +228,8 @@ function App() {
     updatePreferences({ theme: dark ? 'day' : 'night' })
   }
 
+  if (redirect) return <p role="status" className="cl-boot-state">Opening workspace…</p>
+
   if (route.section === 'welcome') {
     return (
       <div style={{ '--size': font + 'px' } as CSSProperties}>
@@ -230,9 +241,10 @@ function App() {
   return (
     <PreferencesContext.Provider value={preferences}>
     <div style={{ '--size': font + 'px' } as CSSProperties}>
-      <AppShell route={route} dark={dark} onToggleTheme={toggleTheme} focusMode={focusMode || (route.section === 'code' && (!!route.codeTopic || route.codeView === 'placement'))}>
+      <Shell route={route} dark={dark} onToggleTheme={toggleTheme} focusMode={focusMode || (route.section === 'code' && (!!route.codeTopic || route.codeView === 'placement'))}>
         <Suspense fallback={<div className="cl-page-loading">Loading workspace…</div>}>
           {route.section === 'home' && <HomePage />}
+          {route.section === 'teacher' && <TeacherWorkspace key={learning.address||'guest'} route={route} program={program} />}
 
           {route.section === 'code' && (
             <CodeLookPage
@@ -330,7 +342,7 @@ function App() {
 
           {route.section === 'more' && <MorePage panel={route.morePanel} />}
         </Suspense>
-      </AppShell>
+      </Shell>
     </div>
     </PreferencesContext.Provider>
   )
@@ -366,7 +378,7 @@ function Root() {
   }, [])
 
   useEffect(() => {
-    if (stage === 'ready' && mode && learning.address) location.replace('#/home')
+    if (stage === 'ready' && mode && learning.address) location.replace('#' + homeForRole(learning.read('role')))
     if (mode) applyTheme(readDevicePreferences().theme)
   }, [stage, mode])
 

@@ -178,7 +178,7 @@ export function HomePage() {
           <div className="home-section-head"><h2>Teacher feedback</h2><button className="cl-text-link" onClick={() => navigateTo('/classroom')}>View all</button></div>
           {feedback.slice(0, 3).map(item => <button key={item.room + '/' + item.id} className="home-simple-row" onClick={() => openAssignment(item)}>
             <MessageSquareText size={19}/><span><strong>{item.title}</strong><small>{item.className}{item.comment ? ' · ' + item.comment : ''}</small></span>
-            {item.score !== undefined && <span className="home-score">{item.score}/100</span>}<ArrowRight size={16}/>
+            {item.revisionRequested && <span className="home-score">Revision requested</span>}{item.score !== undefined && <span className="home-score">{item.score}/100</span>}<ArrowRight size={16}/>
           </button>)}
         </section>}
         {projects.length > 0 && <section className="home-learning-panel" aria-label="Recent work">

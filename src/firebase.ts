@@ -126,3 +126,32 @@ export function watchDevices(accountId:string,onChange:(records:DeviceRecord[],c
   }),snapshot.metadata.fromCache)
  },error=>{if(uid()===accountId)onError(error)})
 }
+
+// Teacher queries are scoped by the authenticated user's room ownership;
+// Firestore checks the same constraint independently of the workspace role.
+export async function listOwnedRooms(accountId:string){
+ requireAccount(accountId)
+ const {where}=await import('firebase/firestore')
+ const snap=await getDocs(query(collection(db!,'rooms'),where('owner','==',accountId)))
+ requireAccount(accountId)
+ return snap.docs.map(d=>({key:d.id,data:d.data()}))
+}
+export async function publishTeacherAssignment(roomId:string,taskId:string,task:unknown,hidden:unknown[]){
+ const {writeBatch}=await import('firebase/firestore')
+ const batch=writeBatch(db!)
+ batch.set(doc(db!,'rooms',roomId,'tasks',taskId),{body:JSON.stringify(task),version:1})
+ if(hidden.length)batch.set(doc(db!,'rooms',roomId,'tasks',taskId,'private','checks'),{body:JSON.stringify(hidden),version:1})
+ await batch.commit()
+}
+export async function saveTeacherReview(roomId:string,taskId:string,studentId:string,revision:number,body:unknown,expectedVersion:number){
+ const ref=doc(db!,'rooms',roomId,'tasks',taskId,'reviews',studentId)
+ const answer=doc(db!,'rooms',roomId,'tasks',taskId,'answers',studentId)
+ const value=JSON.stringify(body)
+ if(new TextEncoder().encode(value).length>850000)throw Error('Review exceeds storage limits.')
+ await runTransaction(db!,async tx=>{
+  const [a,r]=await Promise.all([tx.get(answer),tx.get(ref)])
+  if(!a.exists()||a.get('version')!==revision)throw Error('The student submitted a newer revision. Refresh before grading.')
+  if((r.exists()?r.get('version'):0)!==expectedVersion)throw Error('This review changed. Refresh before grading.')
+  tx.set(ref,{body:value,version:expectedVersion+1})
+ })
+}

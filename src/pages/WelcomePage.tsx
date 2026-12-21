@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ArrowRight, Moon, Sun } from 'lucide-react'
 import { labels, languages, learning, type Lang } from '../model'
+import { homeForRole } from '../features/teacher/routes'
 import { navigateTo } from '../router'
 import { BrandMark, Button } from '../components/ui/Primitives'
 
@@ -193,7 +194,7 @@ export function WelcomePage({
           </div>
 
           <div className="cl-setup-actions">
-            <Button variant="gold" size="lg" onClick={() => finishOnboarding('/')}>
+            <Button variant="gold" size="lg" onClick={() => finishOnboarding(homeForRole(teacher?'teacher':'student'))}>
               Continue to workspace <ArrowRight size={17} />
             </Button>
           </div>

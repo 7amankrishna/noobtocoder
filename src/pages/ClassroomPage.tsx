@@ -10,7 +10,7 @@ import { Button, EmptyState, SmallDialog } from '../components/ui/Primitives'
 type Test = { input: string; output: string }
 type Task = { hint?: string; due?: string; id: string; title: string; description: string; starter: Program; cases: Test[] }
 type Answer = { sent?: string; id: string; version: number; code: Program; step: number }
-type Grade = { rubric?: number[]; score: number; comment: string; revision: number; version: number }
+type Grade = { status?: 'graded'|'revision'; inlineComments?: {line:number;comment:string}[]; rubric?: number[]; score: number; comment: string; revision: number; version: number }
 type Room = { title: string; owner: string; alias: string }
 
 const CRITERIA = ['Correctness', 'Clarity', 'Test coverage']
@@ -206,7 +206,7 @@ function ClassroomDesk({
   const path = base + '/tasks/' + (assignmentId || '')
   const answer = answers.find(a => a.id === (teacher ? selectedStudent : user))
   const review = answer && grades[answer.id]
-  const doneCount = answers.filter(a => grades[a.id]?.revision === a.version)
+  const doneCount = answers.filter(a => grades[a.id]?.revision === a.version && grades[a.id]?.status !== 'revision')
   const own = () => ({ code: validProgram(program), step })
 
   useEffect(() => () => abortRef.current?.abort(), [])
@@ -299,6 +299,7 @@ function ClassroomDesk({
     const data = await read(root)
     if (!data) throw Error('Class not found.')
     const owner = data.owner === user
+    if (learning.read('role') === 'teacher' && !owner) { navigateTo('/teacher/classes', true); throw Error('This classroom is not owned by your teaching account.') }
     let member = owner ? undefined : await read(root + '/members/' + user)
     if (!owner && !member) {
       if (!join || !alias.trim()) throw Error('Enter a display name and join the class.')
@@ -672,9 +673,10 @@ function ClassroomDesk({
                 {review && (
                   <div className="cl-callout-sage">
                     <strong>
-                      Feedback on revision {review.revision} · {review.score}/100
+                      Feedback on revision {review.revision} · {review.status === 'revision' ? 'Revision requested' : review.score + '/100'}
                     </strong>
                     <p>{review.comment}</p>
+                    {review.inlineComments?.map((c,i)=><p key={i}><strong>Line {c.line}:</strong> {c.comment}</p>)}
                     {Array.isArray(review.rubric) && (
                       <div className="cl-rubric-summary">
                         {CRITERIA.map((name, i) => (
@@ -687,7 +689,8 @@ function ClassroomDesk({
                   </div>
                 )}
 
-                {teacher && (
+                {teacher && learning.read('role') === 'teacher' && <Button variant="primary" onClick={()=>navigateTo('/teacher/review/'+id+'/'+assignmentId+'/'+answer.id)}>Open teacher review</Button>}
+                {teacher && learning.read('role') !== 'teacher' && (
                   <form
                     className="cl-review-form"
                     key={answer.id + ':' + answer.version + ':' + assignmentId}
@@ -774,7 +777,7 @@ function ClassroomDesk({
                               )}
                             </td>
                             <td>{a ? 'v' + a.version : 'Pending'}</td>
-                            <td>{a ? (g?.revision === a.version ? g.score + '/100' : 'Review') : '—'}</td>
+                            <td>{a ? (g?.revision === a.version ? (g.status === 'revision' ? 'Revision requested' : g.score + '/100') : 'Review') : '—'}</td>
                           </tr>
                         )
                       })}

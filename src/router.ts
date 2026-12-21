@@ -1,4 +1,5 @@
 import { languages, learning, type Lang } from './model'
+import { teacherView, type TeacherView } from './features/teacher/routes'
 import type { LabTool, PrimarySection } from './config/navigation'
 
 export type SettingsPanel = 'appearance' | 'editor' | 'session' | 'account'
@@ -19,6 +20,8 @@ export interface AppRoute {
   codeView?: CodeLookView
   codeTopic?: string
   settingsPanel?: SettingsPanel
+  teacherView?: TeacherView
+  studentId?: string
   morePanel?: 'help' | 'about'
 }
 
@@ -69,6 +72,10 @@ export function parseRoute(): AppRoute {
       return { section: 'welcome', language: lang, labTool: 'syntax' }
     }
     return { section: 'home', language: lang, labTool: 'syntax' }
+  }
+
+  if (head === 'teacher') {
+    return { section: 'teacher', language: lang, labTool: 'syntax', teacherView: teacherView(parts[1]), classId: parts[2], assignmentId: parts[3], studentId: parts[4] }
   }
 
   if (head === 'code') {

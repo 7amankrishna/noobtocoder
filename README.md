@@ -127,3 +127,7 @@ WASI targets a 32-bit sandbox. Standard library coverage differs from Linux, par
 
 - Vite, React and strict TypeScript. Lazy CodeMirror 6, course, curriculum and lab modules. Local Fraunces, Inter and JetBrains Mono, centralized CSS tokens (`src/design/tokens.css`), SVG and Web Animations.
 - [Plan](V2_PLAN.md) · [Architecture](ARCHITECTURE.md) · [API](API.md) · [Verification](TESTING.md) · [Deployment](DEPLOYMENT.md) · [Roadmap](ROADMAP.md) · [Progress](PROGRESS.md)
+
+## Teacher workspace
+
+See [TEACHER_WORKSPACE.md](TEACHER_WORKSPACE.md) for the separate teacher dashboard, Firebase rules deployment, assessment workflow and test plan.

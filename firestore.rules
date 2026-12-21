@@ -37,10 +37,16 @@ service cloud.firestore {
     );
    }
   }
+  match /profiles/{uid}/teacherTools/{tool} {
+   allow read: if me(uid);
+   allow create: if me(uid) && tool == 'workspace' && first(240000);
+   allow update: if me(uid) && tool == 'workspace' && next(240000);
+  }
   match /rooms/{id} {
    function teacher(){return signed() && get(/databases/$(db)/documents/rooms/$(id)).data.owner==request.auth.uid;}
    function member(){return teacher() || (signed() && exists(/databases/$(db)/documents/rooms/$(id)/members/$(request.auth.uid)));}
    allow get: if signed();
+   allow list: if signed() && resource.data.owner == request.auth.uid;
    allow create: if signed() && id.matches('[a-f0-9]{32}') && me(request.resource.data.owner)
       && request.resource.data.keys().hasOnly(['owner','title']) && text(request.resource.data.title,2000);
    match /members/{uid} {
@@ -57,6 +63,11 @@ service cloud.firestore {
     allow read: if member();
     allow create: if teacher() && first(850000);
     function enrolled(){return member() && exists(/databases/$(db)/documents/rooms/$(id)/tasks/$(task));}
+    // Hidden test cases are not part of the student-readable assignment.
+    match /private/{entry} {
+     allow read: if teacher() && entry == 'checks';
+     allow create: if teacher() && entry == 'checks' && first(240000);
+    }
     match /answers/{uid} {
      allow read: if teacher() || me(uid);
      allow create: if enrolled() && me(uid) && first(850000);
